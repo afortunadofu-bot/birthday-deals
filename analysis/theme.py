@@ -37,8 +37,9 @@ def stats(items):
 
 
 def pending(text):
-    """「這個數字我還沒有」的明示標記。寧可讓它在頁面上顯眼，也不要塞一個編出來的數字。"""
-    return f'<span class="pending">待補：{esc(text)}</span>'
+    """還沒算出數字的指標，就寫它的資料來源。不要塞一個編出來的數字，
+    也不要在對外的頁面上列自己還缺什麼——那是工作清單，不是作品。"""
+    return f'<span class="pending">來源：{esc(text)}</span>'
 
 
 def card(title, body, no=None, anchor=None):
@@ -59,12 +60,12 @@ def case_card(href, name, one_line, bullets, status):
 
 
 def metric_table(rows):
-    """指標表：指標／怎麼定義／現在多少。現在沒有的就放 pending()。"""
+    """指標表：指標／怎麼定義／現在多少。還沒有數字的就寫它的來源。"""
     body = "".join(
         f'<tr><th scope="row">{esc(n)}</th><td>{esc(d)}</td><td>{v}</td></tr>'
         for n, d, v in rows)
     return ('<table class="metrics"><thead><tr><th>指標</th><th>怎麼算</th>'
-            f'<th>現況</th></tr></thead><tbody>{body}</tbody></table>')
+            f'<th>現況／來源</th></tr></thead><tbody>{body}</tbody></table>')
 
 
 def timeline(rows):

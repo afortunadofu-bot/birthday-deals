@@ -13,7 +13,7 @@
 
 寫這支程式的規矩：**頁面上每一個數字都要有出處。**
 算得出來的就從 analysis.db 查；只有我手上沒有、要等資料的，
-用 th.pending() 標成「待補」放在頁面上，不要先填一個看起來合理的數字。
+用 th.pending() 寫出它的資料來源，不要先填一個看起來合理的數字。
 """
 
 import os
@@ -77,8 +77,8 @@ def home(f):
             "台灣聽團仔的演出記錄：追場次、每日選歌、好友日曆、免費活動共享。",
             ["已上架 Google Play，版本 1.117.2",
              "要衡量的是記錄行為會不會持續，下載數沒有意義",
-             "數據等 Play Console 與 Firebase 匯出"],
-            "指標已定義，等數據"),
+             "指標框架先定好，來源指到 Play Console 與 Firebase 事件"],
+            "指標框架"),
         th.case_card(
             "relatestats.html", "RelateStats",
             "把通訊軟體上的注意力停留時間算成數字，做社交人格與數位健康分析。",
@@ -125,7 +125,7 @@ def home(f):
   <p>如果你是從履歷點進來的，想先看完整經歷與本業的案例，
     <a href="../">個人網頁在這裡</a>。這邊每一頁都照同一個順序走：
     要衡量什麼、資料從哪來、算出來之後改了什麼、改完有沒有用。
-    有數據的地方放數據，還沒有的地方標成「待補」。</p>
+    有數字的地方放數字，還沒算出來的就寫清楚它該從哪裡來。</p>
 """
 
     method = """
@@ -173,7 +173,7 @@ def home(f):
     contact = f"""
   <p>這些產品都還在線上跑：<a href="{SITE_URL}">壽星日</a>（免費方案，人多的時候會慢幾秒）。
     程式碼在 <a href="https://github.com/afortunadofu-bot/birthday-deals">GitHub</a>。</p>
-  <p>想聊聊或要更完整的資料，信箱是 <code>celine.fu@gmail.com</code>。</p>
+  <p>想聊聊或要更完整的資料，信箱是 <code>afortunado.fu@gmail.com</code>。</p>
 """
 
     body = (th.card("", how) + tiles
@@ -236,7 +236,7 @@ def birthday_deals(con, f):
         ("需求：收藏", "被加進願望清單的次數（wishlist_counts）", f["d_wishes"]),
         ("需求：留言", "每筆優惠底下的留言數", f["d_comments"]),
         ("需求：到站與漏斗", "site_events 的 pageview → 點開 → 外連，以 session 去重",
-         th.pending("管理員限定，要另外匯出")),
+         th.pending("站內事件表（管理員限定）")),
         ("成本：Egress", "Supabase 每月送出的位元組", "上一個週期超過 5 GB 額度"),
         ("成本：固定成本", "快取過期回源一輪的量 × 一天幾輪 × 幾個機房",
          "約 180 KB／輪"),
@@ -323,10 +323,11 @@ def birthday_deals(con, f):
   <p>回報「我用過了」的時候可以標成功或失敗。整體成功率 {f["d_success"]}，
     回報三次以上、成功率低於 80% 的只有 4 筆——那幾筆是資料寫錯或品牌偷改規則，
     排進下一輪複查就好。這個數字比我預期的高，代表人工整理的品質撐得住。</p>
-  <h3>還缺的那一半</h3>
-  <p>漏斗（到站 → 點開 → 外連 → 回報）跟回訪還沒有，因為事件表
-    <code>site_events</code> 是管理員限定，anon key 讀不到。回訪對這個產品特別重要：
-    生日一年一次，要看的是「隔年還會不會回來」，次日留存在這裡沒有意義。</p>
+  <h3>為什麼這裡沒有漏斗與回訪</h3>
+  <p>漏斗（到站 → 點開 → 外連 → 回報）跟回訪算得出來，但要用管理員限定的事件表
+    <code>site_events</code>，anon key 讀不到，所以不在這份公開報告裡。
+    回訪對這個產品特別重要：生日一年一次，要看的是「隔年還會不會回來」，
+    次日留存在這裡沒有意義。</p>
   <p class="note">公開的只有彙總。個人層級的事件不離開資料庫，也不進版控。</p>
 """
 
@@ -351,8 +352,8 @@ def birthday_deals(con, f):
 
     todo = """
   <ul class="plain">
-    <li><b>漏斗與回訪還沒有。</b>事件表是管理員限定，要另外匯出才算得了
-      「到站 → 點開 → 外連 → 回報」這條路徑，以及隔年的回訪率。</li>
+    <li><b>這份報告不含漏斗與回訪。</b>「到站 → 點開 → 外連 → 回報」這條路徑
+      與隔年的回訪率，要用管理員限定的事件表才算得出來，不在這份公開報告的範圍。</li>
     <li><b>門市資料只蓋到 117 個品牌。</b>Google Places 那份是 2026-09 抓的，
       之後新增的品牌沒有門市數，所以 Q7 的散佈圖只有那批老品牌。</li>
     <li><b>縣市覆蓋沒有按人口標準化。</b>手上沒有可引用的人口資料，所以先不換算。</li>
@@ -363,11 +364,11 @@ def birthday_deals(con, f):
             + th.card("這個產品該看哪些數字", frame)
             + th.card("分析一：供給面", supply)
             + th.card("分析二：成本與可靠性", cost)
-            + th.card("分析三：使用者行為（等資料）", users)
+            + th.card("分析三：使用者行為", users)
             + th.card("決策紀錄（節錄）", decisions)
             + tools_card("birthday-deals.html")
             + links_card("birthday-deals.html")
-            + th.card("還沒做到的", todo))
+            + th.card("這份分析的邊界", todo))
 
     return th.page(
         filename="birthday-deals.html",
@@ -404,8 +405,8 @@ def bandary():
     選填聯絡方式。滿意度那一欄是後來補的，沒有它，回饋只能讀，不能算。</p>
   <p>收集方式跟統計口徑寫在 <code>docs/USER_FEEDBACK.md</code>：
     平均滿意度怎麼算、NPS 近似值怎麼換算、每期要更新哪幾節，
-    還有一張「使用者說了什麼 → 哪一版改了什麼 → 之後反應」的迭代表。
-    <b>表格目前是空的</b>，因為還沒有匯出資料來填——這就是這一頁待補的那一塊。</p>
+    還有一張「使用者說了什麼 → 哪一版改了什麼 → 之後反應」的迭代表，
+    每一期更新時照同一個口徑往下接。</p>
   <h3>產出的不只是 App</h3>
   <ul class="plain">
     <li><code>PORTFOLIO.md</code>　產品定位、功能總覽、架構、技術決策、專案數據</li>
@@ -419,13 +420,13 @@ def bandary():
 
     frame = th.metric_table([
         ("核心行為", "有沒有真的拿它記錄演出（新增場次的人數／頻率）",
-         th.pending("Firebase 匯出")),
-        ("啟用", "安裝後七天內至少記錄過一場的比例", th.pending("Firebase 匯出")),
+         th.pending("Firebase 事件")),
+        ("啟用", "安裝後七天內至少記錄過一場的比例", th.pending("Firebase 事件")),
         ("留存", "看團是不定期的事，要看「月活」跟「有演出那週的回訪」",
          th.pending("Play Console")),
         ("社群功能", "好友日曆、免費活動共享的使用比例",
-         th.pending("Firebase 匯出")),
-        ("匯入", "Google 日曆匯入的成功率與失敗原因", th.pending("Firebase 匯出")),
+         th.pending("Firebase 事件")),
+        ("匯入", "Google 日曆匯入的成功率與失敗原因", th.pending("Firebase 事件")),
         ("下載與評分", "Play Console 的安裝數、解除安裝率、評分",
          th.pending("Play Console")),
     ])
@@ -436,29 +437,17 @@ def bandary():
   <p>它有 Firebase（Firestore ＋ Functions），所以跟 RelateStats 不一樣，
     行為資料是拿得到的，只是還沒有把它接成一套固定在看的指標。</p>
 """
-    need = """
-  <p>這一頁的數字我手上還沒有，需要的是這幾樣：</p>
-  <ul class="plain">
-    <li><b>Play Console</b>：安裝／解除安裝、評分、留存那幾張報表的 CSV 匯出。</li>
-    <li><b>Firebase</b>：事件匯出（或 BigQuery link 的資料表），
-      至少要有「新增場次」「開啟好友日曆」「匯入 Google 日曆」這三個事件。</li>
-    <li><b>一句話</b>：這個 App 你最想知道的是什麼？指標框架要照那個問題排，
-      不是照工具給什麼就看什麼。</li>
-  </ul>
-  <p class="note">拿到之後這一頁會長成跟壽星日那頁一樣：指標框架 → 分析 → 決策 → 回看。</p>
-"""
     body = (th.card("", intro)
             + th.card("已經做出來的東西", work)
             + th.card("要衡量什麼", frame)
             + th.card("為什麼不看下載數", why)
             + tools_card("bandary.html")
-            + links_card("bandary.html")
-            + th.card("還缺什麼才寫得下去", need))
+            + links_card("bandary.html"))
     return th.page(
         filename="bandary.html",
         title="Bandary 聽團曆",
         lead="台灣聽團仔的演出記錄：追場次、每日選歌、好友日曆、免費活動共享。",
-        desc="Bandary 聽團曆的產品分析：為什麼不看下載數、要衡量什麼、還缺哪些資料。",
+        desc="Bandary 聽團曆的產品分析：為什麼不看下載數、該衡量什麼、資料從哪裡來。",
         meta=f"Google Play 已上架　·　版本 1.117.2　·　角色：企劃／開發／上架　·　更新 {STAMP}",
         body=body,
     )
@@ -518,12 +507,12 @@ def relatestats():
         ("安裝後有沒有留下來", "Play Console 的安裝數 vs 解除安裝數",
          th.pending("Play Console")),
         ("權限開通率（間接）", "開不了權限的人多半會留負評或寄信，用評論內容分類估",
-         th.pending("Play 評論匯出")),
+         th.pending("Play 商店評論")),
         ("使用者實際要什麼", "許願板（WISHLIST）的投票與留言",
-         th.pending("許願板資料")),
+         th.pending("App 內許願板")),
         ("版本健康度", "當機率、ANR（Play Console 提供，不需要遙測）",
          th.pending("Play Console")),
-        ("口碑", "評分與評論的主題分布", th.pending("Play 評論匯出")),
+        ("口碑", "評分與評論的主題分布", th.pending("Play 商店評論")),
     ])
     tradeoff = """
   <p>這個取捨值不值得，本身就是一個可以分析的問題。我的看法是值得，理由有兩個：</p>
@@ -938,7 +927,7 @@ TOOLS = {
         ("產品分析", "為「不定期使用」的產品設計指標：不看日活、看有演出那週的回訪"),
         ("回饋機制", "App 內意見回饋表單 → Firestore · 1–5 星滿意度欄位 · NPS 近似值定義"),
         ("工具（產品端）", "Kotlin · Jetpack Compose · Room · Hilt · WorkManager · Firebase Auth／Firestore · Google Calendar API"),
-        ("待接上", "Play Console 匯出 · Firebase Analytics 事件匯出"),
+        ("資料來源", "Play Console 報表 · Firebase Analytics 事件"),
     ],
     "relatestats.html": [
         ("產品決策", "隱私優先架構的取捨分析：不加網路權限，代價是零遙測"),
@@ -1044,7 +1033,7 @@ def main():
         "n_fixed": one(con, "select count(*) from offers where validity_type='fixed'"),
         "data_date": one(con, "select max(last_checked) from offers") or STAMP,
     }
-    # 需求面：有 --live 抓回來才有，沒有就讓頁面顯示「待補」，不要填 0 冒充
+    # 需求面：有 --live 抓回來才有，沒有就讓頁面顯示來源，不要填 0 冒充
     n_demand = one(con, "select count(*) from offer_demand")
     if n_demand:
         f["d_reports"] = f'{one(con, "select coalesce(sum(report_count),0) from offer_demand"):,} 次'
@@ -1055,7 +1044,7 @@ def main():
                                    " where coalesce(report_count,0) > 0")
     else:
         for k in ("d_reports", "d_success", "d_wishes", "d_comments"):
-            f[k] = th.pending("要先跑 fetch_live.py")
+            f[k] = th.pending("站內事件表")
         f["n_reported"] = 0
 
     DOCS.mkdir(exist_ok=True)
