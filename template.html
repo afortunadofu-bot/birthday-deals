@@ -775,6 +775,9 @@
   .rate-avg{color:#a97a17;font-weight:700;font-size:.83rem}
   /* 排行榜「用過的人最推薦」用的星星：純展示，不可點，字距收一點不要散開 */
   .rate-stars{color:var(--accent);letter-spacing:-.04em;font-size:.82rem}
+  /* v206 榜單品牌底下那行優惠內容：最多兩行，太長的收成「…」 */
+  .lb-offer{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+    margin-top:2px;font-size:.78rem;line-height:1.45;color:var(--ink-2);font-weight:400}
   /* 榜單底下那條「你用過 N 家還沒給星等」 */
   .rated-cta{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px;
     padding:10px 12px;border-radius:var(--r-sm);background:var(--accent-soft);
@@ -14509,6 +14512,11 @@ function starBar(avg){
   const full=Math.round(avg);
   return `<span class="rate-stars" aria-hidden="true">${'★'.repeat(full)}${'☆'.repeat(5-full)}</span>`;
 }
+/* v206 celine：「這裡要可以直接看到是甚麼優惠」。品牌底下多一行優惠內容（換行併成一行，最多兩行顯示） */
+function lbOfferLine(o){
+  const t=String(o&&o.offer||'').replace(/\s*\n+\s*/g,'；').trim();
+  return t?`<span class="lb-offer">${esc(t)}</span>`:'';
+}
 function renderTopRated(){
   const box=$('#ratedBody');
   if(!box) return;
@@ -14516,7 +14524,8 @@ function renderTopRated(){
   const entries=rows.map((o,i)=>
     `<tr class="lb-click" data-oid="${esc(String(o.id))}">
       <td class="rk ${i<3?'top':''}">${i+1}</td>
-      <td>${esc(o.brand)}<span style="color:var(--ink-3);font-size:.78rem">　${esc(o.timing||'')}</span></td>
+      <td>${esc(o.brand)}<span style="color:var(--ink-3);font-size:.78rem">　${esc(o.timing||'')}</span>
+        ${lbOfferLine(o)}</td>
       <td class="lb-primary">${starBar(o.ratingAvg)} ${o.ratingAvg}</td>
       <td class="amt">${o.ratingCount} 人<br>
         <span style="font-weight:600;color:var(--ink-3);font-size:.78rem">${o.reportCount} 次</span></td></tr>`);

@@ -775,6 +775,9 @@
   .rate-avg{color:#a97a17;font-weight:700;font-size:.83rem}
   /* 排行榜「用過的人最推薦」用的星星：純展示，不可點，字距收一點不要散開 */
   .rate-stars{color:var(--accent);letter-spacing:-.04em;font-size:.82rem}
+  /* v206 榜單品牌底下那行優惠內容：最多兩行，太長的收成「…」 */
+  .lb-offer{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+    margin-top:2px;font-size:.78rem;line-height:1.45;color:var(--ink-2);font-weight:400}
   /* 榜單底下那條「你用過 N 家還沒給星等」 */
   .rated-cta{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px;
     padding:10px 12px;border-radius:var(--r-sm);background:var(--accent-soft);
