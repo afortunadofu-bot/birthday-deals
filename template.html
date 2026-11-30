@@ -1937,6 +1937,8 @@
              不太有系統性」。只收資料講得清楚的：不用當會員（也不用預約），或寫明 0 天而且
              說明裡沒有「需／須提前、先加入」。沒寫的（目前一大半）不算進來。 -->
         <label class="toggle"><input type="checkbox" id="fNoAdvance"> 不用提前加入（當月加入就能用）</label>
+        <!-- v205 楊晴（11/24）：「可以也篩選出需要提前加入的嗎！」——跟上面那顆二選一 -->
+        <label class="toggle"><input type="checkbox" id="fNeedAdvance"> 需要提前加入（要先辦會員或預約）</label>
         <!-- v203 楊晴（11/19）：「可以增加當月至下個月都能用的優惠標籤嗎？目前有看到幾家使用期限有到下個月，
              很想一次蒐集其他家！」 -->
         <label class="toggle"><input type="checkbox" id="fNextMonth"> 生日月過了還能用（用到下個月）</label>
@@ -3797,7 +3799,7 @@ function saveFilters(){
     fVerified:$('#fVerified').checked, fLive:$('#fLive').checked,
     fReported:$('#fReported').checked, fHasComments:$('#fHasComments').checked,
     fNoCompanion:$('#fNoCompanion').checked, fTransferable:$('#fTransferable').checked,
-    fNoAdvance:$('#fNoAdvance').checked, fNextMonth:$('#fNextMonth').checked, spend:[...activeSpend],
+    fNoAdvance:$('#fNoAdvance').checked, fNeedAdvance:$('#fNeedAdvance').checked, fNextMonth:$('#fNextMonth').checked, spend:[...activeSpend],
     monthFrom:$('#fMonthFrom').value, monthTo:$('#fMonthTo').value,
     hours:HOURS_F.mode?{...HOURS_F}:null,
     catEx:[...activeCatEx], fHideUsed:$('#fHideUsed').checked, fKeepUnknown:$('#fKeepUnknown').checked,
@@ -3819,6 +3821,7 @@ function loadFilters(){
   $('#fNoCompanion').checked=!!s.fNoCompanion;
   $('#fTransferable').checked=!!s.fTransferable;
   $('#fNoAdvance').checked=!!s.fNoAdvance;
+  $('#fNeedAdvance').checked=!!s.fNeedAdvance && !s.fNoAdvance;
   $('#fNextMonth').checked=!!s.fNextMonth;
   { const ok=v=>/^(?:[1-9]|1[0-2])$/.test(String(v||''));
     $('#fMonthFrom').value=ok(s.monthFrom)?String(s.monthFrom):'';
@@ -9097,6 +9100,7 @@ function activeFilterChips(){
   box('#fNoCompanion','一人也能用');
   box('#fTransferable','不用本人證件');
   box('#fNoAdvance','不用提前加入');
+  box('#fNeedAdvance','需要提前加入');
   box('#fNextMonth','用到下個月');
   { const r=monthRange(); if(r) out.push({label:monthRangeLabel(r), drop:()=>{ $('#fMonthFrom').value=''; $('#fMonthTo').value=''; }}); }
   if($('#fHideUsed').checked && hideUsedAvail()) out.push({label:'隱藏我用過的', drop:()=>{ $('#fHideUsed').checked=false; }});
@@ -9139,7 +9143,7 @@ function advanceUnknown(o){
 const hideUsedAvail=()=>!!me && MY_USED_OFFER_IDS.size>0;
 function syncFilterExtras(){
   $('#fHideUsedWrap')?.classList.toggle('hidden', !hideUsedAvail());
-  const strictOn=$('#fNoAdvance').checked || $('#fTransferable').checked || activeSpend.size>0 || hoursOn();
+  const strictOn=$('#fNoAdvance').checked || $('#fNeedAdvance').checked || $('#fTransferable').checked || activeSpend.size>0 || hoursOn();
   $('#fKeepUnknownWrap')?.classList.toggle('hidden', !strictOn);
 }
 /* v203 楊晴：「當月至下個月都能用」。沒有獨立欄位，但效期都寫在文字裡、寫法很固定：
@@ -9195,6 +9199,11 @@ function syncMonthNote(){
   note.classList.toggle('hidden', !show);
   if(show) note.textContent='在「我的」填了生日，才算得出一般生日優惠在哪幾個月能用；現在只篩有寫活動日期的。';
   if(r && bm) note.classList.add('hidden');
+}
+/* v205 楊晴：「可以也篩選出需要提前加入的嗎」。跟 noAdvanceOk 一樣只收資料講得清楚的：
+   說明寫了「需／須提前、先」，或提前天數 > 0。沒寫的照「資料沒寫的也列出來」那顆決定。 */
+function needAdvanceOk(o){
+  return /(需|須)(提前|先)/.test(String(o.advanceNote||'')) || o.advanceDays>0;
 }
 function noAdvanceOk(o){
   const note=String(o.advanceNote||'');
@@ -9420,6 +9429,7 @@ function filterPredicate(opts={}){
   const onlyV=$('#fVerified').checked, hideX=$('#fLive').checked, onlyR=$('#fReported').checked;
   const onlyC=$('#fHasComments').checked, noCompanion=$('#fNoCompanion').checked;
   const onlyTransferable=$('#fTransferable').checked, noAdvance=$('#fNoAdvance').checked;
+  const needAdvance=$('#fNeedAdvance').checked;
   const nextMonth=$('#fNextMonth').checked;
   const mRange=monthRange(), myBm=+($('#bmonth')?.value||0);
   const exactRegion=$('#fExactRegion').checked && activeRegion.size>0;
@@ -9440,6 +9450,7 @@ function filterPredicate(opts={}){
     if(hideUsed && MY_USED_OFFER_IDS.has(String(o.id))) return false;
     if(catEx.size && catEx.has(o.category)) return false;
     if(noAdvance && !noAdvanceOk(o) && !(keepUnknown && advanceUnknown(o))) return false;
+    if(needAdvance && !needAdvanceOk(o) && !(keepUnknown && advanceUnknown(o))) return false;
     if(nextMonth && !nextMonthOk(o)) return false;
     if(mRange && offerInMonths(o, mRange, myBm)===false) return false;
     if(spend.size){ const x=spendOf(o);
@@ -9485,7 +9496,7 @@ function render(){
   if(sortBy==='distance'&&!(NEAR.active&&NEAR.byOffer)){ sortBy='value'; if(!NEAR.active) $('#sort').value='value'; }
 
   const activeCount = (q?1:0)+activeRegion.size+activeDistrict.size+activeMemType.size+activeCat.size+activeFree.size+activeTiming.size
-    +activeSpend.size+($('#fNoAdvance').checked?1:0)+($('#fNextMonth').checked?1:0)+(monthRange()?1:0)+(hoursOn()?1:0)
+    +activeSpend.size+($('#fNoAdvance').checked?1:0)+($('#fNeedAdvance').checked?1:0)+($('#fNextMonth').checked?1:0)+(monthRange()?1:0)+(hoursOn()?1:0)
     +activeCatEx.size+($('#fHideUsed').checked&&hideUsedAvail()?1:0)
     +(onlyV?1:0)+(!hideX?1:0)+(onlyR?1:0)+(onlyC?1:0)+(noCompanion?1:0)+(onlyTransferable?1:0)
     +(exactRegion?1:0);
@@ -9897,9 +9908,12 @@ function renderReminders(){
   });
 }
 
-['#fVerified','#fLive','#fReported','#fHasComments','#fNoCompanion','#fTransferable','#fNoAdvance','#fNextMonth','#fMonthFrom','#fMonthTo','#fExactRegion','#sort',
+['#fVerified','#fLive','#fReported','#fHasComments','#fNoCompanion','#fTransferable','#fNoAdvance','#fNeedAdvance','#fNextMonth','#fMonthFrom','#fMonthTo','#fExactRegion','#sort',
  '#fHideUsed','#fKeepUnknown']
   .forEach(s=>$(s).addEventListener('input',render));
+// v205「不用提前加入」「需要提前加入」二選一（兩顆都勾等於什麼都看不到）
+$('#fNoAdvance').addEventListener('change', ()=>{ if($('#fNoAdvance').checked && $('#fNeedAdvance').checked){ $('#fNeedAdvance').checked=false; render(); } });
+$('#fNeedAdvance').addEventListener('change', ()=>{ if($('#fNeedAdvance').checked && $('#fNoAdvance').checked){ $('#fNoAdvance').checked=false; render(); } });
 // 搜尋框單獨處理：勾選框一次只觸發一次沒差，但打字是每個按鍵都觸發一次
 // render()（整個卡片格線重建 + 存一次篩選狀態到 localStorage），品牌名稱
 // 打長一點、卡片一多，就會感覺到明顯的頓挫。加個短 debounce，等打完再重繪。
@@ -9925,7 +9939,7 @@ $('#btnClearFilters').onclick=()=>{
   $('#q').value='';
   $('#fVerified').checked=false; $('#fLive').checked=true; $('#fReported').checked=false;
   $('#fHasComments').checked=false; $('#fNoCompanion').checked=false; $('#fTransferable').checked=false;
-  $('#fExactRegion').checked=false; $('#fNoAdvance').checked=false; $('#fNextMonth').checked=false;
+  $('#fExactRegion').checked=false; $('#fNoAdvance').checked=false; $('#fNeedAdvance').checked=false; $('#fNextMonth').checked=false;
   $('#fMonthFrom').value=''; $('#fMonthTo').value='';
   $('#fHideUsed').checked=false; $('#fKeepUnknown').checked=false; activeCatEx.clear();
   activeCat.clear(); activeFree.clear(); activeTiming.clear(); activeRegion.clear(); activeMemType.clear();
@@ -9941,7 +9955,7 @@ $('#btnClearFilters').onclick=()=>{
 $('#btnEmptyClearFilters').onclick=()=>{
   $('#fVerified').checked=false; $('#fLive').checked=true; $('#fReported').checked=false;
   $('#fHasComments').checked=false; $('#fNoCompanion').checked=false; $('#fTransferable').checked=false;
-  $('#fExactRegion').checked=false; $('#fNoAdvance').checked=false; $('#fNextMonth').checked=false;
+  $('#fExactRegion').checked=false; $('#fNoAdvance').checked=false; $('#fNeedAdvance').checked=false; $('#fNextMonth').checked=false;
   $('#fMonthFrom').value=''; $('#fMonthTo').value='';
   $('#fHideUsed').checked=false; $('#fKeepUnknown').checked=false; activeCatEx.clear();
   activeCat.clear(); activeFree.clear(); activeTiming.clear(); activeRegion.clear(); activeMemType.clear();
@@ -11578,7 +11592,11 @@ async function drawStatsCard(opts){
   const layout=(ctx)=>{
     ctx.font='700 42px system-ui,-apple-system,"Noto Sans TC",sans-serif';
     const titleBottom=wrapCenterText(ctx, opts.title||'', W/2, 280, W-120, 52, false);
-    const subY=opts.sub ? Math.max(titleBottom+16, 326) : 0;
+    /* v205 楊晴（11/22）：「次數排行榜的分享頁面，那個標題會被換行卡到下面的字」。
+       titleBottom 是標題最後一行的「基準線」，42px 的字往下還有一截；原本只讓 16px，
+       小字（22px）的上緣就疊進標題第二行。改成讓 44px——標題只有一行時算出來是 324，
+       還是取 326，舊圖卡一模一樣。 */
+    const subY=opts.sub ? Math.max(titleBottom+44, 326) : 0;
     return {titleBottom, subY, bodyTop: opts.sub ? Math.max(390, subY+64) : 390};
   };
   const L=layout(document.createElement('canvas').getContext('2d'));
@@ -11700,7 +11718,12 @@ function wrapCenterText(ctx, text, cx, y, maxW, lh, draw=true){
   let line='', lines=[];
   for(const ch of chars){
     const test=line+ch;
-    if(ctx.measureText(test).width>maxW && line){ lines.push(line); line=ch; }
+    if(ctx.measureText(test).width>maxW && line){
+      /* v205：有空格就切在空格，「第 3 名」才不會被拆成「第／3 名」 */
+      const base=line.replace(/\s+$/,''), sp=base.lastIndexOf(' ');
+      if(sp>0 && sp>=base.length/2){ lines.push(base.slice(0,sp)); line=line.slice(sp+1)+ch; }
+      else { lines.push(base); line=ch; }
+    }
     else line=test;
   }
   if(line) lines.push(line);
