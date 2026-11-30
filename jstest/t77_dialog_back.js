@@ -20,6 +20,13 @@ const { boot, makeAsserts } = require('./harness');
   /* jsdom 的 history.back() 要經過三層 setTimeout(0) 才派送 popstate，而開機之後頁面
      還有一堆計時器在跑——80ms 等不到，400ms 穩。 */
   const wait = (ms) => new Promise((r) => setTimeout(r, Math.max(ms, 400)));
+  /* 2026-11-30：電腦忙的時候 popstate 晚過 400ms 才到，整支誤判失敗（上一版也一樣）。
+     改成等「下一個 popstate 真的進來」再多等一下讓處理跑完；最多等 3 秒。要在觸發之前先掛好。 */
+  const nextPop = () => new Promise((r) => {
+    const done = () => setTimeout(r, 30);
+    win.addEventListener('popstate', done, { once: true });
+    setTimeout(r, 3000);
+  });
   const toasts = () => [...doc.querySelectorAll('.toast')].map((e) => e.textContent).join(' ');
   const clear = () => { doc.querySelectorAll('.toast').forEach((e) => e.remove()); win.eval('EXIT_ARMED=false'); };
 
@@ -28,8 +35,9 @@ const { boot, makeAsserts } = require('./harness');
   clear();
   win.eval("document.querySelector('#dlgCoffee').showModal(); pushDlgHistory();");
   t.ok('打開時有推一筆紀錄', win.eval('DLG_HISTORY_PUSHED') === true);
+  let pop = nextPop();
   win.eval("document.querySelector('#dlgCoffee').close(); consumeDlgHistory();");
-  await wait(80);
+  await pop;
   t.ok('用按鈕關：不跳「再按一次返回鍵」', !/再按一次返回鍵/.test(toasts()), toasts());
   t.ok('用按鈕關：不準備離開', win.eval('EXIT_ARMED') === false);
   t.ok('自己造成的那一次已經消化掉了', win.eval('DLG_SELF_BACK') === false);
@@ -37,15 +45,17 @@ const { boot, makeAsserts } = require('./harness');
   // 2. 開著的時候按返回鍵：關掉視窗
   clear();
   win.eval("document.querySelector('#dlgCoffee').showModal(); pushDlgHistory();");
+  pop = nextPop();
   win.history.back();
-  await wait(80);
+  await pop;
   t.ok('開著時按返回：視窗關掉', !$('#dlgCoffee').open);
   t.ok('開著時按返回：不提示要離開', !/再按一次返回鍵/.test(toasts()) && win.eval('EXIT_ARMED') === false);
 
   // 3. 沒有視窗開著時按返回：這才是要提示的時候
   clear();
+  pop = nextPop();
   win.history.back();
-  await wait(80);
+  await pop;
   t.ok('沒有視窗時按返回：提示再按一次', /再按一次返回鍵/.test(toasts()), toasts());
   t.ok('沒有視窗時按返回：準備離開', win.eval('EXIT_ARMED') === true);
   win.eval('EXIT_ARMED=false');
@@ -55,8 +65,9 @@ const { boot, makeAsserts } = require('./harness');
   for (const id of ['dlgVenueSuggest', 'dlgPlanAdd']) {
     clear();
     win.eval(`document.querySelector('#${id}').showModal(); pushDlgHistory();`);
+    pop = nextPop();
     win.history.back();
-    await wait(80);
+    await pop;
     t.ok(`#${id}：按返回鍵關得掉`, !$('#' + id).open);
     t.ok(`#${id}：不會被當成要離開`, win.eval('EXIT_ARMED') === false);
   }

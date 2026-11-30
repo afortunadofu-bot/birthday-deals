@@ -2063,7 +2063,9 @@
         位置只用來算距離，不會存起來；只有你自己按「☆ 存這裡」的常用地點，會留在這台裝置上。分店資料來自 Google 地圖，可能有遺漏或已歇業。
         <span id="nearMapHint"></span>
       </div>
-      <div class="hidden" id="nearMapWrap" style="margin-top:8px;position:relative">
+      <!-- v207 celine：「這畫面卡的很奇怪」——往下捲時地圖蓋過頁首跟搜尋列。Leaflet 的圖層 z-index 是 400 起跳，
+           這一層只有 position:relative、沒開自己的疊層（商圈那幾張 .venue-map 有，這張漏了）。z-index:0 關起來。 -->
+      <div class="hidden" id="nearMapWrap" style="margin-top:8px;position:relative;z-index:0">
         <div id="nearMap" style="height:min(360px,55vh);border-radius:var(--r-sm);border:1px solid var(--line);overflow:hidden"></div>
       </div>
     </div>
