@@ -178,6 +178,7 @@ body{
   font:15px/1.7 system-ui,-apple-system,"Segoe UI","Noto Sans TC","Microsoft JhengHei",sans-serif;
   -webkit-font-smoothing:antialiased;
 }
+html{-webkit-text-size-adjust:100%; text-size-adjust:100%}
 .wrap{max-width:880px; margin:0 auto; padding:0 16px}
 .top{padding:34px 0 8px; position:relative}
 .brand{
@@ -333,6 +334,38 @@ ul.plain b{color:var(--ink)}
 .foot-note{color:var(--muted); font-size:12px; padding-bottom:40px}
 .foot-note a{color:var(--ink-2)}
 .site-links{margin:0 0 6px; font-size:13px}
+@media (max-width:760px){
+  /* 圖表縮到 0.41 倍時裡面的字只剩 4.5px，改成維持原寬、讓卡片自己左右捲 */
+  .card{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .chart{min-width:720px}
+  .chart-hint{display:block}
+  /* 12px 的中文在手機上太小 */
+  table{font-size:13px}
+  code,.pending,.case-status,.stat-label,.stat-sub,.note,.answer,
+  thead th,.qno,.pill,.tl-ver,.foot,.foot-note,summary code{font-size:12.5px}
+  /* 內文與清單裡的連結在手機上只有 17px 高，點不準 */
+  ul.links a,.card p a,.foot a,.foot-note a,.brand{display:inline-block;padding:7px 0}
+  ul.links li{margin:0}
+  /* 點得到 */
+  .jump a{display:inline-block;padding:10px 0}
+  .card a{text-underline-offset:3px}
+  /* 手機上不要再 nowrap，撐爆版面比換行難看 */
+  thead th, table.metrics tbody th, table.metrics td:last-child,
+  table.tools tbody th{white-space:normal}
+  table.tools tbody th{width:auto; padding-right:12px}
+  table{table-layout:fixed}
+  /* 欄寬先定死，格子裡的長字串就只要在撐不下時斷行，不會斷在半個英文字中間 */
+  table th, table td{overflow-wrap:break-word}
+  table.metrics th:first-child, table.metrics td:first-child{width:30%}
+  table.metrics th:nth-child(2), table.metrics td:nth-child(2){width:44%}
+  table.metrics th:last-child, table.metrics td:last-child{width:26%}
+  /* 窄螢幕上那顆圓角膠囊會被擠成五行，乾脆只留文字 */
+  .pending{white-space:normal; display:inline; border:0; padding:0;
+    border-radius:0}
+  /* 數字密集的寬表格橫向捲動，不要去推整頁 */
+  table.data, table.matrix{display:block; overflow-x:auto; -webkit-overflow-scrolling:touch}
+  code{overflow-wrap:anywhere}
+}
 @media (max-width:620px){
   .card{padding:20px 16px 16px}
   .top h1{font-size:25px}

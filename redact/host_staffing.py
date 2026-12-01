@@ -17,6 +17,8 @@ import re
 import sys
 from pathlib import Path
 
+import mobile_css
+
 HERE = Path(__file__).resolve().parent
 SRC = HERE / "source" / "staffing.html"
 OUT = (Path(os.environ.get("PORTFOLIO_OUT")
@@ -51,12 +53,16 @@ def main():
                   '<link rel="icon" href="../img/icon-work.svg" type="image/svg+xml">\n'
                   '<link rel="alternate icon" href="../img/icon-work-32.png" sizes="32x32">',
                   html, count=1, flags=re.S)
-    html = re.sub(r"(<body[^>]*>)", r"\1\n" + BANNER, html, count=1)
+    patch, n_sel = mobile_css.mobile_patch(html)
+    html = re.sub(r"(<body[^>]*>)",
+                  lambda m: m.group(1) + "\n" + patch + BANNER,
+                  html, count=1)
     if "回作品集" not in html:
         sys.exit("banner 沒插進去，檢查 <body> 標籤")
 
     OUT.write_text(html, encoding="utf-8")
     print(f"寫好 {OUT.parent.name}/{OUT.name}（{len(html):,} 字元）")
+    print(f"  手機版：{n_sel} 條小字級拉到 12.5px，寬圖表可橫向捲動")
 
 
 if __name__ == "__main__":

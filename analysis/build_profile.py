@@ -371,7 +371,9 @@ def case_page(w, d, orgs, caps, prev_next, now, featured_all=()):
         [w["figure"]["kind"]] if w.get("figure") else [])
     caps_f = [f.get("cap") for f in w.get("figures", [])] or [None] * len(kinds)
     for kind, cap in zip(kinds, caps_f):
-        imgs += (f'<div class="figwrap">{FIGURES[kind]()}'
+        hint = ('<p class="swipe"><span class="zh">圖可以左右滑動</span>'
+                '<span class="en">Swipe the diagram sideways</span></p>')
+        imgs += (f'<div class="figwrap">{hint}{FIGURES[kind]()}'
                  + (f'<p class="figcap">{esc(cap)}</p>' if cap else "") + "</div>")
 
     live_big = f' data-live="{w["big"]["live"]}"' if w.get("big", {}).get("live") else ""
@@ -623,6 +625,7 @@ CSS = """
 }
 :root[data-lang=zh] .en,:root[data-lang=en] .zh{display:none}
 *{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{margin:0;background:var(--page);color:var(--ink);font:16px/1.85 var(--sans);
   -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 .wrap{max-width:940px;margin:0 auto;padding:0 24px}
@@ -734,7 +737,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:700;letter-spacing:-.01em}
 .cl dd{margin:0}
 .cl a{text-decoration:none;border-bottom:1px solid var(--line)}
 /* ── 案例頁 ── */
-.case{padding:40px 0 0;max-width:780px}
+.case{padding-top:40px;max-width:780px}
 .back{display:inline-block;margin-bottom:30px;font-size:13.5px;color:var(--muted);text-decoration:none}
 .back:hover{color:var(--ink)}
 .case h1{font-size:clamp(28px,4.4vw,42px);line-height:1.32;margin:0 0 18px;max-width:17em}
@@ -773,6 +776,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:700;letter-spacing:-.01em}
 @media(max-width:600px){.tools-t th,.tools-t td{display:block;width:auto}
   .tools-t th{border-bottom:0;padding-bottom:2px}}
 .figcap{font-size:12px;color:var(--muted);margin:14px 0 0;line-height:1.7}
+.swipe{display:none;font-size:12px;color:var(--muted);margin:0 0 8px}
 .figwrap{margin:0 0 38px;padding:20px;border:1px solid var(--line);border-radius:2px;background:var(--card)}
 .fig{width:100%;height:auto;display:block}
 .fig text{font:13px var(--sans);fill:var(--ink)}
@@ -830,11 +834,28 @@ h1,h2,h3{font-family:var(--serif);font-weight:700;letter-spacing:-.01em}
 .pn:hover{color:var(--ink)}
 .pn-r{text-align:right;margin-left:auto}
 .pn-k{color:var(--muted);margin:0 8px}
-.foot{padding:64px 0 56px;margin-top:64px;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
+.foot{padding-top:64px;padding-bottom:56px;margin-top:64px;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
 .foot-links{margin:0 0 6px}
 .foot-links a{text-decoration:none}
 .foot-note{margin:0;font-size:12px}
 @media (max-width:760px){
+  .figwrap{overflow-x:auto;-webkit-overflow-scrolling:touch;padding:16px 14px}
+  .figwrap .fig{min-width:700px}
+  .swipe{display:block}
+  /* 小於 13px 的中文在手機上太吃力，統一拉上來 */
+  .sk,.sk2{font-size:13px;padding:4px 11px}
+  .sk2 i,.chip i{font-size:12.5px}
+  .tag,code,.kdot,.pn-k,.swipe,.links-h{font-size:12.5px}
+  .doc-t thead th,.doc figcaption{font-size:12.5px}
+  .row-sk,.fc-sk,.figcap,.shots figcaption,.doc figcaption{font-size:12.5px}
+  .kicker,.tools-h,.skills-h,.bn-l,.st-l{font-size:12.5px}
+  .doc-t,.tools-t{font-size:13px}
+  /* 點得到：選單、返回、連結都給到 40px 高 */
+  .menu-list a{display:block;padding:9px 0}
+  .back{display:inline-block;padding:9px 0}
+  ul.links li,.links ul li{margin:0}
+  .links a,.row-l a{display:inline-block;padding:7px 0}
+  .lang,.theme-btn{min-width:40px;min-height:40px}
   .fc{grid-template-columns:1fr;gap:18px}
   .fc-flip .fc-img{order:0}
   .fc-img img{height:150px}
