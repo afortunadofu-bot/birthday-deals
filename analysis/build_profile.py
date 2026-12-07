@@ -26,7 +26,11 @@ SITE = HERE.parent.parent.parent / "celine.fu"
 DATA = SITE / "data" / "profile.json"
 TPE = timezone(timedelta(hours=8))
 FONTS = ("https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;700&"
-         "family=Noto+Sans+TC:wght@400;500;700&display=swap")
+         "family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@900&"
+         "family=Archivo+Black&family=IBM+Plex+Mono:wght@500&display=swap")
+
+# 草稿在 draft/ 底下，圖片要多退一層；main() 會依 --live 設定
+IMG_UP = ""
 
 
 def esc(s):
@@ -154,8 +158,8 @@ def figure_risk():
         y = 92 + i * 9
         out.append(f'<rect x="546" y="{y}" width="{104 - (i % 4) * 14}" height="4" rx="1" '
                    f'class="f-bar-on"/>')
-    out.append('<text x="546" y="212" class="f-n">二十件案子的「他方決定」加起來只有這些，</text>')
-    out.append('<text x="546" y="229" class="f-n">那才是真正要盯的清單</text>')
+    out.append('<text x="546" y="212" class="f-n">二十件案子的「他方決定」加起來就這些，</text>')
+    out.append('<text x="546" y="229" class="f-n">要盯的就是這幾個</text>')
     return ('<svg viewBox="0 0 720 244" class="fig" role="img" '
             'aria-label="二十多件案子的節點分成我方可控與他方決定，他方決定的收斂成十幾個風險點">'
             + "".join(out) + "</svg>")
@@ -462,22 +466,52 @@ def case_page(w, d, orgs, caps, prev_next, now, featured_all=()):
                  desc=t(w["result"], "zh"), body=body, depth=1, now=now, cases=featured_all)
 
 
+def hl_title(d, lang):
+    """標語裡要刷金色的那一段（profile.json 的 tagline_hl）包成 <mark>。"""
+    full, part = t(d["tagline"], lang), t(d.get("tagline_hl", {}), lang)
+    if part and part in full:
+        a, b = full.split(part, 1)
+        return f'{esc(a)}<mark class="hx-hl">{esc(part)}</mark>{esc(b)}'
+    return esc(full)
+
+
+def split_num(v):
+    """「4,000 萬」「20+」→ (前綴, 數字, 後綴)，給數字跳動用；拆不開就回 None。"""
+    import re
+    m = re.match(r"^(\D*?)([\d,]+(?:\.\d+)?)(.*)$", v)
+    if not m:
+        return None
+    return m.group(1), m.group(2), m.group(3)
+
+
 def home(d, orgs, caps, featured, rest, now):
-    nums = "".join(
-        f'<div class="hn"><span class="hn-v">{esc(h["value"])}</span>{bi(h, cls="hn-l")}'
-        f'{bi(h["note"], cls="hn-n")}</div>' for h in d["headline"])
+    def num_cell(h):
+        sp = split_num(h["value"])
+        if sp:
+            pre, n, suf = sp
+            u = suf.strip()
+            # 「萬」這種單位字縮小放旁邊，數字才不會撐爆欄寬；「+」留在數字上
+            tail = (f'<small class="nb-u">{esc(u)}</small>' if u and not u.startswith("+")
+                    else esc(suf))
+            v = (f'<span class="nb-v">{esc(pre)}<span data-n="{esc(n.replace(",", ""))}">'
+                 f'{esc(n)}</span>{tail}</span>')
+        else:
+            v = f'<span class="nb-v">{esc(h["value"])}</span>'
+        return f'<div class="nb-c">{v}{bi(h, cls="nb-l")}{bi(h["note"], cls="nb-n")}</div>'
+    nums = "".join(num_cell(h) for h in d["headline"])
+    marquee = "".join(f'<span>{esc(t(c, "en").upper())}</span>' for c in d["caps"]) * 2
 
     cards = []
     for i, w in enumerate(featured):
         org = orgs[w["org"]]
         thumb = ""
         if w.get("images"):
-            thumb = (f'<div class="fc-img"><img src="{esc(w["images"][0]["src"][3:])}" '
+            thumb = (f'<div class="fc-img"><img src="{IMG_UP}{esc(w["images"][0]["src"][3:])}" '
                      f'alt="{esc(t(w["title"], "zh"))}" loading="lazy"></div>')
         elif w.get("figure"):
             thumb = f'<div class="fc-img fc-fig">{FIGURES[w["figure"]["kind"]]()}</div>'
         cards.append(f"""
-      <a class="fc{' fc-flip' if i % 2 else ''}" href="case/{esc(w["id"])}.html">
+      <a class="fc rv{' fc-flip' if i % 2 else ''}" href="case/{esc(w["id"])}.html">
         {thumb}
         <div class="fc-t">
           <p class="kicker">{bi(w["kicker"])}<span class="kdot">·</span>{esc(when(w, orgs))}</p>
@@ -513,7 +547,7 @@ def home(d, orgs, caps, featured, rest, now):
         return f'<a href="{esc(o["url"])}" class="tl-a">{inner}</a>' if o.get("url") else inner
 
     tl = "".join(
-        f'<li{" class=now" if o.get("current") else ""}>'
+        f'<li class="tl-i{" now" if o.get("current") else ""}">'
         f'<span class="tl-p">{esc(o["period"])}</span>'
         f'<span class="tl-o">{org_link(o)}</span>{bi(o["role"], cls="tl-r")}'
         f'{bi(o["note"], cls="tl-n")}</li>' for o in d["orgs"])
@@ -544,27 +578,38 @@ def home(d, orgs, caps, featured, rest, now):
     c = d["contact"]
 
     body = f"""
-<main class="wrap">
-  <section class="hero">
-    <h1>{bi(d["tagline"])}</h1>
-    <p class="sub">{bi(d["sub"])}</p>
-    <div class="btns">
-      <a class="btn" href="work/"><span class="zh">分析作品集（八份）→</span><span class="en">Analysis portfolio →</span></a>
-      <a class="btn ghost" href="https://afortunadofu-bot.github.io/celinefubrandpage/">小數據所 →</a>
+<style>{HOME_CSS}</style>
+<section class="hx">
+  <div class="hx-in">
+    <div class="hx-t">
+      <p class="hx-k"><span class="zh">傅聖嵐</span><span class="en">FU SHENG-LAN</span>
+        <span class="hx-bar">｜</span>PROJECT MANAGER · PRODUCT ANALYST</p>
+      <p class="hx-w" aria-hidden="true"><span><i>CELINE</i></span><span><i>FU<b>.</b></i></span></p>
+      <h1 class="hx-c"><span class="zh">{hl_title(d, "zh")}</span><span class="en">{hl_title(d, "en")}</span></h1>
+      <p class="hx-s">{bi(d["sub"])}</p>
+      <div class="btns hx-btns">
+        <a class="btn" href="work/"><span class="zh">分析作品集（八份）→</span><span class="en">Analysis portfolio →</span></a>
+        <a class="btn ghost" href="https://afortunadofu-bot.github.io/celinefubrandpage/">小數據所 →</a>
+      </div>
     </div>
-    <div class="hns">{nums}</div>
-  </section>
+    <div class="hx-p"><img src="{IMG_UP}img/me-hero.jpg" alt="傅聖嵐" width="880" height="1100"></div>
+  </div>
+</section>
+<div class="mq" aria-hidden="true"><div class="mq-t">{marquee}</div></div>
+
+<main class="wrap">
+  <section class="nb rv">{nums}</section>
 
   <section class="blk">
     <div class="bh"><h2><span class="zh">精選案例</span><span class="en">Selected cases</span></h2>
-      <p class="bn"><span class="zh">{len(featured)} 件寫完整的：遇到什麼問題、當初怎麼拆、最後怎麼解、結果是什麼。</span>
+      <p class="bn"><span class="zh">{len(featured)} 件寫得比較完整：問題、怎麼拆、怎麼解、結果。</span>
         <span class="en">{len(featured)} written in full: the problem, how I broke it down, what I did, what came out.</span></p></div>
     <div class="fcs">{''.join(cards)}</div>
   </section>
 
   <section class="blk cta-blk">
     <div><h2><span class="zh">自己做的產品與分析</span><span class="en">Own products &amp; analysis</span></h2>
-      <p><span class="zh">三個自己上架的產品，加八份把它們算清楚的分析：SQL、機器學習、空間分群都在裡面，數字是即時抓的。</span>
+      <p><span class="zh">三個自己上架的產品，加上八份分析，用到 SQL、機器學習、空間分群。頁面上的數字是即時抓的。</span>
          <span class="en">Three shipped products and eight analyses — SQL, machine learning and spatial clustering. The numbers are live.</span></p></div>
     <div class="btns">
       <a class="btn" href="work/"><span class="zh">分析作品集（八份）→</span><span class="en">Analysis portfolio →</span></a>
@@ -580,10 +625,16 @@ def home(d, orgs, caps, featured, rest, now):
     <div class="rows">{rows}</div>
   </section>
 
-  <section class="blk" id="where">
-    <div class="bh"><h2><span class="zh">待過的地方</span><span class="en">Where</span></h2></div>
-    <ol class="tl">{tl}</ol>
-  </section>
+</main>
+<section class="dk" id="where">
+  <div class="wrap">
+    <div class="bh rv"><h2><span class="zh">待過的地方</span><span class="en">Where</span></h2>
+      <p class="dk-en">EXPERIENCE</p></div>
+    <div class="tlw"><span class="tl-rail"></span><span class="tl-fill" id="tlFill"></span>
+      <ol class="tl">{tl}</ol></div>
+  </div>
+</section>
+<main class="wrap">
 
   <section class="blk" id="skills">
     <div class="bh"><h2><span class="zh">技能</span><span class="en">Skills</span></h2>
@@ -606,9 +657,152 @@ def home(d, orgs, caps, featured, rest, now):
       <dt><span class="zh">地點</span><span class="en">Location</span></dt><dd>{bi(c["location"])}</dd>
     </dl>
   </section>
-</main>"""
+</main>
+<script>{HOME_JS}</script>"""
     return shell(title="傅聖嵐｜專案交付與資料分析", desc=t(d["tagline"], "zh"),
                  body=body, depth=0, now=now, cases=featured)
+
+
+# ---- 首頁專用（2026-12 改版，參考 exchangediary.com 的五個重點）----------------
+# 人先出場（照片＋大字）、一個招牌色整塊用（墨黑＋金）、斜跑馬燈放能力、
+# 每一區換場景（黑 → 金 → 暖灰 → 黑）、動畫跟著捲動走而且只跑一次。
+# 系統設了「減少動態」就全部靜止。
+HOME_CSS = """
+:root{--gold:#e0ad3a;--gold-d:#a87b22;--night:#15140f;--night-2:#24221c;--cream:#f3efe6;--dim:#b3ad9f}
+html:has(.hx),body:has(.hx){overflow-x:clip}
+body:has(.hx) .bar{background:var(--night);border-bottom-color:#2a2822}
+body:has(.hx) .bname,body:has(.hx) .lang.on{color:var(--cream)}
+body:has(.hx) .bar-in{max-width:1180px}
+body:has(.hx) .burger span{background:var(--cream)}
+body:has(.hx) .prog{background:var(--gold)}
+.hx{background:var(--night);color:var(--cream);overflow:hidden}
+.hx-in{max-width:1180px;margin:0 auto;padding:64px 24px 110px;display:grid;
+  grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:56px;align-items:center}
+.hx-k{font:500 12.5px/1.6 "IBM Plex Mono",monospace;letter-spacing:.26em;color:var(--gold);margin:0}
+.hx-bar{margin:0 .5em;color:#57524a}
+.hx-w{font-family:"Archivo Black",sans-serif;font-size:clamp(68px,10.5vw,158px);line-height:.86;
+  letter-spacing:-.015em;margin:22px 0 30px}
+.hx-w span{display:block;overflow:hidden;padding-bottom:.04em}
+.hx-w i{display:block;font-style:normal;animation:hxUp 1s cubic-bezier(.2,.8,.2,1) both}
+.hx-w span+span i{animation-delay:.12s}
+.hx-w b{color:var(--gold);font-weight:inherit}
+@keyframes hxUp{from{transform:translateY(105%)}}
+.hx-c{font-family:var(--serif);font-weight:900;font-size:clamp(25px,2.9vw,38px);line-height:1.5;
+  margin:0 0 22px;max-width:17em;letter-spacing:0}
+.hx-hl{background:linear-gradient(var(--gold),var(--gold)) no-repeat 0 88%/100% .38em;color:inherit;
+  -webkit-box-decoration-break:clone;box-decoration-break:clone;padding:0 .08em;
+  animation:hxSweep .8s .85s cubic-bezier(.6,0,.2,1) both}
+@keyframes hxSweep{from{background-size:0 .38em}}
+.hx-s{color:var(--dim);font-size:15.5px;line-height:1.9;max-width:36em;margin:0;animation:hxFade .9s 1.1s both}
+@keyframes hxFade{from{opacity:0;transform:translateY(10px)}}
+.hx-btns{margin:30px 0 0;animation:hxFade .9s 1.25s both}
+.hx .btn{background:var(--gold);color:var(--night);border:1px solid var(--gold);font-weight:700}
+.hx .btn:hover{background:var(--cream);border-color:var(--cream)}
+.hx .btn.ghost{background:none;color:var(--cream);border-color:#4d4840}
+.hx .btn.ghost:hover{border-color:var(--gold);color:var(--gold)}
+.hx-p{position:relative;justify-self:center;width:100%;max-width:400px}
+.hx-p::before{content:"";position:absolute;inset:9% -7% -7% 9%;background:var(--gold);
+  animation:hxWipeA .9s .25s cubic-bezier(.6,0,.2,1) both}
+.hx-p img{position:relative;display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;
+  animation:hxWipeB 1.05s .5s cubic-bezier(.6,0,.2,1) both}
+@keyframes hxWipeA{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0)}}
+@keyframes hxWipeB{from{clip-path:inset(100% 0 0 0)}to{clip-path:inset(0)}}
+@media (max-width:860px){
+  .hx-in{grid-template-columns:1fr;gap:44px;padding:44px 22px 96px}
+  .hx-p{max-width:300px;justify-self:start;margin-left:4px}
+}
+.mq{background:var(--gold);color:var(--night);transform:rotate(-2deg);margin:-38px -24px 0;position:relative;
+  z-index:2;padding:15px 0;overflow:hidden;border-block:2px solid var(--night)}
+.mq-t{display:flex;width:max-content;animation:mq 36s linear infinite}
+.mq-t span{font:19px/1 "Archivo Black",sans-serif;letter-spacing:.05em;white-space:nowrap;
+  display:flex;align-items:center;gap:26px;padding-right:26px}
+.mq-t span::after{content:"";width:9px;height:9px;border-radius:50%;background:var(--night)}
+@keyframes mq{to{transform:translateX(-50%)}}
+@media (max-width:640px){.mq-t{animation-duration:48s}.mq-t span{font-size:15px}}
+.nb{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:2px solid var(--ink);
+  margin:96px 0 0}
+.nb-c{padding:26px 22px 4px 0;border-right:1px solid var(--line)}
+.nb-c+.nb-c{padding-left:22px}
+.nb-c:last-child{border-right:0}
+.nb-v{display:block;font-family:"Archivo Black",sans-serif;font-size:clamp(32px,4.2vw,54px);line-height:1.05;
+  letter-spacing:-.01em;white-space:nowrap;font-variant-numeric:tabular-nums}
+.nb-u{font-family:var(--serif);font-weight:900;font-size:.46em;margin-left:.18em;letter-spacing:0}
+.nb-l{display:block;font-weight:700;font-size:14px;margin-top:12px}
+.nb-n{display:block;color:var(--muted);font-size:12.5px;margin-top:4px;line-height:1.6}
+@media (max-width:760px){.nb{grid-template-columns:1fr 1fr}.nb-c{border-right:0;border-bottom:1px solid var(--line);padding:22px 12px 18px 0}
+  .nb-c+.nb-c{padding-left:0}.nb-c:nth-child(even){padding-left:16px;border-left:1px solid var(--line)}}
+.rv{opacity:0;transform:translateY(34px);transition:opacity .8s,transform .8s cubic-bezier(.2,.8,.2,1)}
+.rv.in{opacity:1;transform:none}
+.fc{transition:transform .3s,box-shadow .3s,border-color .3s,opacity .8s}
+.fc.rv.in:hover{transform:translate(-5px,-5px);box-shadow:7px 7px 0 var(--ink);border-color:var(--ink)}
+.fc .kicker{color:var(--gold-d)}
+.dk{background:var(--night);color:var(--cream);margin-top:110px;padding:96px 0 104px}
+.dk .bh h2{color:var(--cream);font-size:clamp(28px,3.4vw,40px);font-weight:900;margin:0}
+.dk-en{font:15px/1 "Archivo Black",sans-serif;color:var(--gold);letter-spacing:.06em;margin:10px 0 0}
+.tlw{position:relative;margin-top:44px;padding-left:46px}
+.tl-rail,.tl-fill{position:absolute;left:8px;top:8px;width:2px;background:#3a372f}
+.tl-rail{bottom:8px}
+.tl-fill{background:var(--gold);height:0;box-shadow:0 0 12px var(--gold)}
+.dk .tl li{position:relative;border-top:0;padding:0 0 46px;grid-template-columns:150px 1fr}
+.dk .tl li::before{content:"";position:absolute;left:-46px;top:5px;width:16px;height:16px;border-radius:50%;
+  background:var(--night);border:2px solid #4a463d;transition:.4s}
+.dk .tl li.on::before{background:var(--gold);border-color:var(--gold);
+  box-shadow:0 0 0 6px rgba(224,173,58,.18),0 0 20px var(--gold)}
+.dk .tl-p{color:#8e887a;font-family:"IBM Plex Mono",monospace;font-size:12.5px}
+.dk .tl-o{font-size:22px;font-weight:900;color:var(--cream);opacity:.5;transition:opacity .4s}
+.dk .tl li.on .tl-o{opacity:1}
+.dk .tl-r{color:var(--dim)}.dk .tl-n{color:#8e887a}
+.dk .tl-a{border-bottom-color:#3a372f}
+.dk .tl li.now .tl-o::after{background:var(--gold)}
+.dk+.wrap .blk:first-child{border-top:0;margin-top:0}
+@media (max-width:760px){.dk .tl li{grid-template-columns:1fr}.tlw{padding-left:38px}.dk .tl li::before{left:-38px}}
+@media (prefers-reduced-motion:reduce){
+  .hx *,.hx-p::before,.mq-t{animation:none!important}
+  .rv{opacity:1;transform:none;transition:none}
+  .dk .tl li::before,.dk .tl-o{transition:none}
+}
+"""
+
+HOME_JS = """
+(function(){
+  var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function count(el){
+    var to = parseFloat(el.dataset.n), pre = '', suf = '';
+    if (reduce || !(to > 0)) return;
+    var t0 = performance.now();
+    (function f(now){
+      var p = Math.min(1, (now - t0) / 1300), e = 1 - Math.pow(1 - p, 3);
+      el.textContent = pre + Math.round(to * e).toLocaleString('en-US') + suf;
+      if (p < 1) requestAnimationFrame(f);
+    })(t0);
+  }
+  var els = document.querySelectorAll('.rv');
+  if (!('IntersectionObserver' in window) || reduce) {
+    els.forEach(function(el){ el.classList.add('in'); });
+  } else {
+    var io = new IntersectionObserver(function(es){
+      es.forEach(function(e){
+        if (!e.isIntersecting) return;
+        e.target.classList.add('in');
+        e.target.querySelectorAll('[data-n]').forEach(count);
+        io.unobserve(e.target);
+      });
+    }, {threshold: .18});
+    els.forEach(function(el){ io.observe(el); });
+  }
+  var wrap = document.querySelector('.tlw'), fill = document.getElementById('tlFill');
+  if (!wrap) return;
+  var items = wrap.querySelectorAll('.tl li');
+  function tl(){
+    var r = wrap.getBoundingClientRect(), mid = innerHeight * .62;
+    fill.style.height = Math.max(0, Math.min(r.height - 16, mid - r.top)) + 'px';
+    items.forEach(function(li){ li.classList.toggle('on', li.getBoundingClientRect().top + 12 < mid); });
+  }
+  if (reduce) { fill.style.height = (wrap.offsetHeight - 16) + 'px';
+    items.forEach(function(li){ li.classList.add('on'); }); return; }
+  addEventListener('scroll', tl, {passive: true}); addEventListener('resize', tl); tl();
+})();
+"""
 
 
 CSS = """
@@ -901,6 +1095,8 @@ def main():
                       key=lambda w: w["featured"])
     rest = [w for w in d["work"] if not w.get("featured")]
 
+    global IMG_UP
+    IMG_UP = "" if args.live else "../"
     root = SITE if args.live else SITE / "draft"
     (root / "case").mkdir(parents=True, exist_ok=True)
     (root / "index.html").write_text(home(d, orgs, caps, featured, rest, now), encoding="utf-8")
