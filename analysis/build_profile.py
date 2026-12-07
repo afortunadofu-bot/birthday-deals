@@ -223,10 +223,11 @@ FIGURES = {"flow": figure_flow, "timeline": figure_timeline,
 
 # ── 版面 ──────────────────────────────────────────────────────
 
-def shell(*, title, desc, body, depth=0, now=None, cases=()):
+def shell(*, title, desc, body, depth=0, now=None, cases=(), cur=None):
     up = "../" * depth
     case_links = "".join(
-        f'<li><a href="{up}case/{c["id"]}.html">'
+        f'<li><a href="{up}case/{c["id"]}.html"'
+        + (' aria-current="page"' if c["id"] == cur else "") + '>'
         f'<span class="zh">{esc(t(c["title"], "zh"))}</span>'
         f'<span class="en">{esc(t(c["title"], "en"))}</span></a></li>' for c in cases)
     return f"""<!doctype html>
@@ -246,6 +247,7 @@ def shell(*, title, desc, body, depth=0, now=None, cases=()):
 <style>{CSS}</style>
 </head>
 <body>
+<a class="skip" href="#main"><span class="zh">跳到主要內容</span><span class="en">Skip to content</span></a>
 <div class="prog" id="prog"></div>
 <header class="bar">
   <div class="wrap bar-in">
@@ -270,6 +272,7 @@ def shell(*, title, desc, body, depth=0, now=None, cases=()):
       <p class="menu-h"><span class="zh">頁面</span><span class="en">Pages</span></p>
       <ul class="menu-list">
         <li><a href="{up}index.html"><span class="zh">首頁</span><span class="en">Home</span></a></li>
+        <li><a href="{up}index.html#featured"><span class="zh">精選案例</span><span class="en">Selected cases</span></a></li>
         <li><a href="{up}index.html#rest"><span class="zh">其他做過的事</span><span class="en">Everything else</span></a></li>
         <li><a href="{up}index.html#where"><span class="zh">待過的地方</span><span class="en">Where</span></a></li>
         <li><a href="{up}index.html#skills"><span class="zh">技能</span><span class="en">Skills</span></a></li>
@@ -282,7 +285,15 @@ def shell(*, title, desc, body, depth=0, now=None, cases=()):
   </div>
 </div>
 {body}
-<footer class="wrap foot">
+<div class="fab" aria-label="捲動">
+  <button type="button" id="toTop" title="回到最上面" aria-label="回到最上面"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 14l6-6 6 6"/></svg></button>
+  <button type="button" id="toEnd" title="到最下面" aria-label="到最下面"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 10l6 6 6-6"/></svg></button>
+</div>
+<div class="lb" id="lb" hidden><img alt=""><p class="lb-c"></p>
+  <button type="button" class="lb-x" aria-label="關閉">×</button>
+  <button type="button" class="lb-n lb-p" aria-label="上一張"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 6l-6 6 6 6"/></svg></button>
+  <button type="button" class="lb-n lb-f" aria-label="下一張"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6l6 6-6 6"/></svg></button></div>
+<footer class="wrap foot" id="end">
   <p class="foot-links">
     <a href="{up}index.html"><span class="zh">首頁</span><span class="en">Home</span></a>　·
     <a href="{up}work/"><span class="zh">分析作品集</span><span class="en">Analysis</span></a>　·
@@ -332,9 +343,84 @@ def shell(*, title, desc, body, depth=0, now=None, cases=()):
     var max = h.scrollHeight - h.clientHeight;
     prog.style.width = (max > 0 ? (h.scrollTop / max) * 100 : 0) + "%";
   }}
-  addEventListener("scroll", onScroll, {{ passive: true }});
-  addEventListener("resize", onScroll);
-  onScroll();
+  // 回到最上面／到最下面：頁面夠長才出現，靠近頂端就藏「上」、靠近底部就藏「下」
+  var toTop = document.getElementById("toTop"), toEnd = document.getElementById("toEnd");
+  var smooth = matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+  toTop.addEventListener("click", function () {{
+    scrollTo({{ top: 0, behavior: smooth }});
+    var bar = document.querySelector(".bname"); if (bar) bar.focus({{ preventScroll: true }});
+  }});
+  toEnd.addEventListener("click", function () {{
+    scrollTo({{ top: document.documentElement.scrollHeight, behavior: smooth }});
+  }});
+  function fab() {{
+    var h = document.documentElement, y = h.scrollTop, max = h.scrollHeight - h.clientHeight;
+    var long = max > h.clientHeight * 0.8;
+    toTop.classList.toggle("show", long && y > 480);
+    toEnd.classList.toggle("show", long && max - y > 480);
+  }}
+  addEventListener("scroll", function () {{ onScroll(); fab(); }}, {{ passive: true }});
+  addEventListener("resize", function () {{ onScroll(); fab(); }});
+  onScroll(); fab();
+
+  // 截圖、簡報頁點了放大；同一組可以左右切換。Esc、點背景、按 × 都能關
+  var lb = document.getElementById("lb"), lbImg = lb.querySelector("img"),
+      lbCap = lb.querySelector(".lb-c"), lbX = lb.querySelector(".lb-x"),
+      lbP = lb.querySelector(".lb-p"), lbF = lb.querySelector(".lb-f"), lbFrom = null, grp = [], at = 0;
+  function show(i) {{
+    at = (i + grp.length) % grp.length; var im = grp[at];
+    lbImg.src = im.currentSrc || im.src; lbImg.alt = im.alt;
+    var cap = im.closest("figure") && im.closest("figure").querySelector("figcaption");
+    lbCap.innerHTML = (cap ? cap.innerHTML : "") + (grp.length > 1 ? "　" + (at + 1) + " / " + grp.length : "");
+    var box = im.closest(".dkx-s"); if (box) im.scrollIntoView({{ block: "nearest", inline: "center" }});
+  }}
+  function lbClose() {{
+    if (lb.hidden) return;
+    lb.hidden = true; document.body.style.overflow = "";
+    if (grp[at]) grp[at].focus({{ preventScroll: true }});
+  }}
+  document.querySelectorAll(".shots img, .dkx-s img").forEach(function (im) {{
+    im.tabIndex = 0; im.setAttribute("role", "button");
+    im.setAttribute("aria-label", "放大：" + (im.alt || "圖片"));
+    function open() {{
+      grp = [].slice.call(im.closest(".shots, .dkx-s").querySelectorAll("img"));
+      lbP.hidden = lbF.hidden = grp.length < 2;
+      show(grp.indexOf(im));
+      lb.hidden = false; document.body.style.overflow = "hidden"; lbX.focus();
+    }}
+    im.addEventListener("click", open);
+    im.addEventListener("keydown", function (e) {{
+      if (e.key === "Enter" || e.key === " ") {{ e.preventDefault(); open(); }}
+    }});
+  }});
+  lbP.addEventListener("click", function (e) {{ e.stopPropagation(); show(at - 1); }});
+  lbF.addEventListener("click", function (e) {{ e.stopPropagation(); show(at + 1); }});
+  lb.addEventListener("click", function (e) {{ if (e.target === lb || e.target === lbX || e.target === lbCap) lbClose(); }});
+  addEventListener("keydown", function (e) {{
+    if (lb.hidden) return;
+    if (e.key === "Escape") lbClose();
+    else if (e.key === "ArrowLeft" && grp.length > 1) show(at - 1);
+    else if (e.key === "ArrowRight" && grp.length > 1) show(at + 1);
+  }});
+  // 手機：放大後左右滑換頁
+  var tx = null;
+  lb.addEventListener("touchstart", function (e) {{ tx = e.touches[0].clientX; }}, {{ passive: true }});
+  lb.addEventListener("touchend", function (e) {{
+    if (tx === null || grp.length < 2) return;
+    var dx = e.changedTouches[0].clientX - tx; tx = null;
+    if (Math.abs(dx) > 50) show(at + (dx < 0 ? 1 : -1));
+  }});
+  // 頁面列的左右按鈕；滑到頭尾就變淡
+  document.querySelectorAll(".dkx-w").forEach(function (wr) {{
+    var sc = wr.querySelector(".dkx-s"), pv = wr.querySelector(".dkx-prev"), nx = wr.querySelector(".dkx-next");
+    function upd() {{
+      pv.disabled = sc.scrollLeft < 4;
+      nx.disabled = sc.scrollLeft + sc.clientWidth > sc.scrollWidth - 4;
+    }}
+    pv.addEventListener("click", function () {{ sc.scrollBy({{ left: -sc.clientWidth * 0.8, behavior: smooth }}); }});
+    nx.addEventListener("click", function () {{ sc.scrollBy({{ left: sc.clientWidth * 0.8, behavior: smooth }}); }});
+    sc.addEventListener("scroll", upd, {{ passive: true }}); addEventListener("resize", upd); upd();
+  }});
 
   var burger = document.getElementById("burger"), menu = document.getElementById("menu");
   function setMenu(open) {{
@@ -342,10 +428,13 @@ def shell(*, title, desc, body, depth=0, now=None, cases=()):
     burger.classList.toggle("on", open);
     burger.setAttribute("aria-expanded", open ? "true" : "false");
     document.body.style.overflow = open ? "hidden" : "";
+    if (open) {{ var a = menu.querySelector("a"); if (a) a.focus(); }}
   }}
   burger.addEventListener("click", function () {{ setMenu(menu.hidden); }});
   menu.addEventListener("click", function (e) {{ if (e.target.closest("a")) setMenu(false); }});
-  addEventListener("keydown", function (e) {{ if (e.key === "Escape") setMenu(false); }});
+  addEventListener("keydown", function (e) {{
+    if (e.key === "Escape" && !menu.hidden) {{ setMenu(false); burger.focus(); }}
+  }});
 
   var chips = document.querySelectorAll(".chip"), rows = document.querySelectorAll(".row");
   chips.forEach(function (c) {{
@@ -355,8 +444,26 @@ def shell(*, title, desc, body, depth=0, now=None, cases=()):
         r.hidden = !(c.dataset.cap === "all" ||
                      r.dataset.caps.split(" ").indexOf(c.dataset.cap) >= 0);
       }});
+      syncAll();
     }});
   }});
+  var allBtn = document.querySelector(".rows-all");
+  function shown() {{ return [].filter.call(rows, function (r) {{ return !r.hidden; }}); }}
+  function syncAll() {{
+    if (!allBtn) return;
+    var open = shown().length && shown().every(function (r) {{ return r.open; }});
+    allBtn.setAttribute("aria-expanded", open ? "true" : "false");
+    allBtn.querySelector(".zh").textContent = open ? "全部收合" : "全部展開";
+    allBtn.querySelector(".en").textContent = open ? "Collapse all" : "Expand all";
+  }}
+  if (allBtn) {{
+    allBtn.addEventListener("click", function () {{
+      var open = allBtn.getAttribute("aria-expanded") !== "true";
+      shown().forEach(function (r) {{ r.open = open; }});
+      syncAll();
+    }});
+    rows.forEach(function (r) {{ r.addEventListener("toggle", syncAll); }});
+  }}
 }})();
 </script>
 </body></html>"""
@@ -373,7 +480,7 @@ def case_page(w, d, orgs, caps, prev_next, now, featured_all=()):
     imgs = ""
     if w.get("images"):
         figs = "".join(
-            f'<figure><img src="{esc(im["src"])}" alt="{esc(t(im, "zh"))}" loading="lazy">'
+            f'<figure><img src="{IMG_UP}{esc(im["src"])}" alt="{esc(t(im, "zh"))}" loading="lazy">'
             f'<figcaption>{bi(im)}</figcaption></figure>' for im in w["images"])
         imgs = f'<div class="shots shots-{min(len(w["images"]), 3)}">{figs}</div>'
     # 示意圖可以跟截圖並存：截圖給畫面，示意圖給方法
@@ -385,6 +492,31 @@ def case_page(w, d, orgs, caps, prev_next, now, featured_all=()):
                 '<span class="en">Swipe the diagram sideways</span></p>')
         imgs += (f'<div class="figwrap">{hint}{FIGURES[kind]()}'
                  + (f'<p class="figcap">{esc(cap)}</p>' if cap else "") + "</div>")
+
+    # 簡報、白皮書：每份一條可以左右滑的頁面列，點任一頁放大後可以上一頁／下一頁
+    decks = ""
+    for k, dk in enumerate(w.get("decks", [])):
+        figs = "".join(
+            f'<figure><img src="{IMG_UP}{esc(pg)}" alt="{esc(t(dk, "zh"))} 第 {sp} 頁" loading="lazy">'
+            f'<figcaption>p.{sp}</figcaption></figure>'
+            for pg, sp in zip(dk["pages"], dk["src_pages"]))
+        decks += f"""
+  <section class="dkx rv">
+    <div class="dkx-h">
+      <div><h3>{bi(dk)}</h3><p class="dkx-n">{bi(dk["note"])}<span class="dkx-c"><span class="zh">節錄 {len(dk["pages"])} 頁</span><span class="en">{len(dk["pages"])} pages excerpted</span></span></p></div>
+      <a class="dkx-dl" href="{esc(dk["pdf"])}" download><span class="zh">下載 PDF</span><span class="en">PDF</span> ↓</a>
+    </div>
+    <div class="dkx-w">
+      <button type="button" class="dkx-b dkx-prev" aria-label="往前"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 6l-6 6 6 6"/></svg></button>
+      <div class="dkx-s{' dkx-tall' if dk["pages"] and 'whitepaper' in dk["pages"][0] else ''}" tabindex="0" aria-label="{esc(t(dk, "zh"))}，可以左右捲動">{figs}</div>
+      <button type="button" class="dkx-b dkx-next" aria-label="往後"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6l6 6-6 6"/></svg></button>
+    </div>
+  </section>"""
+    if decks:
+        decks = ('<div class="dkxs"><p class="dkxs-h"><span class="zh">實際做出來的文件（節錄）</span>'
+                 '<span class="en">The actual documents (excerpts)</span></p>' + decks +
+                 '<p class="dkxs-f"><span class="zh">績效數字、估值、募資條件與團隊頁已拿掉；這些是作品節錄，不是投資邀約。</span>'
+                 '<span class="en">Performance figures, valuation, deal terms and team pages removed. Portfolio excerpts, not an offer.</span></p></div>')
 
     live_big = f' data-live="{w["big"]["live"]}"' if w.get("big", {}).get("live") else ""
     table = ""
@@ -398,14 +530,16 @@ def case_page(w, d, orgs, caps, prev_next, now, featured_all=()):
                  f'<figcaption>{bi(tb["caption"])}</figcaption></figure>')
 
     stats = "".join(
-        f'<div class="st"><div class="st-v"'
+        f'<div class="nb-c"><span class="nb-v"'
         + (f' data-live="{s["live"]}"' if s.get("live") else "")
-        + f'>{esc(s["v"])}</div>{bi(s, cls="st-l")}</div>'
+        + f'>{count_num(s["v"])}</span>{bi(s, cls="nb-l")}</div>'
         for s in w.get("stats", []))
 
     chain = "".join(
-        f'<section class="step{" todo" if c.get("todo") else ""}">'
-        f'<h2>{bi(c["k"])}</h2><p>{bi(c["v"])}</p></section>' for c in w.get("chain", []))
+        f'<li class="tl-i step{" todo" if c.get("todo") else ""}">'
+        f'<span class="cs-n">{i:02d}</span>'
+        f'<h2>{bi(c["k"])}</h2><p>{bi(c["v"])}</p></li>'
+        for i, c in enumerate(w.get("chain", []), 1))
 
     skills = ""
     if w.get("skills"):
@@ -438,32 +572,37 @@ def case_page(w, d, orgs, caps, prev_next, now, featured_all=()):
     prev, nxt = prev_next
     nav = []
     if prev:
-        nav.append(f'<a class="pn" href="{prev["id"]}.html"><span class="pn-k">←</span>'
+        nav.append(f'<a class="pn" href="{prev["id"]}.html"><span class="pn-k">← PREV</span>'
                    f'{bi(prev["title"])}</a>')
     if nxt:
-        nav.append(f'<a class="pn pn-r" href="{nxt["id"]}.html">{bi(nxt["title"])}'
-                   f'<span class="pn-k">→</span></a>')
+        nav.append(f'<a class="pn pn-r" href="{nxt["id"]}.html"><span class="pn-k">NEXT →</span>'
+                   f'{bi(nxt["title"])}</a>')
 
     body = f"""
-<main class="wrap case">
-  <a class="back" href="../index.html"><span class="zh">← 回所有案例</span><span class="en">← All cases</span></a>
-  <p class="kicker">{bi(w["kicker"])}<span class="kdot">·</span>{esc(when(w, orgs))}</p>
-  <h1>{bi(w["title"])}</h1>
-  <p class="lead">{bi(w["result"])}</p>
-  {skills}
-  <div class="bignum"><span class="bn-v"{live_big}>{esc(w["big"]["v"])}</span>{bi(w["big"], cls="bn-l")}</div>
-  {imgs}
-  {table}
-  <div class="sts">{stats}</div>
-  <div class="chain">{chain}</div>
-  {tools}
-  {cta}
-  {links}
-  <div class="tags">{tags}</div>
-  <nav class="pns">{''.join(nav)}</nav>
-</main>"""
+<style>{HOME_CSS}{CASE_CSS}</style>
+<section class="cx">
+  <div class="cx-in">
+    <a class="back" href="../index.html#featured"><span class="zh">← 回所有案例</span><span class="en">← All cases</span></a>
+    <p class="cx-k">{bi(w["kicker"])}<span class="kdot">·</span>{esc(when(w, orgs))}</p>
+    <h1 class="cx-h">{bi(w["title"])}</h1>
+    <p class="cx-l">{bi(w["result"])}</p>
+    <div class="cx-big"><span class="cx-v"{live_big}>{count_num(w["big"]["v"])}</span>{bi(w["big"], cls="cx-bl")}</div>
+    {skills}
+  </div>
+</section>
+<main class="wrap case" id="main">
+  <div class="rv">{imgs}{table}</div>
+  {decks}
+  <section class="nb cs-nb rv">{stats}</section>
+  <div class="tlw cs-tl"><span class="tl-rail"></span><span class="tl-fill"></span>
+    <ol class="chain">{chain}</ol></div>
+  <div class="rv">{tools}{cta}{links}<div class="tags">{tags}</div></div>
+</main>
+<nav class="cx-pn"><div class="cx-pn-in">{''.join(nav)}</div></nav>
+<script>{HOME_JS}</script>"""
     return shell(title=f'案例｜{t(w["title"], "zh")}',
-                 desc=t(w["result"], "zh"), body=body, depth=1, now=now, cases=featured_all)
+                 desc=t(w["result"], "zh"), body=body, depth=1, now=now, cases=featured_all,
+                 cur=w["id"])
 
 
 def hl_title(d, lang):
@@ -484,19 +623,23 @@ def split_num(v):
     return m.group(1), m.group(2), m.group(3)
 
 
+def count_num(v):
+    """數字包成會跳動的 span。「萬」「本」這種中文單位縮小放旁邊，數字才不會撐爆欄寬；
+    後綴裡還有數字的（「20+ → 1」「5–20」）整串照原樣，不跳。"""
+    import re
+    sp = split_num(v)
+    if not sp or re.search(r"\d", sp[2]):
+        return esc(v)
+    pre, n, suf = sp
+    u = suf.strip()
+    tail = (f'<small class="nb-u">{esc(u)}</small>' if re.search(r"[\u4e00-\u9fff]", u)
+            else esc(suf))
+    return f'{esc(pre)}<span data-n="{esc(n.replace(",", ""))}">{esc(n)}</span>{tail}'
+
+
 def home(d, orgs, caps, featured, rest, now):
     def num_cell(h):
-        sp = split_num(h["value"])
-        if sp:
-            pre, n, suf = sp
-            u = suf.strip()
-            # 「萬」這種單位字縮小放旁邊，數字才不會撐爆欄寬；「+」留在數字上
-            tail = (f'<small class="nb-u">{esc(u)}</small>' if u and not u.startswith("+")
-                    else esc(suf))
-            v = (f'<span class="nb-v">{esc(pre)}<span data-n="{esc(n.replace(",", ""))}">'
-                 f'{esc(n)}</span>{tail}</span>')
-        else:
-            v = f'<span class="nb-v">{esc(h["value"])}</span>'
+        v = f'<span class="nb-v">{count_num(h["value"])}</span>'
         return f'<div class="nb-c">{v}{bi(h, cls="nb-l")}{bi(h["note"], cls="nb-n")}</div>'
     nums = "".join(num_cell(h) for h in d["headline"])
     marquee = "".join(f'<span>{esc(t(c, "en").upper())}</span>' for c in d["caps"]) * 2
@@ -507,6 +650,9 @@ def home(d, orgs, caps, featured, rest, now):
         thumb = ""
         if w.get("images"):
             thumb = (f'<div class="fc-img"><img src="{IMG_UP}{esc(w["images"][0]["src"][3:])}" '
+                     f'alt="{esc(t(w["title"], "zh"))}" loading="lazy"></div>')
+        elif w.get("decks"):
+            thumb = (f'<div class="fc-img"><img src="{IMG_UP}{esc(w["decks"][0]["pages"][0][3:])}" '
                      f'alt="{esc(t(w["title"], "zh"))}" loading="lazy"></div>')
         elif w.get("figure"):
             thumb = f'<div class="fc-img fc-fig">{FIGURES[w["figure"]["kind"]]()}</div>'
@@ -530,17 +676,23 @@ def home(d, orgs, caps, featured, rest, now):
         if n:
             chips.append(f'<button class="chip" data-cap="{c["id"]}">{bi(c)}<i>{n}</i></button>')
 
+    # 沒有獨立成頁的作品：摺起來只看標題與結果，點開才看狀況／做法／結果
+    sar = (("s", "當時的狀況", "Situation"), ("a", "我做了什麼", "What I did"), ("r", "結果", "Result"))
     rows = "".join(
-        f'<div class="row" data-caps="{" ".join(w["caps"])}">'
+        f'<details class="row" data-caps="{" ".join(w["caps"])}"><summary>'
         f'<div class="row-m">{bi(w["title"], cls="row-t")}'
         f'<span class="row-o">{bi(orgs[w["org"]])}<span class="row-p">{esc(when(w, orgs))}</span></span></div>'
-        f'<p class="row-r">{bi(w["result"])}</p>'
+        f'<p class="row-r">{bi(w["result"])}</p><span class="row-x" aria-hidden="true"></span></summary>'
+        '<div class="row-d"><dl>'
+        + "".join(f'<dt><span class="zh">{zh}</span><span class="en">{en}</span></dt><dd>{bi(w[k])}</dd>'
+                  for k, zh, en in sar if w.get(k))
+        + "</dl>"
         + (('<p class="row-sk">' + " · ".join(esc(s) for s in w["skills"]) + "</p>")
            if w.get("skills") else "")
         + (('<p class="row-l">' + " · ".join(
             f'<a href="{esc(k["href"].replace("../", ""))}">{t(k, "zh")}</a>'
             for k in w["links"]) + "</p>") if w.get("links") else "")
-        + "</div>" for w in rest)
+        + "</div></details>" for w in rest)
 
     def org_link(o):
         inner = bi(o)
@@ -597,12 +749,12 @@ def home(d, orgs, caps, featured, rest, now):
 </section>
 <div class="mq" aria-hidden="true"><div class="mq-t">{marquee}</div></div>
 
-<main class="wrap">
+<main class="wrap" id="main">
   <section class="nb rv">{nums}</section>
 
-  <section class="blk">
+  <section class="blk" id="featured">
     <div class="bh"><h2><span class="zh">精選案例</span><span class="en">Selected cases</span></h2>
-      <p class="bn"><span class="zh">{len(featured)} 件寫得比較完整：問題、怎麼拆、怎麼解、結果。</span>
+      <p class="bn"><span class="zh">這 {len(featured)} 件各寫了一頁，從遇到的問題寫到結果。</span>
         <span class="en">{len(featured)} written in full: the problem, how I broke it down, what I did, what came out.</span></p></div>
     <div class="fcs">{''.join(cards)}</div>
   </section>
@@ -619,9 +771,10 @@ def home(d, orgs, caps, featured, rest, now):
 
   <section class="blk" id="rest">
     <div class="bh"><h2><span class="zh">其他做過的事</span><span class="en">Everything else</span></h2>
-      <p class="bn"><span class="zh">{len(rest)} 件，按能力篩。</span>
-        <span class="en">{len(rest)} more, filtered by capability.</span></p></div>
+      <p class="bn"><span class="zh">沒有獨立成頁的 {len(rest)} 件。點標題展開細節，上面的標籤可以篩。</span>
+        <span class="en">{len(rest)} more without their own page. Open one for the details, or filter by tag.</span></p></div>
     <div class="chips">{''.join(chips)}</div>
+    <button type="button" class="rows-all" aria-expanded="false"><span class="zh">全部展開</span><span class="en">Expand all</span></button>
     <div class="rows">{rows}</div>
   </section>
 
@@ -634,11 +787,11 @@ def home(d, orgs, caps, featured, rest, now):
       <ol class="tl">{tl}</ol></div>
   </div>
 </section>
-<main class="wrap">
+<div class="wrap">
 
   <section class="blk" id="skills">
     <div class="bh"><h2><span class="zh">技能</span><span class="en">Skills</span></h2>
-      <p class="bn"><span class="zh">數字是這個詞出現在幾件作品裡。</span>
+      <p class="bn"><span class="zh">後面的數字是用在幾件作品裡。</span>
         <span class="en">The number is how many pieces each one appears in.</span></p></div>
     {skill_all}
   </section>
@@ -657,7 +810,7 @@ def home(d, orgs, caps, featured, rest, now):
       <dt><span class="zh">地點</span><span class="en">Location</span></dt><dd>{bi(c["location"])}</dd>
     </dl>
   </section>
-</main>
+</div>
 <script>{HOME_JS}</script>"""
     return shell(title="傅聖嵐｜專案交付與資料分析", desc=t(d["tagline"], "zh"),
                  body=body, depth=0, now=now, cases=featured)
@@ -669,12 +822,12 @@ def home(d, orgs, caps, featured, rest, now):
 # 系統設了「減少動態」就全部靜止。
 HOME_CSS = """
 :root{--gold:#e0ad3a;--gold-d:#a87b22;--night:#15140f;--night-2:#24221c;--cream:#f3efe6;--dim:#b3ad9f}
-html:has(.hx),body:has(.hx){overflow-x:clip}
-body:has(.hx) .bar{background:var(--night);border-bottom-color:#2a2822}
-body:has(.hx) .bname,body:has(.hx) .lang.on{color:var(--cream)}
-body:has(.hx) .bar-in{max-width:1180px}
-body:has(.hx) .burger span{background:var(--cream)}
-body:has(.hx) .prog{background:var(--gold)}
+html:has(.hx,.cx),body:has(.hx,.cx){overflow-x:clip}
+body:has(.hx,.cx) .bar{background:var(--night);border-bottom-color:#2a2822}
+body:has(.hx,.cx) .bname,body:has(.hx,.cx) .lang.on{color:var(--cream)}
+body:has(.hx,.cx) .bar-in{max-width:1180px}
+body:has(.hx,.cx) .burger span{background:var(--cream)}
+body:has(.hx,.cx) .prog{background:var(--gold)}
 .hx{background:var(--night);color:var(--cream);overflow:hidden}
 .hx-in{max-width:1180px;margin:0 auto;padding:64px 24px 110px;display:grid;
   grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:56px;align-items:center}
@@ -763,16 +916,76 @@ body:has(.hx) .prog{background:var(--gold)}
 }
 """
 
+# ---- 案例頁（跟首頁同一套：深色開場、金色數字、捲動亮起的步驟軸）----------------
+CASE_CSS = """
+.cx{background:var(--night);color:var(--cream)}
+.cx-in{max-width:1180px;margin:0 auto;padding:40px 24px 72px}
+.cx .back{color:#8e887a;margin-bottom:34px}.cx .back:hover{color:var(--gold)}
+.cx-k{font:500 12.5px/1.6 "IBM Plex Mono",monospace;letter-spacing:.14em;color:var(--gold);margin:0 0 18px;
+  animation:hxFade .7s both}
+.cx-k .kdot{color:#57524a}
+.cx-h{font-family:var(--serif);font-weight:900;font-size:clamp(30px,4.6vw,56px);line-height:1.28;
+  margin:0 0 22px;max-width:18em;color:var(--cream);animation:hxFade .9s .1s both}
+.cx-l{color:var(--dim);font-size:17.5px;line-height:1.85;max-width:38em;margin:0 0 40px;animation:hxFade .9s .3s both}
+.cx-big{display:flex;align-items:baseline;flex-wrap:wrap;gap:8px 20px;padding:26px 0 28px;
+  border-top:1px solid #34312a;border-bottom:1px solid #34312a;margin:0 0 30px;animation:hxFade .9s .45s both}
+.cx-v{font-family:"Archivo Black",sans-serif;font-size:clamp(46px,8vw,104px);line-height:.95;color:var(--gold);
+  letter-spacing:-.01em;white-space:nowrap;font-variant-numeric:tabular-nums}
+.cx-v .nb-u{color:var(--gold)}
+.cx-bl{color:var(--dim);font-size:15px}
+.cx .skills{margin:0;animation:hxFade .9s .6s both}
+.cx .skills-h{color:#8e887a}
+.cx .sk{color:var(--cream);border-color:#4a463d;background:none}
+.case{max-width:900px;padding-top:64px}
+.case .shots,.case .figwrap,.case .doc{margin-bottom:28px}
+.cs-nb{grid-template-columns:repeat(3,minmax(0,1fr));margin:40px 0 0}
+.cs-nb .nb-v{font-size:clamp(30px,3.6vw,46px)}
+.cs-nb .nb-l{font-weight:400;color:var(--muted);font-size:13.5px;max-width:15em}
+.cs-tl{margin:72px 0 40px;padding-left:46px}
+.cs-tl .tl-rail{background:var(--line)}
+.chain{list-style:none;margin:0;padding:0}
+.chain .step{position:relative;padding:0 0 44px}
+.chain .step::before{content:"";position:absolute;left:-46px;top:6px;width:16px;height:16px;border-radius:50%;
+  background:var(--page);border:2px solid var(--rule);transition:.4s}
+.chain .step.on::before{background:var(--gold);border-color:var(--gold);box-shadow:0 0 0 6px rgba(224,173,58,.18)}
+.cs-n{font:500 12px/1 "IBM Plex Mono",monospace;color:var(--muted);letter-spacing:.1em}
+.chain .step h2{font-family:var(--serif);font-weight:900;font-size:22px;color:var(--ink);letter-spacing:0;
+  margin:8px 0 10px;opacity:.45;transition:opacity .4s}
+.chain .step h2::before{content:none}
+.chain .step.on h2{opacity:1}
+.chain .step p{font-size:16.5px;line-height:1.95;color:var(--ink-2);max-width:40em;margin:0}
+.cx-pn{background:var(--night);margin-top:90px}
+.cx-pn-in{max-width:1180px;margin:0 auto;padding:0 24px;display:grid;grid-template-columns:1fr 1fr}
+.cx-pn .pn{display:block;max-width:none;padding:46px 28px 50px 0;color:var(--cream);text-decoration:none;
+  font-family:var(--serif);font-weight:900;font-size:clamp(18px,2vw,24px);line-height:1.45;transition:color .3s}
+.cx-pn .pn-r{grid-column:2;margin-left:0;text-align:right;padding:46px 0 50px 28px;border-left:1px solid #2f2c25}
+.cx-pn .pn:hover{color:var(--gold)}
+.cx-pn .pn-k{display:block;margin:0 0 12px;font:500 12px/1 "IBM Plex Mono",monospace;letter-spacing:.2em;color:var(--gold)}
+.cx-pn+.foot{margin-top:0}
+@media (max-width:760px){
+  .cx-in{padding:28px 20px 56px}
+  .cs-nb{grid-template-columns:1fr 1fr}
+  .cs-tl{padding-left:34px}.chain .step::before{left:-34px}
+  .cx-pn-in{grid-template-columns:1fr}
+  .cx-pn .pn,.cx-pn .pn-r{grid-column:1;text-align:left;padding:30px 0;border-left:0}
+  .cx-pn .pn-r{border-top:1px solid #2f2c25}
+}
+@media (prefers-reduced-motion:reduce){
+  .cx *{animation:none!important}
+  .chain .step::before,.chain .step h2{transition:none}
+}
+"""
+
 HOME_JS = """
 (function(){
   var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   function count(el){
-    var to = parseFloat(el.dataset.n), pre = '', suf = '';
+    var to = parseFloat(el.dataset.n), dp = (el.dataset.n.split('.')[1] || '').length;
     if (reduce || !(to > 0)) return;
     var t0 = performance.now();
     (function f(now){
       var p = Math.min(1, (now - t0) / 1300), e = 1 - Math.pow(1 - p, 3);
-      el.textContent = pre + Math.round(to * e).toLocaleString('en-US') + suf;
+      el.textContent = (to * e).toLocaleString('en-US', {minimumFractionDigits: dp, maximumFractionDigits: dp});
       if (p < 1) requestAnimationFrame(f);
     })(t0);
   }
@@ -790,17 +1003,20 @@ HOME_JS = """
     }, {threshold: .18});
     els.forEach(function(el){ io.observe(el); });
   }
-  var wrap = document.querySelector('.tlw'), fill = document.getElementById('tlFill');
-  if (!wrap) return;
-  var items = wrap.querySelectorAll('.tl li');
+  var wraps = document.querySelectorAll('.tlw');
+  if (!wraps.length) return;
   function tl(){
-    var r = wrap.getBoundingClientRect(), mid = innerHeight * .62;
-    fill.style.height = Math.max(0, Math.min(r.height - 16, mid - r.top)) + 'px';
-    items.forEach(function(li){ li.classList.toggle('on', li.getBoundingClientRect().top + 12 < mid); });
+    var mid = innerHeight * .62;
+    wraps.forEach(function(wrap){
+      var r = wrap.getBoundingClientRect(), fill = wrap.querySelector('.tl-fill');
+      fill.style.height = (reduce ? wrap.offsetHeight - 16 : Math.max(0, Math.min(r.height - 16, mid - r.top))) + 'px';
+      wrap.querySelectorAll('.tl-i').forEach(function(li){
+        li.classList.toggle('on', reduce || li.getBoundingClientRect().top + 12 < mid);
+      });
+    });
   }
-  if (reduce) { fill.style.height = (wrap.offsetHeight - 16) + 'px';
-    items.forEach(function(li){ li.classList.add('on'); }); return; }
-  addEventListener('scroll', tl, {passive: true}); addEventListener('resize', tl); tl();
+  tl(); if (reduce) return;
+  addEventListener('scroll', tl, {passive: true}); addEventListener('resize', tl);
 })();
 """
 
@@ -829,6 +1045,68 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{margin:0;background:var(--page);color:var(--ink);font:16px/1.85 var(--sans);
   -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 .wrap{max-width:940px;margin:0 auto;padding:0 24px}
+/* ── 使用體驗：錨點不被頂欄蓋住、鍵盤看得到焦點、跳到內容、浮動按鈕、放大圖 ── */
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+[id]{scroll-margin-top:72px}
+:focus-visible{outline:2px solid #e0ad3a;outline-offset:3px;border-radius:2px}
+.skip{position:fixed;left:12px;top:-60px;z-index:30;background:#15140f;color:#f3efe6;padding:10px 16px;
+  text-decoration:none;font-size:14px;transition:top .2s}
+.skip:focus{top:10px}
+.menu-cases a[aria-current="page"]{color:var(--accent)}
+.menu-cases a[aria-current="page"]::after{content:"　·　現在這頁";font-family:var(--sans);font-weight:400;
+  font-size:12px;color:var(--muted)}
+:root[data-lang="en"] .menu-cases a[aria-current="page"]::after{content:"  ·  you are here"}
+.fab{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));
+  z-index:17;display:flex;flex-direction:column;gap:10px}
+.fab button{width:46px;height:46px;border-radius:50%;border:1px solid rgba(224,173,58,.45);background:#15140f;
+  color:#e0ad3a;cursor:pointer;display:grid;place-items:center;padding:0;
+  box-shadow:0 6px 18px rgba(0,0,0,.22);opacity:0;visibility:hidden;transform:translateY(10px);
+  transition:opacity .25s,transform .25s,visibility .25s,background .2s}
+.fab button.show{opacity:1;visibility:visible;transform:none}
+.fab button:hover{background:#e0ad3a;color:#15140f}
+.fab svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.shots img{cursor:zoom-in}
+.dkxs{margin:56px 0 8px}
+.dkxs-h{font:500 12px/1 "IBM Plex Mono",monospace;letter-spacing:.16em;color:var(--muted);margin:0 0 18px}
+.dkxs-f{font-size:12.5px;color:var(--muted);margin:6px 0 0}
+.dkx{padding:24px 0 30px;border-top:1px solid var(--line)}
+.dkx-h{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;flex-wrap:wrap;margin:0 0 16px}
+.dkx-h h3{font-family:var(--serif);font-weight:900;font-size:21px;margin:0 0 6px}
+.dkx-n{margin:0;color:var(--ink-2);font-size:14px}
+.dkx-c{margin-left:.8em;font:500 12px "IBM Plex Mono",monospace;color:var(--muted)}
+.dkx-dl{flex:none;text-decoration:none;font-size:13.5px;padding:9px 16px;border:1px solid var(--ink);color:var(--ink);
+  transition:background .2s,color .2s}
+.dkx-dl:hover{background:var(--ink);color:var(--page)}
+.dkx-w{position:relative}
+.dkx-s{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(260px,31%);gap:14px;overflow-x:auto;
+  scroll-snap-type:x mandatory;padding:2px 2px 14px;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+.dkx-s.dkx-tall{grid-auto-columns:minmax(180px,21%)}
+.dkx-s figure{margin:0;scroll-snap-align:start}
+.dkx-s img{display:block;width:100%;height:auto;border:1px solid var(--line);cursor:zoom-in;background:#fff;
+  transition:transform .25s,box-shadow .25s}
+.dkx-s img:hover{transform:translateY(-3px);box-shadow:0 8px 18px rgba(0,0,0,.14)}
+.dkx-s figcaption{font:500 11.5px "IBM Plex Mono",monospace;color:var(--muted);margin-top:6px}
+.dkx-b{position:absolute;top:calc(50% - 30px);z-index:2;width:40px;height:40px;border-radius:50%;border:1px solid var(--rule);
+  background:var(--page);color:var(--ink);display:grid;place-items:center;cursor:pointer;padding:0;
+  box-shadow:0 4px 12px rgba(0,0,0,.12);transition:opacity .2s}
+.dkx-b:disabled{opacity:0;pointer-events:none}
+.dkx-prev{left:-18px}.dkx-next{right:-18px}
+.dkx-b svg,.lb-n svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+@media (max-width:760px){.dkx-b{display:none}.dkx-s{grid-auto-columns:78%}.dkx-s.dkx-tall{grid-auto-columns:56%}}
+.lb-n{position:absolute;top:50%;margin-top:-24px;width:48px;height:48px;border-radius:50%;border:1px solid #4a463d;
+  background:rgba(20,19,15,.7);color:#f3efe6;display:grid;place-items:center;cursor:pointer;padding:0}
+.lb-n[hidden]{display:none}
+.lb-p{left:16px}.lb-f{right:16px}
+.lb-n:hover{border-color:#e0ad3a;color:#e0ad3a}
+.lb{position:fixed;inset:0;z-index:40;background:rgba(14,13,10,.92);display:flex;flex-direction:column;
+  align-items:center;justify-content:center;padding:24px;gap:14px;cursor:zoom-out}
+.lb[hidden]{display:none}
+.lb img{max-width:min(1100px,100%);max-height:82vh;object-fit:contain;cursor:default;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+.lb-c{color:#b3ad9f;font-size:13px;max-width:46em;text-align:center;margin:0}
+.lb-x{position:absolute;top:14px;right:16px;width:44px;height:44px;border-radius:50%;border:1px solid #4a463d;
+  background:none;color:#f3efe6;font-size:24px;line-height:1;cursor:pointer}
+@media (prefers-reduced-motion:reduce){.fab button,.skip{transition:none}}
+@media print{.fab,.lb,.skip,.prog{display:none!important}}
 a{color:inherit}
 .prog{position:fixed;top:0;left:0;height:2px;width:0;background:var(--accent);z-index:20;
   transition:width .08s linear}
@@ -902,11 +1180,33 @@ h1,h2,h3{font-family:var(--serif);font-weight:700;letter-spacing:-.01em}
 .chip.on{background:var(--ink);color:var(--page);border-color:var(--ink)}
 .chip i{font-style:normal;font-size:11px;opacity:.55}
 .rows{margin-top:14px}
+.rows-all{margin:14px 0 0;background:none;border:0;padding:6px 0;font:inherit;font-size:13.5px;
+  color:var(--accent);cursor:pointer;border-bottom:1px solid transparent}
+.rows-all:hover{border-bottom-color:var(--accent)}
+details.row>summary{list-style:none;cursor:pointer;position:relative;padding-right:44px}
+details.row>summary::-webkit-details-marker{display:none}
+details.row>summary:hover .row-t{color:var(--accent)}
+.row-x{position:absolute;right:0;top:0;width:28px;height:28px;border:1px solid var(--rule);border-radius:50%;
+  transition:transform .25s,background .2s,border-color .2s}
+.row-x::before,.row-x::after{content:"";position:absolute;left:50%;top:50%;width:11px;height:1.5px;
+  background:var(--ink-2);transform:translate(-50%,-50%)}
+.row-x::after{transform:translate(-50%,-50%) rotate(90deg)}
+details.row[open] .row-x{transform:rotate(45deg);background:#e0ad3a;border-color:#e0ad3a}
+details.row[open] .row-x::before,details.row[open] .row-x::after{background:#15140f}
+.row-d{margin:14px 0 4px;padding:18px 20px;background:var(--card);border:1px solid var(--line);
+  border-left:3px solid #e0ad3a}
+.row-d dl{display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:10px 18px;margin:0}
+.row-d dt{font-size:12.5px;color:var(--muted);padding-top:3px}
+.row-d dd{margin:0;color:var(--ink-2);font-size:14.5px;line-height:1.85}
+.row-d .row-sk{margin-top:14px}
+@media (max-width:600px){.row-d{padding:14px 14px}.row-d dl{grid-template-columns:1fr;gap:2px}
+  .row-d dd{margin-bottom:10px}}
+@media (prefers-reduced-motion:reduce){.row-x{transition:none}}
 .row{padding:17px 0;border-top:1px solid var(--line)}
 .row[hidden]{display:none}
 .row-m{display:flex;justify-content:space-between;gap:16px;align-items:baseline;flex-wrap:wrap}
 .row-t{font-weight:600;font-size:15.5px}
-.row-o{font-size:12.5px;color:var(--muted);white-space:nowrap}
+.row-o{font-size:12.5px;color:var(--muted)}
 .row-r{margin:5px 0 0;color:var(--ink-2);font-size:14.5px;max-width:52em}
 .tl{list-style:none;margin:0;padding:0}
 .tl li{display:grid;grid-template-columns:140px 1fr;gap:3px 22px;padding:16px 0;border-top:1px solid var(--line)}
