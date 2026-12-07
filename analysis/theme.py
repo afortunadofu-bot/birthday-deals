@@ -8,6 +8,17 @@
 
 import html
 
+# Google Analytics 4（跟個人網頁同一個資源，作品集在 celine.fu/work/ 底下）
+GA_SNIPPET = r"""<script async src="https://www.googletagmanager.com/gtag/js?id=G-SM2LCBCC5P"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+// 本機預覽不算進流量
+if (!/^(localhost|127\.|\[::1\])/.test(location.hostname)) {
+  gtag('js', new Date()); gtag('config', 'G-SM2LCBCC5P');
+}
+</script>"""
+
 SITE = "小數據所｜產品分析作品集"
 NAV = [
     ("index.html", "首頁"),
@@ -96,6 +107,7 @@ def page(*, filename, title, lead, meta, body, desc=""):
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap">
 <style>{CSS}</style>
+{GA_SNIPPET}
 </head>
 <body>
 <div class="prog" id="prog"></div>

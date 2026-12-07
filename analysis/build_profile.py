@@ -31,6 +31,17 @@ FONTS = ("https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;700&"
 
 # 草稿在 draft/ 底下，圖片要多退一層；main() 會依 --live 設定
 IMG_UP = ""
+LIVE = False   # 只有正式版掛 GA，草稿不算進流量
+# Google Analytics 4：資源「celine.fu 個人網站」，串流 https://afortunadofu-bot.github.io/celine.fu
+GA_SNIPPET = r"""<script async src="https://www.googletagmanager.com/gtag/js?id=G-SM2LCBCC5P"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+// 本機預覽不算進流量
+if (!/^(localhost|127\.|\[::1\])/.test(location.hostname)) {
+  gtag('js', new Date()); gtag('config', 'G-SM2LCBCC5P');
+}
+</script>"""
 
 
 def esc(s):
@@ -245,6 +256,7 @@ def shell(*, title, desc, body, depth=0, now=None, cases=(), cur=None):
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="{FONTS}">
 <style>{CSS}</style>
+{GA_SNIPPET if LIVE else ""}
 </head>
 <body>
 <a class="skip" href="#main"><span class="zh">跳到主要內容</span><span class="en">Skip to content</span></a>
@@ -1395,8 +1407,9 @@ def main():
                       key=lambda w: w["featured"])
     rest = [w for w in d["work"] if not w.get("featured")]
 
-    global IMG_UP
+    global IMG_UP, LIVE
     IMG_UP = "" if args.live else "../"
+    LIVE = args.live
     root = SITE if args.live else SITE / "draft"
     (root / "case").mkdir(parents=True, exist_ok=True)
     (root / "index.html").write_text(home(d, orgs, caps, featured, rest, now), encoding="utf-8")
