@@ -776,6 +776,10 @@
   /* 排行榜「用過的人最推薦」用的星星：純展示，不可點，字距收一點不要散開 */
   .rate-stars{color:var(--accent);letter-spacing:-.04em;font-size:.82rem}
   /* v206 榜單品牌底下那行優惠內容：最多兩行，太長的收成「…」 */
+  /* v209 券到期日 */
+  .wl-exp{display:inline-flex;align-items:center;gap:6px;font-size:.8rem;color:var(--ink-2)}
+  .wl-exp input{width:auto;padding:3px 6px;font-size:.8rem}
+  .wl-pill-warn{background:#fff1e0;color:#a4510a}
   .lb-offer{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
     margin-top:2px;font-size:.78rem;line-height:1.45;color:var(--ink-2);font-weight:400}
   /* 榜單底下那條「你用過 N 家還沒給星等」 */
@@ -1901,6 +1905,10 @@
           <div class="dist-note">依 Google 地圖上的分店地址，沒有分店資料的優惠不會出現在這裡。找捷運站附近：用「📍 附近」輸入站名。</div></div></div>
       <div class="filt-row"><span class="filt-label">會員</span><div class="row chipgrp" id="memChips"></div></div>
       <div class="filt-row"><span class="filt-label">期間</span><div class="row chipgrp" id="timingChips"></div></div>
+      <!-- v209 藏起來的店家：清單、地圖都不出現；點 ✕ 放回來。沒有藏任何一家時整列不出現 -->
+      <div class="filt-row hidden" id="hiddenBrandsRow"><span class="filt-label">藏起來的</span>
+        <div class="dist-box"><div class="row chipgrp" id="hiddenBrandChips"></div>
+          <div class="dist-note">清單跟地圖都不會出現。按 ✕ 放回來；要藏別家，在那家的詳情裡按「🙈 不想看到這家」。</div></div></div>
       <!-- v203 celine：「篩選多一個選有效期限月份的功能，可以選區間」→ 選日曆月份（例如 11 月～12 月）。
            有寫活動起訖日的看日期；一般生日優惠照「我的」填的生日月份推（用得到下個月的多算一個月）。 -->
       <div class="filt-row"><span class="filt-label">月份</span>
@@ -2570,6 +2578,7 @@
           <option value="added_desc">最近加入</option>
           <option value="added_asc">最早加入</option>
           <option value="brand">品牌名稱</option>
+          <option value="coupon_exp">券快到期的在前</option>
           <option value="manual">自訂順序（可上下移動）</option>
         </select></label>
         <label class="lbl">年度<select id="wlYear"></select></label>
@@ -3612,6 +3621,8 @@
   <!-- 嵐：「多一個發現重複可以回報的按鈕」。同一家店被投稿兩次很常見，
        看到的人按一下就好，不用自己去寫「我覺得這兩筆一樣」。 -->
   <button type="button" class="btn sm" id="btnDtlDup" style="margin:-6px 0 12px">🔁 這筆重複了</button>
+  <!-- v209 問卷（12/05）：「希望可以有篩選將不顯示的店家不出現在地圖上（比如星巴克 屈臣氏 這些）」 -->
+  <button type="button" class="btn sm" id="btnDtlHide" style="margin:-6px 0 12px">🙈 不想看到這家</button>
   <div id="dtlBody"></div>
   <!-- 使用者陳（2026-10-07，問題回報）：「希望在點開地圖上的地標然後按『看優惠』後，
        有『我用過了』的欄位，這樣就不用再另外打字搜尋店家才能紀錄~」
@@ -5303,7 +5314,10 @@ async function renderMyWishlist(){
   const COLS='offer_id,done,note,sort_order,created_at,year,person,offers(brand,offer,conditions,membership,timing,advance_days,value_twd,valid_until,regions,region_note)';
   const wlQuery=cols=>sb.from('wishlist').select(cols).eq('user_id',me.id).order('created_at',{ascending:false});
   // v164 的 registered／got_coupon 先試；沒跑就退回原本那一句
-  let {data,error}=await wlQuery(COLS+',tag,registered,got_coupon');
+  /* v209 coupon_expires（券到期日）先試，沒跑 SQL 就退回 v164 那一句 */
+  let {data,error}=await wlQuery(COLS+',tag,registered,got_coupon,coupon_expires');
+  WL_EXP=!error;
+  if(error) ({data,error}=await wlQuery(COLS+',tag,registered,got_coupon'));
   WL_FLAGS=!error;
   if(error) ({data,error}=await wlQuery(COLS+',tag'));
   // v65／v71 還沒跑（wishlist 還沒有 tag／person 欄位）：拿掉那幾欄再查一次，清單照樣看得到
@@ -5314,7 +5328,7 @@ async function renderMyWishlist(){
   renderWishlistBody();
   if(WL_FLAGS){ renderPlanner(); if(WL_REG.size) render(); }   // 註冊死線、優惠卡片要標「已註冊」
 }
-let WL_FLAGS=false;
+let WL_FLAGS=false, WL_EXP=false;
 /* Lena：「建議可以多一個欄位，勾選已註冊會員提醒自己有加入會員，也可以多一個欄位是勾選
    已收到優惠券」。記在待辦清單那一列上（跟備註、標籤一樣只有自己看得到）。 */
 const WL_FLAG_LABEL={registered:'已註冊會員', got_coupon:'已收到優惠券'};
@@ -5322,9 +5336,22 @@ const WL_FLAG_LABEL={registered:'已註冊會員', got_coupon:'已收到優惠�
    看起來像次要動作。改成卡片裡自己一行、看得出是勾選框，勾了整顆變綠。 */
 function wlFlagsHtml(w){
   if(!WL_FLAGS) return '';
+  /* v209 楊（12/02）：「已收到優惠券的部分，可以增加自己打優惠的到期時間，如果還能自動排序更好」。
+     勾了「已收到優惠券」才出現日期格；排序多一個「券快到期的在前」。 */
+  const exp = WL_EXP && w.got_coupon ? `<label class="wl-exp">券到期
+      <input type="date" class="wl-exp-in" data-id="${w.offer_id}" value="${esc(w.coupon_expires||'')}" aria-label="優惠券到期日"></label>` : '';
   return `<div class="wl-status">${Object.keys(WL_FLAG_LABEL).map(k=>`<label class="wl-check${w[k]?' on':''}">
     <input type="checkbox" class="wl-flag" data-id="${w.offer_id}" data-flag="${k}" ${w[k]?'checked':''}>
-    ${WL_FLAG_LABEL[k]}</label>`).join('')}</div>`;
+    ${WL_FLAG_LABEL[k]}</label>`).join('')}${exp}</div>`;
+}
+/* 券到期日的小膠囊：過期紅、7 天內橘、其他一般 */
+function wlExpPill(w, done){
+  if(!WL_EXP || done || !w.got_coupon || !w.coupon_expires) return '';
+  const d=dUntil(w.coupon_expires);
+  if(d==null || isNaN(d)) return '';
+  const md=w.coupon_expires.slice(5).replace('-','/').replace(/^0/,'');
+  const txt = d<0 ? `券已過期（${md}）` : d===0 ? '券今天到期' : `券 ${md} 到期${d<=7?`（剩 ${d} 天）`:''}`;
+  return `<span class="wl-pill ${d<=7?'wl-pill-warn':''}">⏰ ${txt}</span>`;
 }
 /* 待辦清單裡勾了「已註冊會員」的優惠——優惠卡片上也標出來，不用回待辦清單看（WL_REG 宣告在最上面） */
 function syncWlReg(){
@@ -5412,6 +5439,13 @@ function renderWishlistBody(){
   if(REG_TEST[regFilter]) list=list.filter(REG_TEST[regFilter]);
   if(sortBy==='added_asc') list.reverse();
   else if(sortBy==='brand') list.sort((a,b)=>String(a.offers?.brand||'').localeCompare(String(b.offers?.brand||''),'zh-Hant'));
+  else if(sortBy==='coupon_exp'){
+    // v209 有填到期日的照日期排（快到期的在前），沒填的照最近加入排在後面
+    const k=w=>(w.got_coupon && w.coupon_expires) ? w.coupon_expires : null;
+    list.sort((a,b)=>{ const A=k(a), B=k(b);
+      if(A&&B) return A<B?-1:A>B?1:0; if(A) return -1; if(B) return 1;
+      return new Date(b.created_at)-new Date(a.created_at); });
+  }
   else if(manual) list.sort((a,b)=>(a.sort_order??999999)-(b.sort_order??999999)
     || (new Date(b.created_at)-new Date(a.created_at)));
   // 「已使用的排到最下面」是獨立於排序方式之外的開關，不管選哪種排序，
@@ -5459,7 +5493,7 @@ function renderWishlistBody(){
     const tagSelectHtml = `<select class="wl-tag" data-id="${w.offer_id}" data-has="${w.tag?'1':''}"
       title="標籤：把待辦清單分組" aria-label="標籤">${wlTagOptions(w.tag||'')}</select>`;
     // 狀態小膠囊（用過了／明年）放在第二行，品牌名很長時才不會被擠成好幾行；簡易版沒有第二行，放第一行
-    const pills = (done?`<span class="wl-pill wl-pill-ok">✓ ${usedByReport?'已回報':'用過了'}</span>`:'') + yearBadge
+    const pills = (done?`<span class="wl-pill wl-pill-ok">✓ ${usedByReport?'已回報':'用過了'}</span>`:'') + yearBadge + wlExpPill(w, done)
       + (compact && WL_FLAGS && !done && w.registered ? '<span class="wl-pill wl-pill-ok">✓ 已註冊</span>' : '')
       + (compact && WL_FLAGS && !done && w.got_coupon ? '<span class="wl-pill wl-pill-ok">✓ 有券</span>' : '');
     const name = o.brand
@@ -5571,6 +5605,14 @@ function renderWishlistBody(){
     const ta=b.closest('.wl-item')?.querySelector('.wl-note');
     if(!ta) return;
     ta.classList.remove('hidden'); b.remove(); ta.focus();
+  });
+  $$('#myWishlist .wl-exp-in').forEach(inp=>inp.onchange=async()=>{
+    const row=WL_ROWS.find(w=>String(w.offer_id)===String(inp.dataset.id)); if(!row) return;
+    const prev=row.coupon_expires||null, v=/^\d{4}-\d{2}-\d{2}$/.test(inp.value)?inp.value:null;
+    row.coupon_expires=v; renderWishlistBody();
+    const {error}=await sb.from('wishlist').update({coupon_expires:v}).eq('user_id',me.id).eq('offer_id',row.offer_id);
+    if(error){ row.coupon_expires=prev; renderWishlistBody(); showToast(pubErrText(error,'沒存到：')); return; }
+    logEvent('wl_coupon_exp',{set:v?1:0});
   });
   $$('#myWishlist .wl-flag').forEach(cb=>cb.onchange=async()=>{
     const row=WL_ROWS.find(w=>String(w.offer_id)===String(cb.dataset.id)); if(!row) return;
@@ -9210,6 +9252,29 @@ function syncMonthNote(){
 function needAdvanceOk(o){
   return /(需|須)(提前|先)/.test(String(o.advanceNote||'')) || o.advanceDays>0;
 }
+/* ---- v209 藏起來的店家 ----
+   問卷（Jummmp 12/05）：「希望可以有篩選將不顯示的店家不出現在地圖上（比如星巴克 屈臣氏 這些）」。
+   「不看的分類」是整類，這裡是一家一家：詳情裡按「🙈 不想看到這家」，清單跟地圖（共用 filterPredicate）
+   都拿掉。照品牌名記（同一個品牌在不同縣市有好幾筆，一次藏掉）。只記在這台裝置。 */
+const HIDE_KEY='sxr_hidden_brands';
+var HIDDEN_BRANDS=new Set();   // var：開站時 render() 可能比這一行先跑（見下面幾處 ||）
+try{ const a=JSON.parse(localStorage.getItem(HIDE_KEY)||'[]'); if(Array.isArray(a)) HIDDEN_BRANDS=new Set(a.map(String)); }catch{}
+function saveHiddenBrands(){ try{ localStorage.setItem(HIDE_KEY, JSON.stringify([...HIDDEN_BRANDS])); }catch{} }
+function setBrandHidden(brand, on){
+  brand=String(brand||''); if(!brand) return;
+  on ? HIDDEN_BRANDS.add(brand) : HIDDEN_BRANDS.delete(brand);
+  saveHiddenBrands();
+  render();
+  if(typeof NEAR_MAP!=='undefined' && NEAR_MAP) paintNearPins();
+  logEvent('brand_hide',{on:on?1:0});
+}
+function renderHiddenBrands(){
+  const row=$('#hiddenBrandsRow'); if(!row || !HIDDEN_BRANDS) return;
+  row.classList.toggle('hidden', !HIDDEN_BRANDS.size);
+  $('#hiddenBrandChips').innerHTML=[...HIDDEN_BRANDS].map(b=>
+    `<button type="button" class="chip" data-hb="${esc(b)}" aria-label="把「${esc(b)}」放回來">${esc(b)} ✕</button>`).join('');
+  $$('#hiddenBrandChips [data-hb]').forEach(c=>c.onclick=()=>{ setBrandHidden(c.dataset.hb,false); showToast(`「${c.dataset.hb}」放回來了`); });
+}
 function noAdvanceOk(o){
   const note=String(o.advanceNote||'');
   if(/(需|須)(提前|先)/.test(note)) return false;
@@ -9445,7 +9510,9 @@ function filterPredicate(opts={}){
   const keepUnknown=$('#fKeepUnknown').checked;
   const hideUsed=$('#fHideUsed').checked && hideUsedAvail(), catEx=activeCatEx;
   const dist=activeDistrict.size?districtState():null, distSel=[...activeDistrict];
+  const hiddenB=HIDDEN_BRANDS||new Set();
   return o=>{
+    if(hiddenB.size && hiddenB.has(o.brand)) return false;   // v209 藏起來的店家
     if(hrsMap){
       const id=String(o.id);
       if(isWeekHours(o.hours)){ if(!weekOpen(o.hours, hrsMow)) return false; }
@@ -9488,7 +9555,7 @@ function filterPredicate(opts={}){
   };
 }
 function render(){
-  syncDistrictRow(); syncMonthNote();
+  syncDistrictRow(); syncMonthNote(); renderHiddenBrands();
   const q=$('#q').value.trim().toLowerCase();
   const onlyV=$('#fVerified').checked, hideX=$('#fLive').checked, onlyR=$('#fReported').checked;
   const onlyC=$('#fHasComments').checked, noCompanion=$('#fNoCompanion').checked;
@@ -9561,6 +9628,7 @@ function render(){
   const expiredN=$('#fLive').checked ? OFFERS.filter(o=>o.validUntil&&dUntil(o.validUntil)<0).length : 0;
   $('#count').textContent=`${list.length} / ${OFFERS.length} 筆`
     +(expiredN?`（${expiredN} 筆已過期沒列出）`:'')
+    +(HIDDEN_BRANDS&&HIDDEN_BRANDS.size?`（藏起來 ${HIDDEN_BRANDS.size} 家）`:'')
     +(activeRegion.size?`　${[...activeRegion].filter(r=>r!=='__none__').join('、')}${
         $('#fExactRegion')?.checked?'（不含全台）':'含全台'}`:'')
     +(activeDistrict.size?` ${[...activeDistrict].join('、')}`:'')+(sum?`　合計約 ${nt(sum)}`:'')+(NEAR.active&&NEAR.byOffer?`　📍 ${NEAR.km} 公里內`:'')
@@ -10393,6 +10461,19 @@ async function openDetail(id, fallback=null, focusRate=false){
   /* 「我用過了」：先把詳情關掉再開回報視窗。兩個 <dialog> 疊著開的話，
      手機上回報那張會被詳情的捲動鎖住，按鈕點得到但畫面推不動。 */
   $('#btnDtlReport').onclick=()=>{ $('#dlgDetail').close(); openReport(id); };
+  // v209 不想看到這家（再按一次放回來）
+  const hideBtn=$('#btnDtlHide');
+  if(hideBtn){
+    const hid=!!o?.brand && HIDDEN_BRANDS.has(o.brand);
+    hideBtn.classList.toggle('hidden', !o?.brand);
+    hideBtn.textContent = hid ? '👀 放回清單' : '🙈 不想看到這家';
+    hideBtn.onclick=()=>{
+      const on=!HIDDEN_BRANDS.has(o.brand);
+      setBrandHidden(o.brand, on);
+      $('#dlgDetail').close();
+      showToast(on ? `「${o.brand}」藏起來了，清單跟地圖都不會出現。要放回來在篩選裡「藏起來的」` : `「${o.brand}」放回來了`);
+    };
+  }
   // 刪除：清單上找不到的舊優惠，從詳情頁也刪得掉（已通過清單只列最新 200 筆）
   const dtlDelBtn=$('#dtlAdminDelete');
   dtlDelBtn.classList.toggle('hidden', !myProfile?.is_admin);

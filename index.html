@@ -776,6 +776,10 @@
   /* 排行榜「用過的人最推薦」用的星星：純展示，不可點，字距收一點不要散開 */
   .rate-stars{color:var(--accent);letter-spacing:-.04em;font-size:.82rem}
   /* v206 榜單品牌底下那行優惠內容：最多兩行，太長的收成「…」 */
+  /* v209 券到期日 */
+  .wl-exp{display:inline-flex;align-items:center;gap:6px;font-size:.8rem;color:var(--ink-2)}
+  .wl-exp input{width:auto;padding:3px 6px;font-size:.8rem}
+  .wl-pill-warn{background:#fff1e0;color:#a4510a}
   .lb-offer{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
     margin-top:2px;font-size:.78rem;line-height:1.45;color:var(--ink-2);font-weight:400}
   /* 榜單底下那條「你用過 N 家還沒給星等」 */
@@ -1902,6 +1906,10 @@
           <div class="dist-note">依 Google 地圖上的分店地址，沒有分店資料的優惠不會出現在這裡。找捷運站附近：用「📍 附近」輸入站名。</div></div></div>
       <div class="filt-row"><span class="filt-label">會員</span><div class="row chipgrp" id="memChips"></div></div>
       <div class="filt-row"><span class="filt-label">期間</span><div class="row chipgrp" id="timingChips"></div></div>
+      <!-- v209 藏起來的店家：清單、地圖都不出現；點 ✕ 放回來。沒有藏任何一家時整列不出現 -->
+      <div class="filt-row hidden" id="hiddenBrandsRow"><span class="filt-label">藏起來的</span>
+        <div class="dist-box"><div class="row chipgrp" id="hiddenBrandChips"></div>
+          <div class="dist-note">清單跟地圖都不會出現。按 ✕ 放回來；要藏別家，在那家的詳情裡按「🙈 不想看到這家」。</div></div></div>
       <!-- v203 celine：「篩選多一個選有效期限月份的功能，可以選區間」→ 選日曆月份（例如 11 月～12 月）。
            有寫活動起訖日的看日期；一般生日優惠照「我的」填的生日月份推（用得到下個月的多算一個月）。 -->
       <div class="filt-row"><span class="filt-label">月份</span>
@@ -2571,6 +2579,7 @@
           <option value="added_desc">最近加入</option>
           <option value="added_asc">最早加入</option>
           <option value="brand">品牌名稱</option>
+          <option value="coupon_exp">券快到期的在前</option>
           <option value="manual">自訂順序（可上下移動）</option>
         </select></label>
         <label class="lbl">年度<select id="wlYear"></select></label>
@@ -3613,6 +3622,8 @@
   <!-- 嵐：「多一個發現重複可以回報的按鈕」。同一家店被投稿兩次很常見，
        看到的人按一下就好，不用自己去寫「我覺得這兩筆一樣」。 -->
   <button type="button" class="btn sm" id="btnDtlDup" style="margin:-6px 0 12px">🔁 這筆重複了</button>
+  <!-- v209 問卷（12/05）：「希望可以有篩選將不顯示的店家不出現在地圖上（比如星巴克 屈臣氏 這些）」 -->
+  <button type="button" class="btn sm" id="btnDtlHide" style="margin:-6px 0 12px">🙈 不想看到這家</button>
   <div id="dtlBody"></div>
   <!-- 使用者陳（2026-10-07，問題回報）：「希望在點開地圖上的地標然後按『看優惠』後，
        有『我用過了』的欄位，這樣就不用再另外打字搜尋店家才能紀錄~」
