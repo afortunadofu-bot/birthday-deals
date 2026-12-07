@@ -19,9 +19,9 @@ if (!/^(localhost|127\.|\[::1\])/.test(location.hostname)) {
 }
 </script>"""
 
-SITE = "小數據所｜產品分析作品集"
+SITE = "傅聖嵐｜分析筆記"
 NAV = [
-    ("index.html", "首頁"),
+    ("index.html", "目錄"),
     ("birthday-deals.html", "壽星日"),
     ("bandary.html", "Bandary"),
     ("relatestats.html", "RelateStats"),
@@ -30,6 +30,16 @@ NAV = [
     ("billing-forecast.html", "請款預估"),
     ("sql-report.html", "SQL 報告"),
 ]
+
+# 同一個案子在個人網頁那邊看背景與結果。筆記頁最上面放這條，兩邊互相連得到。
+BACK = {
+    "birthday-deals.html": "../case/s-birthday.html",
+    "sql-report.html": "../case/s-birthday.html",
+    "venue-clusters.html": "../case/s-venues.html",
+    "ml-autofill.html": "../index.html#r-s-ml",
+    "bandary.html": "../index.html#r-s-apps",
+    "relatestats.html": "../index.html#r-s-apps",
+}
 
 
 def esc(s):
@@ -67,7 +77,7 @@ def case_card(href, name, one_line, bullets, status):
             f'<span class="case-status">{esc(status)}</span></div>'
             f'<p class="case-line">{esc(one_line)}</p>'
             f'<ul class="case-points">{lis}</ul>'
-            f'<span class="case-go">看這個案例 →</span></a>')
+            f'<span class="case-go">打開筆記 →</span></a>')
 
 
 def metric_table(rows):
@@ -94,11 +104,19 @@ def page(*, filename, title, lead, meta, body, desc=""):
         return f'<a href="{esc(href)}"{on}>{esc(text)}</a>'
 
     nav = "".join(nav_item(h, t) for h, t in NAV)
+    if filename == "index.html":
+        ctx = ('<p class="ctx">這裡放的是計算過程。每個案子的背景、我做了什麼、結果，'
+               '寫在<a href="../">個人網頁</a>。</p>')
+    elif filename in BACK:
+        ctx = (f'<p class="ctx">這頁是計算過程。<a href="{BACK[filename]}">'
+               '這個案子的背景與結果 →</a></p>')
+    else:
+        ctx = ""
     return f"""<!doctype html>
 <html lang="zh-Hant"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>分析｜{esc(title)}</title>
+<title>{"分析筆記｜傅聖嵐" if filename == "index.html" else "分析筆記｜" + esc(title)}</title>
 <meta name="description" content="{esc(desc or lead)}">
 <link rel="icon" href="../img/icon-work.svg" type="image/svg+xml">
 <link rel="alternate icon" href="../img/icon-work-32.png" sizes="32x32">
@@ -114,10 +132,11 @@ def page(*, filename, title, lead, meta, body, desc=""):
 <header class="top">
   <div class="wrap">
     <a class="brand" href="../">← 傅聖嵐 Fu Sheng-Lan</a>
-    <p class="eyebrow"><span>分析案例</span><span class="eyebrow-dot">·</span>傅聖嵐的作品集</p>
+    <p class="eyebrow">ANALYSIS NOTES<span class="eyebrow-dot">·</span>分析筆記</p>
     <h1>{esc(title)}</h1>
     <p class="sub">{lead}</p>
     <p class="byline">{meta}</p>
+    {ctx}
     <nav class="jump">{nav}</nav>
     <button class="theme" type="button" aria-label="切換深淺色">◐</button>
   </div>
@@ -129,7 +148,7 @@ def page(*, filename, title, lead, meta, body, desc=""):
   <p class="site-links">
     <a href="../">個人網頁</a>　·　
     <a href="https://afortunadofu-bot.github.io/celinefubrandpage/">小數據所</a>　·　
-    <a href="index.html">作品集（你在這）</a>
+    <a href="index.html">分析筆記（你在這）</a>
   </p>
   <p>{esc(SITE)}　·　內容與圖表由 <code>analysis/</code> 的 Python 產生，
      資料換一版重跑就會更新；三個站共用一份
@@ -383,4 +402,34 @@ ul.plain b{color:var(--ink)}
   .top h1{font-size:25px}
   .hero-num{font-size:40px}
 }
+/* ── 筆記本樣式：跟個人網頁同一套金色，但一眼看得出是不同的地方 ── */
+:root{
+  --mono:ui-monospace,SFMono-Regular,Consolas,"Noto Sans Mono","Noto Sans TC",monospace;
+  --page:#f4f1e8; --card:#fffdf8; --accent:#a87b22; --gridline:rgba(168,123,34,.09);
+}
+@media (prefers-color-scheme: dark){
+  :root:where(:not([data-theme=light])){--page:#12110e; --card:#1a1915; --accent:#e0ad3a;
+    --gridline:rgba(224,173,58,.055)}
+}
+:root[data-theme=dark]{--page:#12110e; --card:#1a1915; --accent:#e0ad3a; --gridline:rgba(224,173,58,.055)}
+body{background-image:linear-gradient(var(--gridline) 1px,transparent 1px),
+  linear-gradient(90deg,var(--gridline) 1px,transparent 1px);background-size:22px 22px}
+.prog{position:fixed;top:0;left:0;height:2px;width:0;background:var(--accent);z-index:9}
+.eyebrow{margin:0 0 6px;font:600 12px/1.4 var(--mono);letter-spacing:.12em;color:var(--accent)}
+.eyebrow-dot{margin:0 8px;color:var(--muted)}
+.top h1,.card h2,.card h3,.case-name,.stat-value,.hero-num{font-family:var(--mono);letter-spacing:-.01em}
+.top h1{font-weight:700}
+.ctx{margin:16px 0 0;padding:10px 14px;border:1px dashed var(--axis);border-radius:2px;
+  font-size:14px;color:var(--ink-2);background:var(--card)}
+.ctx a{color:var(--accent);font-weight:600;text-underline-offset:3px}
+main{counter-reset:cell}
+.card{counter-increment:cell;position:relative;border-radius:0;border-left:3px solid var(--accent)}
+.card::before{content:"[" counter(cell) "]";position:absolute;left:-46px;top:30px;
+  font:12px/1 var(--mono);color:var(--muted);width:38px;text-align:right}
+.case{border-radius:0;border-left:3px solid var(--axis)}
+.case:hover{border-left-color:var(--accent)}
+.case-go,.qno,.tl-ver{font-family:var(--mono)}
+.stat{background:var(--card);border-radius:0}
+pre{border-radius:0;border-left:3px solid var(--axis)}
+@media (max-width:980px){.card::before{display:none}}
 """

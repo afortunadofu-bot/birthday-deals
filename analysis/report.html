@@ -2,7 +2,7 @@
 <html lang="zh-Hant"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>分析｜SQL 十一題：壽星日資料</title>
+<title>分析筆記｜SQL 十一題：壽星日資料</title>
 <meta name="description" content="139 筆台灣生日優惠的 SQL 分析：價值分布、取得門檻、資料可信度、縣市落差與檔期監控。">
 <link rel="icon" href="../img/icon-work.svg" type="image/svg+xml">
 <link rel="alternate icon" href="../img/icon-work-32.png" sizes="32x32">
@@ -235,6 +235,36 @@ ul.plain b{color:var(--ink)}
   .top h1{font-size:25px}
   .hero-num{font-size:40px}
 }
+/* ── 筆記本樣式：跟個人網頁同一套金色，但一眼看得出是不同的地方 ── */
+:root{
+  --mono:ui-monospace,SFMono-Regular,Consolas,"Noto Sans Mono","Noto Sans TC",monospace;
+  --page:#f4f1e8; --card:#fffdf8; --accent:#a87b22; --gridline:rgba(168,123,34,.09);
+}
+@media (prefers-color-scheme: dark){
+  :root:where(:not([data-theme=light])){--page:#12110e; --card:#1a1915; --accent:#e0ad3a;
+    --gridline:rgba(224,173,58,.055)}
+}
+:root[data-theme=dark]{--page:#12110e; --card:#1a1915; --accent:#e0ad3a; --gridline:rgba(224,173,58,.055)}
+body{background-image:linear-gradient(var(--gridline) 1px,transparent 1px),
+  linear-gradient(90deg,var(--gridline) 1px,transparent 1px);background-size:22px 22px}
+.prog{position:fixed;top:0;left:0;height:2px;width:0;background:var(--accent);z-index:9}
+.eyebrow{margin:0 0 6px;font:600 12px/1.4 var(--mono);letter-spacing:.12em;color:var(--accent)}
+.eyebrow-dot{margin:0 8px;color:var(--muted)}
+.top h1,.card h2,.card h3,.case-name,.stat-value,.hero-num{font-family:var(--mono);letter-spacing:-.01em}
+.top h1{font-weight:700}
+.ctx{margin:16px 0 0;padding:10px 14px;border:1px dashed var(--axis);border-radius:2px;
+  font-size:14px;color:var(--ink-2);background:var(--card)}
+.ctx a{color:var(--accent);font-weight:600;text-underline-offset:3px}
+main{counter-reset:cell}
+.card{counter-increment:cell;position:relative;border-radius:0;border-left:3px solid var(--accent)}
+.card::before{content:"[" counter(cell) "]";position:absolute;left:-46px;top:30px;
+  font:12px/1 var(--mono);color:var(--muted);width:38px;text-align:right}
+.case{border-radius:0;border-left:3px solid var(--axis)}
+.case:hover{border-left-color:var(--accent)}
+.case-go,.qno,.tl-ver{font-family:var(--mono)}
+.stat{background:var(--card);border-radius:0}
+pre{border-radius:0;border-left:3px solid var(--axis)}
+@media (max-width:980px){.card::before{display:none}}
 </style>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-SM2LCBCC5P"></script>
 <script>
@@ -251,11 +281,12 @@ if (!/^(localhost|127\.|\[::1\])/.test(location.hostname)) {
 <header class="top">
   <div class="wrap">
     <a class="brand" href="../">← 傅聖嵐 Fu Sheng-Lan</a>
-    <p class="eyebrow"><span>分析案例</span><span class="eyebrow-dot">·</span>傅聖嵐的作品集</p>
+    <p class="eyebrow">ANALYSIS NOTES<span class="eyebrow-dot">·</span>分析筆記</p>
     <h1>SQL 十一題：壽星日資料</h1>
     <p class="sub">台灣生日優惠資料，用 SQL 問十一個問題</p>
-    <p class="byline">資料：壽星日 <code>offers.json</code>（最後查證 2026-11-22）＋ Google Places 門市彙總　·　工具：SQLite ＋ Python 標準庫　·　產出 2026-12-07 14:52（UTC+8）</p>
-    <nav class="jump"><a href="index.html">首頁</a><a href="birthday-deals.html">壽星日</a><a href="bandary.html">Bandary</a><a href="relatestats.html">RelateStats</a><a href="ml-autofill.html">ML 預填</a><a href="venue-clusters.html">商圈聚類</a><a href="billing-forecast.html">請款預估</a><a href="sql-report.html" class="on">SQL 報告</a></nav>
+    <p class="byline">資料：壽星日 <code>offers.json</code>（最後查證 2026-11-22）＋ Google Places 門市彙總　·　工具：SQLite ＋ Python 標準庫　·　產出 2026-12-07 16:03（UTC+8）</p>
+    <p class="ctx">這頁是計算過程。<a href="../case/s-birthday.html">這個案子的背景與結果 →</a></p>
+    <nav class="jump"><a href="index.html">目錄</a><a href="birthday-deals.html">壽星日</a><a href="bandary.html">Bandary</a><a href="relatestats.html">RelateStats</a><a href="ml-autofill.html">ML 預填</a><a href="venue-clusters.html">商圈聚類</a><a href="billing-forecast.html">請款預估</a><a href="sql-report.html" class="on">SQL 報告</a></nav>
     <button class="theme" type="button" aria-label="切換深淺色">◐</button>
   </div>
 </header>
@@ -1213,9 +1244,9 @@ having coalesce(d.success_rate, 100) &lt; 80
   <p class="site-links">
     <a href="../">個人網頁</a>　·　
     <a href="https://afortunadofu-bot.github.io/celinefubrandpage/">小數據所</a>　·　
-    <a href="index.html">作品集（你在這）</a>
+    <a href="index.html">分析筆記（你在這）</a>
   </p>
-  <p>小數據所｜產品分析作品集　·　內容與圖表由 <code>analysis/</code> 的 Python 產生，
+  <p>傅聖嵐｜分析筆記　·　內容與圖表由 <code>analysis/</code> 的 Python 產生，
      資料換一版重跑就會更新；三個站共用一份
      <a href="stats.json">stats.json</a>。</p>
 </footer>

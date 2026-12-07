@@ -31,6 +31,37 @@ FONTS = ("https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;700&"
 
 # 草稿在 draft/ 底下，圖片要多退一層；main() 會依 --live 設定
 IMG_UP = ""
+
+# 個人網頁看結果、分析筆記看怎麼算。同一個案子兩邊各一頁，用這張表互相連過去。
+# (筆記頁, 中文說明, 英文說明)
+NOTES = {
+    "s-birthday": [("work/birthday-deals.html", "壽星日：指標表、成本拆解", "Birthday Deals: metrics, cost breakdown"),
+                   ("work/sql-report.html", "SQL 十一題，每題附查詢", "11 SQL questions with queries")],
+    "s-venues": [("work/venue-clusters.html", "DBSCAN 參數掃描、跟人工商圈對照", "DBSCAN grid search vs hand-made zones")],
+    "s-ml": [("work/ml-autofill.html", "交叉驗證、混淆矩陣、消融實驗", "Cross-validation, confusion matrix, ablations")],
+    "s-billing": [("work/billing-forecast.html", "現金流模型、23 家下包毛利", "Cash-flow model, margins of 23 subcontractors")],
+    "j-staffing": [("work/staffing-model.html", "工時試算，數字可以自己改", "Hours model you can edit")],
+    "s-apps": [("work/bandary.html", "Bandary：指標怎麼定", "Bandary: choosing metrics"),
+               ("work/relatestats.html", "RelateStats：沒有遙測怎麼衡量", "RelateStats: measuring without telemetry")],
+}
+
+
+def notes_html(wid, up):
+    """案例頁與「其他做過的事」底下那塊「看計算過程」。"""
+    items = NOTES.get(wid)
+    if not items:
+        return ""
+    lis = "".join(
+        f'<a class="nbk-a" href="{up}{h}"><span class="zh">{zh}</span><span class="en">{en}</span>'
+        f'<span class="nbk-go">→</span></a>' for h, zh, en in items)
+    return ('<div class="nbk"><p class="nbk-k"><span class="zh">分析筆記 · 看怎麼算出來的</span>'
+            '<span class="en">Analysis notes · how it was worked out</span></p>'
+            f'<div class="nbk-l">{lis}</div></div>')
+
+
+def drop_work_links(w):
+    """有筆記連結的就不要在連結列再放一次「完整分析」。"""
+    return [k for k in w.get("links", []) if "work/" not in k["href"]]
 LIVE = False   # 只有正式版掛 GA，草稿不算進流量
 # Google Analytics 4：資源「celine.fu 個人網站」，串流 https://afortunadofu-bot.github.io/celine.fu
 GA_SNIPPET = r"""<script async src="https://www.googletagmanager.com/gtag/js?id=G-SM2LCBCC5P"></script>
@@ -289,7 +320,7 @@ def shell(*, title, desc, body, depth=0, now=None, cases=(), cur=None):
         <li><a href="{up}index.html#where"><span class="zh">待過的地方</span><span class="en">Where</span></a></li>
         <li><a href="{up}index.html#skills"><span class="zh">技能</span><span class="en">Skills</span></a></li>
         <li><a href="{up}index.html#think"><span class="zh">怎麼想事情</span><span class="en">How I think</span></a></li>
-        <li><a href="{up}work/"><span class="zh">分析作品集</span><span class="en">Analysis portfolio</span></a></li>
+        <li><a href="{up}work/"><span class="zh">分析筆記</span><span class="en">Analysis notes</span></a></li>
         <li><a href="https://afortunadofu-bot.github.io/celinefubrandpage/">小數據所</a></li>
         <li><a href="{up}index.html#contact"><span class="zh">聯絡</span><span class="en">Contact</span></a></li>
       </ul>
@@ -308,7 +339,7 @@ def shell(*, title, desc, body, depth=0, now=None, cases=(), cur=None):
 <footer class="wrap foot" id="end">
   <p class="foot-links">
     <a href="{up}index.html"><span class="zh">首頁</span><span class="en">Home</span></a>　·
-    <a href="{up}work/"><span class="zh">分析作品集</span><span class="en">Analysis</span></a>　·
+    <a href="{up}work/"><span class="zh">分析筆記</span><span class="en">Analysis notes</span></a>　·
     <a href="https://afortunadofu-bot.github.io/celinefubrandpage/">小數據所</a>
   </p>
   <p class="foot-note"><span class="zh">內容由 <code>data/profile.json</code> 產生</span>
@@ -459,6 +490,10 @@ def shell(*, title, desc, body, depth=0, now=None, cases=(), cur=None):
       syncAll();
     }});
   }});
+  if (location.hash.indexOf("#r-") === 0) {{
+    var hit = document.getElementById(location.hash.slice(1));
+    if (hit && hit.tagName === "DETAILS") hit.open = true;
+  }}
   var allBtn = document.querySelector(".rows-all");
   function shown() {{ return [].filter.call(rows, function (r) {{ return !r.hidden; }}); }}
   function syncAll() {{
@@ -561,9 +596,10 @@ def case_page(w, d, orgs, caps, prev_next, now, featured_all=()):
                   f'{chips}</div>')
 
     links = ""
-    if w.get("links"):
+    wl = drop_work_links(w)
+    if wl:
         items = "".join(
-            f'<li><a href="{esc(k["href"])}">{bi(k)}</a></li>' for k in w["links"])
+            f'<li><a href="{esc(k["href"])}">{bi(k)}</a></li>' for k in wl)
         links = ('<div class="links"><p class="links-h">'
                  '<span class="zh">連結</span><span class="en">Links</span></p>'
                  f'<ul>{items}</ul></div>')
@@ -608,7 +644,7 @@ def case_page(w, d, orgs, caps, prev_next, now, featured_all=()):
   <section class="nb cs-nb rv">{stats}</section>
   <div class="tlw cs-tl"><span class="tl-rail"></span><span class="tl-fill"></span>
     <ol class="chain">{chain}</ol></div>
-  <div class="rv">{tools}{cta}{links}<div class="tags">{tags}</div></div>
+  <div class="rv">{notes_html(w["id"], "../")}{tools}{cta}{links}<div class="tags">{tags}</div></div>
 </main>
 <nav class="cx-pn"><div class="cx-pn-in">{''.join(nav)}</div></nav>
 <script>{HOME_JS}</script>"""
@@ -691,19 +727,19 @@ def home(d, orgs, caps, featured, rest, now):
     # 沒有獨立成頁的作品：摺起來只看標題與結果，點開才看狀況／做法／結果
     sar = (("s", "當時的狀況", "Situation"), ("a", "我做了什麼", "What I did"), ("r", "結果", "Result"))
     rows = "".join(
-        f'<details class="row" data-caps="{" ".join(w["caps"])}"><summary>'
+        f'<details class="row" id="r-{w["id"]}" data-caps="{" ".join(w["caps"])}"><summary>'
         f'<div class="row-m">{bi(w["title"], cls="row-t")}'
         f'<span class="row-o">{bi(orgs[w["org"]])}<span class="row-p">{esc(when(w, orgs))}</span></span></div>'
         f'<p class="row-r">{bi(w["result"])}</p><span class="row-x" aria-hidden="true"></span></summary>'
         '<div class="row-d"><dl>'
         + "".join(f'<dt><span class="zh">{zh}</span><span class="en">{en}</span></dt><dd>{bi(w[k])}</dd>'
                   for k, zh, en in sar if w.get(k))
-        + "</dl>"
+        + "</dl>" + notes_html(w["id"], "")
         + (('<p class="row-sk">' + " · ".join(esc(s) for s in w["skills"]) + "</p>")
            if w.get("skills") else "")
         + (('<p class="row-l">' + " · ".join(
             f'<a href="{esc(k["href"].replace("../", ""))}">{t(k, "zh")}</a>'
-            for k in w["links"]) + "</p>") if w.get("links") else "")
+            for k in drop_work_links(w)) + "</p>") if drop_work_links(w) else "")
         + "</div></details>" for w in rest)
 
     def org_link(o):
@@ -752,7 +788,7 @@ def home(d, orgs, caps, featured, rest, now):
       <h1 class="hx-c"><span class="zh">{hl_title(d, "zh")}</span><span class="en">{hl_title(d, "en")}</span></h1>
       <p class="hx-s">{bi(d["sub"])}</p>
       <div class="btns hx-btns">
-        <a class="btn" href="work/"><span class="zh">分析作品集（八份）→</span><span class="en">Analysis portfolio →</span></a>
+        <a class="btn" href="work/"><span class="zh">分析筆記：看怎麼算 →</span><span class="en">Analysis notes →</span></a>
         <a class="btn ghost" href="https://afortunadofu-bot.github.io/celinefubrandpage/">小數據所 →</a>
       </div>
     </div>
@@ -771,14 +807,20 @@ def home(d, orgs, caps, featured, rest, now):
     <div class="fcs">{''.join(cards)}</div>
   </section>
 
-  <section class="blk cta-blk">
-    <div><h2><span class="zh">自己做的產品與分析</span><span class="en">Own products &amp; analysis</span></h2>
-      <p><span class="zh">三個自己上架的產品，加上八份分析，用到 SQL、機器學習、空間分群。頁面上的數字是即時抓的。</span>
-         <span class="en">Three shipped products and eight analyses — SQL, machine learning and spatial clustering. The numbers are live.</span></p></div>
-    <div class="btns">
-      <a class="btn" href="work/"><span class="zh">分析作品集（八份）→</span><span class="en">Analysis portfolio →</span></a>
-      <a class="btn ghost" href="https://afortunadofu-bot.github.io/celinefubrandpage/">小數據所 →</a>
+  <section class="blk duo" aria-label="兩個地方各看什麼">
+    <div class="duo-c duo-here">
+      <p class="duo-k"><span class="zh">你在這裡</span><span class="en">You are here</span></p>
+      <h2><span class="zh">個人網頁：看結果</span><span class="en">This site: the results</span></h2>
+      <p><span class="zh">做過什麼、遇到什麼問題、最後的數字。三分鐘看得完。</span>
+        <span class="en">What I did, what got in the way, and the numbers at the end. Three minutes.</span></p>
     </div>
+    <a class="duo-c duo-nb" href="work/">
+      <p class="duo-k"><span class="zh">另一個地方</span><span class="en">Elsewhere</span></p>
+      <h2><span class="zh">分析筆記：看怎麼算</span><span class="en">Analysis notes: the working</span></h2>
+      <p><span class="zh">八份分析的 SQL、模型、圖表，還有沒做起來的部分。給想看細節的人。</span>
+        <span class="en">SQL, models and charts for eight analyses, including what didn't work. For people who want the detail.</span></p>
+      <span class="duo-go"><span class="zh">打開筆記 →</span><span class="en">Open the notes →</span></span>
+    </a>
   </section>
 
   <section class="blk" id="rest">
@@ -1244,8 +1286,35 @@ details.row[open] .row-x::before,details.row[open] .row-x::after{background:#151
 .btn{display:inline-block;padding:13px 26px;background:var(--ink);color:var(--page);
   text-decoration:none;font-size:14px;border-radius:2px}
 .btn.ghost{background:none;color:var(--ink-2);border:1px solid var(--line)}
-.cta-blk{padding:26px;border:1px solid var(--line);border-radius:3px;background:var(--card)}
-.cta-blk .btns{margin:18px 0 0}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid var(--line);border-radius:3px;overflow:hidden;padding:0}
+.duo-c{padding:26px 26px 24px;display:block;color:inherit;text-decoration:none}
+.duo-c h2{font-size:21px;margin:4px 0 8px}
+.duo-c p{margin:0;color:var(--ink-2);font-size:14.5px}
+.duo-k{font-size:11.5px!important;letter-spacing:.1em;color:var(--muted)!important}
+.duo-here{background:var(--card)}
+.duo-nb{background-color:#f6f3ea;
+  background-image:linear-gradient(rgba(168,123,34,.10) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(168,123,34,.10) 1px,transparent 1px);
+  background-size:18px 18px;border-left:1px dashed var(--rule)}
+.duo-nb h2,.duo-nb .duo-k{font-family:ui-monospace,SFMono-Regular,Consolas,"Noto Sans Mono",monospace}
+.duo-go{display:inline-block;margin-top:16px;font-size:14px;color:var(--accent);
+  border-bottom:1px solid currentColor}
+.duo-nb:hover .duo-go{color:var(--ink)}
+:root[data-theme=dark] .duo-nb{background-color:#1f1d18}
+@media (prefers-color-scheme:dark){:root:where(:not([data-theme=light])) .duo-nb{background-color:#1f1d18}}
+@media (max-width:700px){.duo{grid-template-columns:1fr}.duo-nb{border-left:0;border-top:1px dashed var(--rule)}}
+.nbk{margin:26px 0;padding:18px 20px;border:1px dashed var(--rule);border-radius:3px;
+  background-image:linear-gradient(rgba(168,123,34,.08) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(168,123,34,.08) 1px,transparent 1px);background-size:18px 18px}
+.row-d .nbk{margin:14px 0 6px;padding:12px 14px}
+.nbk-k{margin:0 0 8px;font:600 11.5px/1.4 ui-monospace,SFMono-Regular,Consolas,monospace;
+  letter-spacing:.08em;color:var(--accent)}
+.nbk-l{display:flex;flex-direction:column;gap:2px}
+.nbk-a{display:flex;justify-content:space-between;gap:12px;padding:7px 0;color:var(--ink);
+  text-decoration:none;font-size:14.5px;border-bottom:1px solid var(--line)}
+.nbk-a:last-child{border-bottom:0}
+.nbk-a:hover{color:var(--accent)}
+.nbk-go{color:var(--accent)}
 .cl{display:grid;grid-template-columns:auto 1fr;gap:9px 24px;margin:0;font-size:15.5px}
 .cl dt{color:var(--muted);font-size:13px;padding-top:3px}
 .cl dd{margin:0}

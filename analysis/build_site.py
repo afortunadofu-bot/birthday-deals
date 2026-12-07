@@ -118,81 +118,20 @@ def home(f):
             "非監督學習／空間索引"),
     ])
 
-    how = """
-  <p class="lede"><b>我是傅聖嵐。</b>本業是專案交付與採購議價，目前在一家系統整合公司
-    同時管二十幾件案子；下班自己做了三個上架的產品，再用 SQL 跟 Python 把它們算清楚。
-    這一頁放的是後者——八份分析，資料大多來自自己做的產品，頁面上的數字是即時抓的。</p>
-  <p>如果你是從履歷點進來的，想先看完整經歷與本業的案例，
-    <a href="../">個人網頁在這裡</a>。這邊每一頁都照同一個順序走：
-    要衡量什麼、資料從哪來、算出來之後改了什麼、改完有沒有用。
-    有數字的地方放數字，還沒算出來的就寫清楚它該從哪裡來。</p>
-"""
-
-    method = """
-  <p>每個案例都照同一個順序走，所以三頁讀起來是同一套方法的三次應用。</p>
-  <h3>1. 先定義要衡量什麼</h3>
-  <p>做之前先寫下來：這個產品好不好，看哪幾個數字。壽星日分成供給（有多少優惠能拿）、
-    需求（有沒有人真的用）、品質（資料可不可信）、成本（跑得起來嗎）四組；
-    RelateStats 因為收不到行為資料，整組指標得換一套寫法。</p>
-  <h3>2. 資料從哪來，界線在哪</h3>
-  <p>壽星日的事件表 <code>site_events</code> 是自己設計的，欄位只有事件類型、
-    一個匿名的 session、選填的使用者 id 跟一包 meta。分析一律只用彙總，
-    個人層級的紀錄不離開資料庫，也不進版控。
-    這一頁公開在網路上，所以這條線要先畫好再開始算。</p>
-  <h3>3. 算完要能導向一個決定</h3>
-  <p>不以「做出一張圖」為終點。「19 筆限期優惠全部過期」要推到
-    「不能靠人記得下架，得用 <code>valid_until</code> 自動判斷」；
-    「資料庫流量超額」要推到「哪一條路徑吃掉最多、先砍哪一條」。</p>
-  <h3>4. 改完要回去看數字</h3>
-  <p>154 個版本都有紀錄，改動大的會回頭量一次。
-    把快取從 10 分鐘拉到 30 分鐘之後，上游請求從一天 144 次降到 48 次；
-    一批減量上線之後，每天的量從 115 MB 降到 85 MB。
-</p>
-"""
-
-    skills = """
-  <ul class="plain">
-    <li><b>SQL。</b>九支查詢全部用 window function 跟 CTE 寫完：中位數與四分位
-      （SQLite 沒有 <code>percentile_cont</code>，自己用 <code>row_number()</code> 做）、
-      累積比例、<code>ntile(4)</code> 分組、交叉表、Pearson 相關係數直接展開公式算。
-      <a href="sql-report.html">每一題的 SQL 都附在報告裡</a>。</li>
-    <li><b>Python。</b>把巢狀 JSON 攤平成可以 join 的表、彙總成可以進版控的 CSV、
-      再把查詢結果排版成這幾頁。沒有第三方套件，圖是自己產的 inline SVG。</li>
-    <li><b>事件追蹤設計。</b>事件表的欄位、哪些事件要記、匿名 session 怎麼接，
-      以及「公開的排行榜數字」跟「內部的分析數字」為什麼不能共用同一個定義。</li>
-    <li><b>成本分析。</b>把一次流量超額拆成固定成本與變動成本，量出每條路徑的位元組，
-      按「真的會發生」排風險順序，再決定砍哪一條。</li>
-    <li><b>資料治理。</b>來源分級（官方／媒體／部落格／社群）、複查延遲、
-      過期自動下架，都是從分析結果長出來的規則。</li>
-    <li><b>機器學習。</b>文字分類（TF-IDF ＋ 羅吉斯迴歸）、類別不平衡、
-      交叉驗證與 baseline 對照、信心門檻換覆蓋率、消融實驗抓資料洩漏，
-      以及一張寫清楚弱點的 model card。重點在於判斷哪些任務不該做。</li>
-  </ul>
-"""
-
-    contact = f"""
-  <p>這些產品都還在線上跑：<a href="{SITE_URL}">壽星日</a>（免費方案，人多的時候會慢幾秒）。
-    程式碼在 <a href="https://github.com/afortunadofu-bot/birthday-deals">GitHub</a>。</p>
-  <p>想聊聊或要更完整的資料，信箱是 <code>afortunado.fu@gmail.com</code>。</p>
-"""
-
-    body = (th.card("", how) + tiles
-            + th.card("三個產品", cases)
-            + th.card("本業的分析工作", work)
+    body = (tiles
+            + th.card("產品數據", cases)
+            + th.card("本業的試算", work)
             + th.card("資料與 ML 專題", projects)
-            + th.card("我怎麼做產品分析", method)
-            + th.card("具體會的東西", skills)
             + tools_card("index.html")
-            + links_card("index.html")
-            + th.card("聯絡", contact))
+            + links_card("index.html"))
 
     return th.page(
         filename="index.html",
-        title="作品集總覽",
-        lead="傅聖嵐的分析作品集：三個自己上架的產品，跟背後的 SQL、機器學習與空間分析。",
-        desc="BA／產品分析作品集：壽星日、Bandary 聽團曆、RelateStats 三個產品的指標設計、"
-             "資料分析與產品決策。",
-        meta=f"定位：BA／產品分析　·　內容更新 {STAMP}",
+        title="分析筆記",
+        lead="八份分析的計算過程：SQL、模型、圖表，還有沒做起來的部分。",
+        desc="傅聖嵐的分析筆記：壽星日、Bandary、RelateStats、商圈分群、文字分類、"
+             "請款預估的 SQL、模型與圖表。",
+        meta=f"給想看細節的人　·　內容更新 {STAMP}",
         body=body,
     )
 
