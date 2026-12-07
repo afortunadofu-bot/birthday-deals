@@ -358,6 +358,12 @@ def shell(*, title, desc, body, depth=0, now=None, cases=()):
 </body></html>"""
 
 
+def when(w, orgs):
+    """專案時間：profile.json 的 work 有寫 period 就用它（自己做的專案從 git 紀錄查得到起訖），
+    沒寫就退回那個單位的任職期間——專案一定落在那段時間裡，不會寫錯，只是比較粗。"""
+    return w.get("period") or orgs[w["org"]]["period"]
+
+
 def case_page(w, d, orgs, caps, prev_next, now, featured_all=()):
     org = orgs[w["org"]]
     imgs = ""
@@ -437,7 +443,7 @@ def case_page(w, d, orgs, caps, prev_next, now, featured_all=()):
     body = f"""
 <main class="wrap case">
   <a class="back" href="../index.html"><span class="zh">← 回所有案例</span><span class="en">← All cases</span></a>
-  <p class="kicker">{bi(w["kicker"])}<span class="kdot">·</span>{esc(org["period"])}</p>
+  <p class="kicker">{bi(w["kicker"])}<span class="kdot">·</span>{esc(when(w, orgs))}</p>
   <h1>{bi(w["title"])}</h1>
   <p class="lead">{bi(w["result"])}</p>
   {skills}
@@ -474,7 +480,7 @@ def home(d, orgs, caps, featured, rest, now):
       <a class="fc{' fc-flip' if i % 2 else ''}" href="case/{esc(w["id"])}.html">
         {thumb}
         <div class="fc-t">
-          <p class="kicker">{bi(w["kicker"])}</p>
+          <p class="kicker">{bi(w["kicker"])}<span class="kdot">·</span>{esc(when(w, orgs))}</p>
           <h3>{bi(w["title"])}</h3>
           <p class="fc-big"><b>{esc(w["big"]["v"])}</b>{bi(w["big"], cls="fc-big-l")}</p>
           <p class="fc-r">{bi(w["result"])}</p>
@@ -493,7 +499,7 @@ def home(d, orgs, caps, featured, rest, now):
     rows = "".join(
         f'<div class="row" data-caps="{" ".join(w["caps"])}">'
         f'<div class="row-m">{bi(w["title"], cls="row-t")}'
-        f'<span class="row-o">{bi(orgs[w["org"]])}</span></div>'
+        f'<span class="row-o">{bi(orgs[w["org"]])}<span class="row-p">{esc(when(w, orgs))}</span></span></div>'
         f'<p class="row-r">{bi(w["result"])}</p>'
         + (('<p class="row-sk">' + " · ".join(esc(s) for s in w["skills"]) + "</p>")
            if w.get("skills") else "")
@@ -712,6 +718,8 @@ h1,h2,h3{font-family:var(--serif);font-weight:700;letter-spacing:-.01em}
 .tl li{display:grid;grid-template-columns:140px 1fr;gap:3px 22px;padding:16px 0;border-top:1px solid var(--line)}
 .tl li:first-child{border-top:0}
 .tl-p{color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
+.row-p{margin-left:.35em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.row-p::before{content:"· ";}
 .tl-o{font-family:var(--serif);font-weight:700;font-size:16px}
 .tl-r{grid-column:2;color:var(--ink-2);font-size:14px}
 .tl-n{grid-column:2;color:var(--muted);font-size:12.5px}
