@@ -776,6 +776,8 @@
   /* 排行榜「用過的人最推薦」用的星星：純展示，不可點，字距收一點不要散開 */
   .rate-stars{color:var(--accent);letter-spacing:-.04em;font-size:.82rem}
   /* v206 榜單品牌底下那行優惠內容：最多兩行，太長的收成「…」 */
+  /* v211 自動審核沒通過的原因 */
+  .auto-why{margin:0 0 8px;padding:7px 10px;border-radius:8px;background:#fff4e5;color:#8a4b00;font-size:.82rem;line-height:1.5}
   /* v209 券到期日 */
   .wl-exp{display:inline-flex;align-items:center;gap:6px;font-size:.8rem;color:var(--ink-2)}
   .wl-exp input{width:auto;padding:3px 6px;font-size:.8rem}
@@ -2959,6 +2961,8 @@
     <div class="row hidden" id="pendBulkBar" style="margin:0 0 10px;align-items:center;gap:10px">
       <label class="toggle"><input type="checkbox" id="pendSelectAll"> 全選</label>
       <button class="btn sm" id="pendBulkApprove" type="button" disabled>核可已勾選（已選 0 筆）</button>
+      <!-- v211 celine：「要有自動審核按鈕」 -->
+      <button class="btn sm primary" id="pendAutoReview" type="button">🤖 自動審核</button>
     </div>
     <div id="pendMsg"></div>
     <div id="pendingList"></div>
@@ -2981,6 +2985,7 @@
     <div class="row hidden" id="editBulkBar" style="margin:0 0 10px;align-items:center;gap:10px">
       <label class="toggle"><input type="checkbox" id="editSelectAll"> 全選</label>
       <button class="btn sm" id="editBulkApprove" type="button" disabled>核可已勾選（已選 0 筆）</button>
+      <button class="btn sm primary" id="editAutoReview" type="button">🤖 自動審核</button>
     </div>
     <div id="editMsg"></div>
     <div id="editPendingList"></div>
@@ -15704,6 +15709,87 @@ $('#btnAvatarGoogle').onclick=async()=>{
    bulkApproveEdits 同一套精神，但這裡會把每一列自己的「已查證」勾選狀態
    跟「審核備註」一起帶進 review_offer，不是一律送未查證／空備註——管理員
    可能是先一列一列把已查證勾好、備註打好，最後才一次核可。 ---- */
+/* ---- v211 自動審核 ----
+   celine：「要有自動審核按鈕」。按下去一筆一筆檢查：沒疑慮的直接核可（備註寫「自動審核通過」），
+   有疑慮的留下來、原因寫在那一筆上給管理員看。規則刻意保守——寧可多留幾筆給人看，
+   不要讓重複、測試、亂改的東西上架。
+   「老手的投稿自動通過」（auto_approve 開關）看的是人；這顆看的是內容，兩個可以一起用。 */
+const AUTO_SPAM_RE=/測試|test|https?:\/\/|www\.|line\.me|加賴|私訊/i;
+function autoReviewOfferWhy(o, batch){
+  const why=[];
+  if(String(o.brand||'').trim().length<2) why.push('店名太短');
+  if(String(o.offer||'').trim().length<4) why.push('優惠內容沒寫清楚');
+  if(!(o.regions||[]).length) why.push('沒填適用縣市');
+  if(AUTO_SPAM_RE.test(`${o.brand} ${o.offer}`)) why.push('內容像測試或廣告');
+  if(similarBrands(o.brand, OFFERS).length) why.push('站上可能已經有同一家');
+  if(similarBrands(o.brand, (batch||[]).filter(x=>String(x.id)!==String(o.id))).length) why.push('這批待審裡有同一家');
+  return why;
+}
+const AUTO_EMPTY=v=>v==null || v==='' || (Array.isArray(v)&&!v.length);
+function autoReviewEditWhy(e){
+  const why=[], patch=e.patch||{}, o=e.offers||{};
+  const keys=Object.keys(patch);
+  if(!keys.length) why.push('沒有改到任何欄位');
+  if('brand' in patch && String(patch.brand||'').trim()!==String(o.brand||'').trim()) why.push('改了店名');
+  keys.forEach(k=>{ if(AUTO_EMPTY(patch[k]) && !AUTO_EMPTY(o[k])) why.push(`把「${EDIT_FIELD_LABEL[k]||k}」清空`); });
+  if('offer' in patch){
+    const a=String(o.offer||'').length, b=String(patch.offer||'').length;
+    if(a>=10 && b<a*0.5) why.push('優惠內容被砍掉一半以上');
+  }
+  if(AUTO_SPAM_RE.test(Object.values(patch).filter(v=>typeof v==='string').join(' '))) why.push('內容像測試或廣告');
+  return why;
+}
+function showAutoWhy(rowSel, why){
+  const row=document.querySelector(rowSel); if(!row) return;
+  row.querySelector('.auto-why')?.remove();
+  if(!why.length) return;
+  row.insertAdjacentHTML('afterbegin', `<div class="auto-why">🤖 自動審核沒通過：${why.map(esc).join('、')}——請你看一下</div>`);
+}
+async function autoReviewOffers(){
+  if(!LIVE||!myProfile?.is_admin) return;
+  const list=PEND_LIST||[];
+  if(!list.length){ note($('#pendMsg'),'good','目前沒有待審的投稿。'); return; }
+  const verdict=list.map(o=>({o, why:autoReviewOfferWhy(o, list)}));
+  const pass=verdict.filter(v=>!v.why.length);
+  if(!confirm(`自動審核：${pass.length} 筆沒疑慮會直接核可、${list.length-pass.length} 筆留給你看。繼續？`)) return;
+  const results=await Promise.all(pass.map(v=>sb.rpc('review_offer',
+    {p_offer_id:Number(v.o.id), p_status:'approved', p_verified:false, p_note:'自動審核通過'})));
+  const failed=results.filter(r=>r.error);
+  const held=verdict.filter(v=>v.why.length);
+  await withScrollRestore([
+    (async()=>{ await loadOffers(true); render(); loadSiteStats(); loadReviewInsights(); })(),
+    loadPending(),
+  ]);
+  held.forEach(v=>showAutoWhy(`.pend-row[data-row="${v.o.id}"]`, v.why));
+  note($('#pendMsg'), failed.length?'alert':'good',
+    `🤖 自動審核：核可 ${pass.length-failed.length} 筆`+(held.length?`，留下 ${held.length} 筆（原因寫在每一筆上面）`:'')
+    +(failed.length?`；${failed.length} 筆核可失敗：${esc(zhErr(failed[0].error))}`:''));
+  logEvent('auto_review',{kind:'offer', pass:pass.length, held:held.length});
+}
+async function autoReviewEdits(){
+  if(!LIVE||!myProfile?.is_admin) return;
+  const list=EDIT_LIST||[];
+  if(!list.length){ note($('#editMsg'),'good','目前沒有待審的修改建議。'); return; }
+  const verdict=list.map(e=>({e, why:autoReviewEditWhy(e)}));
+  const pass=verdict.filter(v=>!v.why.length);
+  if(!confirm(`自動審核：${pass.length} 筆修改建議會直接套用、${list.length-pass.length} 筆留給你看。繼續？`)) return;
+  const results=await Promise.all(pass.map(v=>sb.rpc('review_offer_edit',
+    {p_edit_id:Number(v.e.id), p_status:'approved', p_note:'自動審核通過', p_override_patch:null})));
+  const failed=results.filter(r=>r.error);
+  const held=verdict.filter(v=>v.why.length);
+  await withScrollRestore([
+    (async()=>{ await loadOffers(true); render(); })(),
+    loadPendingEdits(), loadRejected(), loadPendingEditsPreview(),
+  ]);
+  held.forEach(v=>showAutoWhy(`.pend-row[data-edit-row="${v.e.id}"]`, v.why));
+  note($('#editMsg'), failed.length?'alert':'good',
+    `🤖 自動審核：套用 ${pass.length-failed.length} 筆`+(held.length?`，留下 ${held.length} 筆（原因寫在每一筆上面）`:'')
+    +(failed.length?`；${failed.length} 筆失敗：${esc(zhErr(failed[0].error))}`:''));
+  logEvent('auto_review',{kind:'edit', pass:pass.length, held:held.length});
+}
+let PEND_LIST=null, EDIT_LIST=null;
+$('#pendAutoReview').onclick=autoReviewOffers;
+$('#editAutoReview').onclick=autoReviewEdits;
 async function bulkApproveOffers(ids){
   if(!LIVE||!myProfile?.is_admin||!ids.length) return;
   const results=await Promise.all(ids.map(id=>{
@@ -15804,6 +15890,7 @@ async function loadPending(){
     .order('created_at',{ascending:true});
   await mergeProfileNames(data, 'submitted_by');
   const list=(data||[]).map(fromRow), pc=$('#pendCount'), pqc=$('#pendQueueCount');
+  PEND_LIST=list;   // v211 自動審核用
   pc.textContent=list.length; pc.classList.toggle('hidden',!list.length);
   // #pendCount 是底部導覽列「審核」分頁的徽章，跟這個 panel 標題旁的
   // #pendQueueCount 是兩個不同元素——嵐回饋「待審佇列旁邊要寫有幾個待審
@@ -16143,6 +16230,7 @@ async function loadPendingEdits(){
     ec.classList.add('hidden'); return;
   }
   const list=data||[];
+  EDIT_LIST=list;   // v211 自動審核用
   await mergeProfileNames(list, 'proposed_by');
   ec.textContent=list.length; ec.classList.toggle('hidden',!list.length);
   EDIT_ORIG_PATCH={};

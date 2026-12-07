@@ -776,6 +776,8 @@
   /* 排行榜「用過的人最推薦」用的星星：純展示，不可點，字距收一點不要散開 */
   .rate-stars{color:var(--accent);letter-spacing:-.04em;font-size:.82rem}
   /* v206 榜單品牌底下那行優惠內容：最多兩行，太長的收成「…」 */
+  /* v211 自動審核沒通過的原因 */
+  .auto-why{margin:0 0 8px;padding:7px 10px;border-radius:8px;background:#fff4e5;color:#8a4b00;font-size:.82rem;line-height:1.5}
   /* v209 券到期日 */
   .wl-exp{display:inline-flex;align-items:center;gap:6px;font-size:.8rem;color:var(--ink-2)}
   .wl-exp input{width:auto;padding:3px 6px;font-size:.8rem}
@@ -2960,6 +2962,8 @@
     <div class="row hidden" id="pendBulkBar" style="margin:0 0 10px;align-items:center;gap:10px">
       <label class="toggle"><input type="checkbox" id="pendSelectAll"> 全選</label>
       <button class="btn sm" id="pendBulkApprove" type="button" disabled>核可已勾選（已選 0 筆）</button>
+      <!-- v211 celine：「要有自動審核按鈕」 -->
+      <button class="btn sm primary" id="pendAutoReview" type="button">🤖 自動審核</button>
     </div>
     <div id="pendMsg"></div>
     <div id="pendingList"></div>
@@ -2982,6 +2986,7 @@
     <div class="row hidden" id="editBulkBar" style="margin:0 0 10px;align-items:center;gap:10px">
       <label class="toggle"><input type="checkbox" id="editSelectAll"> 全選</label>
       <button class="btn sm" id="editBulkApprove" type="button" disabled>核可已勾選（已選 0 筆）</button>
+      <button class="btn sm primary" id="editAutoReview" type="button">🤖 自動審核</button>
     </div>
     <div id="editMsg"></div>
     <div id="editPendingList"></div>
