@@ -169,7 +169,7 @@ def build():
               f'是當天辦會員當天就能領；{need_8up} 筆要你提前八天以上入會'
               f'（其中 {exact_30} 筆要求整整一個月），'
               f'還有 {unknown} 筆（{pct(unknown, m["n_offers"])}）'
-              f'品牌根本沒說要多久——對壽星來說，沒說＝不保證。')
+              f'品牌根本沒說要多久。對壽星來說，沒說＝不保證。')
     q3_body = ('<p class="caption">按「要提前幾天入會」分組的優惠筆數</p>'
                + ch.column(q3, label="bucket", value="n_offers"))
     q3_tbl = table_block(q3, [("bucket", "提前門檻"), ("n_offers", "筆數"),
@@ -280,7 +280,7 @@ def build():
     expired = [r for r in q9 if r["status"] == "已過期"]
     noend = [r for r in q9 if r["status"] == "沒寫迄日"]
     q9_ans = (f'<b>{len(q9)} 筆限期檔期裡，{len(expired) + len(noend)} 筆沒辦法自動下架。</b>'
-              f'{len(expired)} 筆已經過期還掛在上面，{len(noend)} 筆連迄日都沒寫——'
+              f'{len(expired)} 筆已經過期還掛在上面，{len(noend)} 筆連迄日都沒寫。'
               f'沒有迄日，程式就不知道什麼時候該收。'
               f'檔期會自己走，靠人記得下架一定會漏，所以這一欄是必填。'
               f'這一節列的是要處理的清單。')
@@ -331,7 +331,7 @@ def build():
                                     ("report_share", "回報占比 %"),
                                     ("avg_success_rate", "平均成功率 %"), ("gap", "落差 pp")])
         q11_ans = (f'<b>{len(q11)} 筆要排進下一輪複查。</b>'
-                   f'條件是回報三次以上、成功率低於 80%——回報太少不能下結論，'
+                   f'條件是回報三次以上、成功率低於 80%，回報太少不能下結論，'
                    f'一個人說失敗可能只是他那天運氣不好。'
                    f'整體成功率 {avg_ok}%，所以這張清單短是正常的。')
         q11_body = ('<p class="caption">回報三次以上、成功率低於 80% 的優惠</p>'

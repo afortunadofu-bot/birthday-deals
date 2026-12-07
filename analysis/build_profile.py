@@ -802,7 +802,7 @@ def home(d, orgs, caps, featured, rest, now):
 
   <section class="blk" id="featured">
     <div class="bh"><h2><span class="zh">精選案例</span><span class="en">Selected cases</span></h2>
-      <p class="bn"><span class="zh">這 {len(featured)} 件各寫了一頁，從遇到的問題寫到結果。</span>
+      <p class="bn"><span class="zh">這 {len(featured)} 件各有一頁，寫當時的狀況、我怎麼做和結果。</span>
         <span class="en">{len(featured)} written in full: the problem, how I broke it down, what I did, what came out.</span></p></div>
     <div class="fcs">{''.join(cards)}</div>
   </section>
