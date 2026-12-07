@@ -13,6 +13,22 @@ SQL Editor 執行一次**，前端才會抓得到新的欄位／view／RPC。全
 
 ---
 
+## v208　Supabase 流量：Worker 改要壓縮過的資料、快取拉長
+
+**沒有資料庫變更。** 只動 `worker/offers-cache.js`（要貼到 Cloudflare 儀表板 `birthdaydeals-api` 重新 Deploy），測試 t115。
+
+Supabase 來信：11/30 起把「經過 Cloudflare Worker 的流量」補算進 Egress。12/4 一天 244 MB，照這樣一個月約 7.5 GB，超過免費 5 GB。
+實測 Worker 各包大小：整包優惠未壓縮 729 KB／gzip 106 KB、排行榜 183／32 KB、台北一格地圖 91／26 KB。
+celine：「壓縮＋拉長快取」。
+
+- Worker 跟 Supabase 要資料（REST、RPC）一律帶 `accept-encoding: gzip`（`sbFetch`）；圖片不走這裡
+- 整包優惠、開場 60 筆、排行榜、預計花費：Worker 存 30 分鐘 → **2 小時**；瀏覽器那邊維持 30 分鐘
+- `/detail`（沒登入看的留言、回報）：10 分鐘 → **1 小時**
+- `/boot`、`/stats`、地圖格子不變
+- 代價：剛核可的優惠、排行榜變化，別的訪客最多晚 2 小時看到；新留言最多晚 1 小時
+
+---
+
 ## v207　「附近」的地圖往下捲時蓋過頁首
 
 **沒有資料庫變更。** 只動 `template.html`，測試 t114。

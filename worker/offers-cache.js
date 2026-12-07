@@ -69,6 +69,11 @@ const DEFAULTS = {
    幾次，這個代價換 3 倍流量是划算的。
    （`/boot` 另外算：顯示開關是管理員即時在調的，那一包維持 60 秒。） */
 const FRESH_TTL = 1800;       // 30 分鐘內算新鮮，直接回快取
+/* v208（2026-12-07）：Supabase 11/30 起把「經過 Cloudflare Worker 的流量」補算進 Egress，
+   12/4 一天 244 MB，照這樣一個月約 7.5 GB，超過免費 5 GB（celine：「壓縮＋拉長快取」）。
+   最大的幾包（整包優惠、開場 60 筆、排行榜、預計花費）30 分鐘 → 2 小時。
+   代價：剛核可的優惠、排行榜的變化，別的訪客最多晚 2 小時才看到。 */
+const BIG_TTL = 7200;
 // 開場那兩筆只快取 60 秒：顯示開關是管理員即時在調的，關掉某個東西
 // 不該等十分鐘才在訪客那邊生效。
 /* v184：/boot 60 → 180 秒。11/10 一小時裡 Worker 為了 /boot 去問 Supabase 170 次（公告＋顯示開關各 85，
@@ -76,9 +81,9 @@ const FRESH_TTL = 1800;       // 30 分鐘內算新鮮，直接回快取
 /* v187：/boot 180 → 600 秒（celine：「先繼續砍」）。11/11 中午一小時 Worker 還是為了 /boot 問了 Supabase 80 次
    （公告＋顯示開關各 40，機房各算各的）。代價：管理員關掉某個顯示開關、發公告，訪客最多 11 分鐘後才看到
    ——所以瀏覽器那邊只留 60 秒（BROWSER_TTL），不要再疊上 10 分鐘。 */
-const TTL = { offers: FRESH_TTL, offersFirst: FRESH_TTL, stats: FRESH_TTL, board: FRESH_TTL, boot: 600, spend: FRESH_TTL };
+const TTL = { offers: BIG_TTL, offersFirst: BIG_TTL, stats: FRESH_TTL, board: BIG_TTL, boot: 600, spend: BIG_TTL };
 // 給瀏覽器的 max-age 跟 Worker 自己存的不一樣時寫在這裡（沒寫就一樣）
-const BROWSER_TTL = { boot: 60 };
+const BROWSER_TTL = { boot: 60, offers: FRESH_TTL, offersFirst: FRESH_TTL, board: FRESH_TTL, spend: FRESH_TTL };
 
 /* 開場先給幾筆。整包 482 筆是 91KB（gzip 後的真實流量）、未壓縮 671KB，手機要
    等它傳完＋解析完才看得到真的資料（在那之前畫面上是內建的示範資料，回報次數
@@ -122,6 +127,14 @@ const CORS = {
   'Access-Control-Max-Age': '86400',
 };
 
+/* v208：跟 Supabase 要資料一律要壓縮過的（gzip）。整包優惠未壓縮 729 KB、壓縮後 106 KB，
+   Supabase 算的是它實際送出的量；Worker 拿到會自己解開，後面的程式不用改。
+   圖片（/img/）本來就是壓縮格式，不走這裡。 */
+function sbFetch(url, init = {}) {
+  const headers = { ...(init.headers || {}), 'accept-encoding': 'gzip' };
+  return fetch(url, { ...init, headers });
+}
+
 function cfg(env, key) {
   return (env && env[key]) || DEFAULTS[key];
 }
@@ -154,11 +167,11 @@ async function fromSupabase(env, kind) {
 
   if (kind === 'stats') {
     // v78 的快取版 RPC；沒跑 v78 的話退回直接查 view
-    const rpc = await fetch(`${base}/rest/v1/rpc/site_stats_cached`, {
+    const rpc = await sbFetch(`${base}/rest/v1/rpc/site_stats_cached`, {
       method: 'POST', headers: { ...headers, 'content-type': 'application/json' }, body: '{}',
     });
     if (rpc.ok) return await rpc.json();
-    const view = await fetch(`${base}/rest/v1/site_stats?select=*`, { headers });
+    const view = await sbFetch(`${base}/rest/v1/site_stats?select=*`, { headers });
     if (!view.ok) throw new Error(`site_stats ${view.status}`);
     const rows = await view.json();
     return Array.isArray(rows) ? rows[0] || null : rows;
@@ -168,7 +181,7 @@ async function fromSupabase(env, kind) {
 
   if (kind === 'spend') {
     // 用 anon 身分問（schema_v164 只 grant 給 anon／authenticated，edge_reader 不一定有）
-    const r = await fetch(`${base}/rest/v1/rpc/offer_spend_summary`, {
+    const r = await sbFetch(`${base}/rest/v1/rpc/offer_spend_summary`, {
       method: 'POST',
       headers: { apikey: key, authorization: `Bearer ${key}`, accept: 'application/json', 'content-type': 'application/json' },
       body: JSON.stringify({ p_min: 1 }),
@@ -179,7 +192,7 @@ async function fromSupabase(env, kind) {
 
   if (kind === 'boot') {
     const one = async (path) => {
-      const r = await fetch(`${base}/rest/v1/${path}`, { headers });
+      const r = await sbFetch(`${base}/rest/v1/${path}`, { headers });
       if (!r.ok) throw new Error(`${path} ${r.status}`);
       return await r.json();
     };
@@ -189,7 +202,7 @@ async function fromSupabase(env, kind) {
        不用每位訪客各打一次 Supabase。用 anon 身分問（schema_v55 只 grant 給 anon／authenticated）。
        拿不到就是 null，前端那顆就不畫，不影響公告跟顯示開關。 */
     const online = async () => {
-      const r = await fetch(`${base}/rest/v1/rpc/site_online_now`, {
+      const r = await sbFetch(`${base}/rest/v1/rpc/site_online_now`, {
         method: 'POST',
         headers: { apikey: key, authorization: `Bearer ${key}`, accept: 'application/json', 'content-type': 'application/json' },
         body: '{}',
@@ -209,8 +222,7 @@ async function fromSupabase(env, kind) {
   /* 開場那 60 筆：照 value_twd 由大到小，跟網站預設的「依省最多」同一個排序，
      所以背景把完整那包換上來的時候，前幾張卡片不會整個跳掉重排。 */
   if (kind === 'offersFirst') {
-    const first = () => fetch(
-      `${base}/rest/v1/offers_public?select=${colsFor()}`
+    const first = () => sbFetch(`${base}/rest/v1/offers_public?select=${colsFor()}`
       + `&order=value_twd.desc.nullslast,brand.asc&limit=${FIRST_N}`,
       { headers });
     let res = await first();
@@ -224,7 +236,7 @@ async function fromSupabase(env, kind) {
   const out = [];
   for (let page = 0; page < MAX_PAGES; page++) {
     const from = page * PAGE;
-    const get = () => fetch(`${base}/rest/v1/offers_public?select=${colsFor()}&order=id.asc`, {
+    const get = () => sbFetch(`${base}/rest/v1/offers_public?select=${colsFor()}&order=id.asc`, {
       headers: { ...headers, range: `${from}-${from + PAGE - 1}` },
     });
     let res = await get();
@@ -258,12 +270,12 @@ async function fromSupabase(env, kind) {
 async function boardBundle(base, headers) {
   const jsonHeaders = { ...headers, 'content-type': 'application/json' };
   const get = async (path) => {
-    const r = await fetch(`${base}/rest/v1/${path}`, { headers });
+    const r = await sbFetch(`${base}/rest/v1/${path}`, { headers });
     if (!r.ok) throw new Error(`${path} ${r.status}`);
     return await r.json();
   };
   const rpc = async (fn, body) => {
-    const r = await fetch(`${base}/rest/v1/rpc/${fn}`, {
+    const r = await sbFetch(`${base}/rest/v1/rpc/${fn}`, {
       method: 'POST', headers: jsonHeaders, body: JSON.stringify(body || {}),
     });
     if (!r.ok) throw new Error(`rpc ${fn} ${r.status}`);
@@ -314,7 +326,7 @@ let EV_FLUSH = null;
 async function postEvents(env, rows) {
   const base = cfg(env, 'SUPABASE_URL');
   const key = cfg(env, 'SUPABASE_ANON_KEY');
-  return fetch(`${base}/rest/v1/site_events`, {
+  return sbFetch(`${base}/rest/v1/site_events`, {
     method: 'POST',
     headers: { apikey: key, authorization: `Bearer ${key}`, 'content-type': 'application/json', prefer: 'return=minimal' },
     body: JSON.stringify(rows),
@@ -454,7 +466,8 @@ const TILE_TTL = 24 * 3600;
  * 用 anon 身分讀到的就是公開的那一份，每個人都一樣，存 10 分鐘大家共用。
  * 11/16～17 一天瀏覽器直接打了 2,443 次。登入的人前端照樣直接問。
  */
-const DETAIL_TTL = 600;
+/* v208：10 分鐘 → 1 小時（Supabase 開始算 Worker 的流量）。代價：新留言、新回報，沒登入的人最多晚 1 小時看到 */
+const DETAIL_TTL = 3600;
 function serveDetail(request, env, ctx, url) {
   const id = Number(url.searchParams.get('id'));
   if (!Number.isInteger(id) || id < 1 || id > 10000000) {
@@ -463,7 +476,7 @@ function serveDetail(request, env, ctx, url) {
   return cached(request, ctx, `detail/${id}`, DETAIL_TTL, async () => {
     const base = cfg(env, 'SUPABASE_URL');
     const key = cfg(env, 'SUPABASE_ANON_KEY');
-    const r = await fetch(`${base}/rest/v1/rpc/offer_detail_bundle`, {
+    const r = await sbFetch(`${base}/rest/v1/rpc/offer_detail_bundle`, {
       method: 'POST',
       headers: { apikey: key, authorization: `Bearer ${key}`, accept: 'application/json', 'content-type': 'application/json' },
       body: JSON.stringify({ p_offer_id: id }),
@@ -482,7 +495,7 @@ function serveTile(request, env, ctx, url) {
   return cached(request, ctx, `tile/${y}_${x}`, TILE_TTL, async () => {
     const base = cfg(env, 'SUPABASE_URL');
     const key = cfg(env, 'SUPABASE_ANON_KEY');
-    const r = await fetch(`${base}/rest/v1/rpc/offer_stores_in_bounds`, {
+    const r = await sbFetch(`${base}/rest/v1/rpc/offer_stores_in_bounds`, {
       method: 'POST',
       headers: { apikey: key, authorization: `Bearer ${key}`, accept: 'application/json', 'content-type': 'application/json' },
       body: JSON.stringify({
