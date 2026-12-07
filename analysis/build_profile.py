@@ -435,8 +435,15 @@ def shell(*, title, desc, body, depth=0, now=None, cases=(), cur=None):
     lb.hidden = true; document.body.style.overflow = "";
     if (grp[at]) grp[at].focus({{ preventScroll: true }});
   }}
+  // 簡報與白皮書的頁面：不給右鍵另存、不給拖出去（圖本身也壓了浮水印，擋不住截圖但轉出去看得出來源）
+  function noSave(e) {{
+    if (e.target.closest && e.target.closest(".dkx-s, .lb.lb-aq")) e.preventDefault();
+  }}
+  document.addEventListener("contextmenu", noSave);
+  document.addEventListener("dragstart", noSave);
   document.querySelectorAll(".shots img, .dkx-s img").forEach(function (im) {{
     im.tabIndex = 0; im.setAttribute("role", "button");
+    im.addEventListener("click", function () {{ lb.classList.toggle("lb-aq", !!im.closest(".dkx-s")); }});
     im.setAttribute("aria-label", "放大：" + (im.alt || "圖片"));
     function open() {{
       grp = [].slice.call(im.closest(".shots, .dkx-s").querySelectorAll("img"));
@@ -565,7 +572,6 @@ def case_page(w, d, orgs, caps, prev_next, now, featured_all=()):
   <section class="dkx rv">
     <div class="dkx-h">
       <div><h3>{bi(dk)}</h3><p class="dkx-n">{bi(dk["note"])}<span class="dkx-c"><span class="zh">節錄 {len(dk["pages"])} 頁</span><span class="en">{len(dk["pages"])} pages excerpted</span></span></p></div>
-      <a class="dkx-dl" href="{esc(dk["pdf"])}" download><span class="zh">下載 PDF</span><span class="en">PDF</span> ↓</a>
     </div>
     <div class="dkx-w">
       <button type="button" class="dkx-b dkx-prev" aria-label="往前"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 6l-6 6 6 6"/></svg></button>
@@ -576,7 +582,7 @@ def case_page(w, d, orgs, caps, prev_next, now, featured_all=()):
     if decks:
         decks = ('<div class="dkxs"><p class="dkxs-h"><span class="zh">實際做出來的文件（節錄）</span>'
                  '<span class="en">The actual documents (excerpts)</span></p>' + decks +
-                 '<p class="dkxs-f"><span class="zh">績效數字、估值、募資條件與團隊頁已拿掉；這些是作品節錄，不是投資邀約。</span>'
+                 '<p class="dkxs-f"><span class="zh">績效數字、估值、募資條件與團隊頁已拿掉；這些是作品節錄，不是投資邀約，不提供下載。</span>'
                  '<span class="en">Performance figures, valuation, deal terms and team pages removed. Portfolio excerpts, not an offer.</span></p></div>')
 
     live_big = f' data-live="{w["big"]["live"]}"' if w.get("big", {}).get("live") else ""
@@ -1153,6 +1159,7 @@ body{margin:0;background:var(--page);color:var(--ink);font:16px/1.85 var(--sans)
 .dkx-s img{display:block;width:100%;height:auto;border:1px solid var(--line);cursor:zoom-in;background:#fff;
   transition:transform .25s,box-shadow .25s}
 .dkx-s img:hover{transform:translateY(-3px);box-shadow:0 8px 18px rgba(0,0,0,.14)}
+.dkx-s img,.lb.lb-aq img{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}
 .dkx-s figcaption{font:500 11.5px "IBM Plex Mono",monospace;color:var(--muted);margin-top:6px}
 .dkx-b{position:absolute;top:calc(50% - 30px);z-index:2;width:40px;height:40px;border-radius:50%;border:1px solid var(--rule);
   background:var(--page);color:var(--ink);display:grid;place-items:center;cursor:pointer;padding:0;
