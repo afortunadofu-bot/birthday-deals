@@ -26,6 +26,7 @@ import sys
 from pathlib import Path
 
 import mobile_css
+import notebook
 
 HERE = Path(__file__).resolve().parent
 SRC = HERE / "source" / "billing.html"
@@ -33,21 +34,12 @@ MAP = HERE / "names.local.json"
 OUT = (Path(os.environ.get("PORTFOLIO_OUT")
        or HERE.parent.parent.parent / "celine.fu") / "work" / "billing-forecast.html")
 
-BANNER = """<div style="max-width:1100px;margin:0 auto;padding:14px 18px;
-  font:14px/1.7 system-ui,-apple-system,'Noto Sans TC',sans-serif;
-  background:#fff8e6;border:1px solid #f0d9a0;border-radius:10px;color:#4a3c1a;">
-  <b>這是一份真實專案的工作成果，已去識別化。</b>
-  業主、下包廠商、案名一律改成代號（總包 T、廠商 A…），檔名與單據編號也拿掉了；
-  <b>金額、時程、比例全部是原始數字</b>，分析結論沒有被改動。
-  <a href="index.html" style="color:#7a5c12;">← 回作品集</a>　·　
-  <a href="../" style="color:#7a5c12;">個人網頁</a>
-  <div style="margin-top:10px;padding-top:10px;border-top:1px solid #f0d9a0;font-size:13px;">
-    <b>用到的技能與工具：</b>工程請款與現金流建模 · 預收訂金／預付款／保留款還原 ·
-    23 家下包的毛利拆解 · 預算版本差異分析 · 情境參數（成本率、入帳延遲、保留款退還月）·
-    互動式圖表 · 對外版本去識別化
-  </div>
-</div>
-"""
+BANNER = notebook.header(
+    back="../index.html#r-s-billing",
+    note=("<b>真實專案的工作成果，已去識別化。</b>業主、下包廠商、案名都換成代號（總包 T、廠商 A…），"
+          "檔名和單據編號也拿掉了；<b>金額、時程、比例都是原始數字</b>，結論沒改。"),
+    skills="工程請款與現金流建模 · 預收訂金／預付款／保留款還原 · 23 家下包的毛利拆解 · "
+           "預算版本差異分析 · 情境參數（成本率、入帳延遲、保留款退還月）· 互動式圖表 · 對外版本去識別化")
 
 
 def main():
@@ -65,14 +57,13 @@ def main():
         html = html.replace(src, pairs[src])
 
     html = re.sub(r"<title>.*?</title>",
-                  "<title>分析｜機電工程請款預估</title>\n"
+                  "<title>分析筆記｜機電工程請款預估</title>\n"
                   '<link rel="icon" href="../img/icon-work.svg" type="image/svg+xml">\n'
                   '<link rel="alternate icon" href="../img/icon-work-32.png" sizes="32x32">',
                   html, count=1, flags=re.S)
     patch, n_sel = mobile_css.mobile_patch(html)
-    html = re.sub(r"(<body[^>]*>)",
-                  lambda m: m.group(1) + "\n" + patch + BANNER,
-                  html, count=1)
+    html = re.sub(r"(<body[^>]*>)", lambda m: m.group(1) + "\n" + patch, html, count=1)
+    html = notebook.wrap(html, BANNER)
 
     leaks = {s: html.count(s) for s in pairs if s in html}
     if leaks:

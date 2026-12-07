@@ -128,10 +128,10 @@ def home(f):
     return th.page(
         filename="index.html",
         title="分析筆記",
-        lead="八份分析的計算過程：SQL、模型、圖表，還有沒做起來的部分。",
+        lead="八份分析的查詢、程式和圖表，沒做起來的部分也寫了。",
         desc="傅聖嵐的分析筆記：壽星日、Bandary、RelateStats、商圈分群、文字分類、"
              "請款預估的 SQL、模型與圖表。",
-        meta=f"給想看細節的人　·　內容更新 {STAMP}",
+        meta=f"內容更新 {STAMP}",
         body=body,
     )
 

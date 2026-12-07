@@ -788,7 +788,7 @@ def home(d, orgs, caps, featured, rest, now):
       <h1 class="hx-c"><span class="zh">{hl_title(d, "zh")}</span><span class="en">{hl_title(d, "en")}</span></h1>
       <p class="hx-s">{bi(d["sub"])}</p>
       <div class="btns hx-btns">
-        <a class="btn" href="work/"><span class="zh">分析筆記：看怎麼算 →</span><span class="en">Analysis notes →</span></a>
+        <a class="btn" href="work/"><span class="zh">分析筆記 →</span><span class="en">Analysis notes →</span></a>
         <a class="btn ghost" href="https://afortunadofu-bot.github.io/celinefubrandpage/">小數據所 →</a>
       </div>
     </div>
@@ -809,16 +809,16 @@ def home(d, orgs, caps, featured, rest, now):
 
   <section class="blk duo" aria-label="兩個地方各看什麼">
     <div class="duo-c duo-here">
-      <p class="duo-k"><span class="zh">你在這裡</span><span class="en">You are here</span></p>
-      <h2><span class="zh">個人網頁：看結果</span><span class="en">This site: the results</span></h2>
-      <p><span class="zh">做過什麼、遇到什麼問題、最後的數字。三分鐘看得完。</span>
-        <span class="en">What I did, what got in the way, and the numbers at the end. Three minutes.</span></p>
+      <p class="duo-k"><span class="zh">這個網站</span><span class="en">This site</span></p>
+      <h2><span class="zh">做過的案子</span><span class="en">Cases</span></h2>
+      <p><span class="zh">每件寫當時卡在哪、我怎麼處理、最後的數字。</span>
+        <span class="en">Where each one was stuck, what I did, and the numbers at the end.</span></p>
     </div>
     <a class="duo-c duo-nb" href="work/">
-      <p class="duo-k"><span class="zh">另一個地方</span><span class="en">Elsewhere</span></p>
-      <h2><span class="zh">分析筆記：看怎麼算</span><span class="en">Analysis notes: the working</span></h2>
-      <p><span class="zh">八份分析的 SQL、模型、圖表，還有沒做起來的部分。給想看細節的人。</span>
-        <span class="en">SQL, models and charts for eight analyses, including what didn't work. For people who want the detail.</span></p>
+      <p class="duo-k"><span class="zh">分析筆記</span><span class="en">Analysis notes</span></p>
+      <h2><span class="zh">SQL、模型和圖表</span><span class="en">SQL, models, charts</span></h2>
+      <p><span class="zh">八份分析的查詢和程式都附上，沒做起來的部分也寫了。</span>
+        <span class="en">Queries and code for eight analyses, including the parts that didn't work.</span></p>
       <span class="duo-go"><span class="zh">打開筆記 →</span><span class="en">Open the notes →</span></span>
     </a>
   </section>

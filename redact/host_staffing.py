@@ -18,28 +18,20 @@ import sys
 from pathlib import Path
 
 import mobile_css
+import notebook
 
 HERE = Path(__file__).resolve().parent
 SRC = HERE / "source" / "staffing.html"
 OUT = (Path(os.environ.get("PORTFOLIO_OUT")
        or HERE.parent.parent.parent / "celine.fu") / "work" / "staffing-model.html")
 
-BANNER = """<div style="max-width:1100px;margin:0 auto;padding:14px 18px;
-  font:14px/1.7 system-ui,-apple-system,'Noto Sans TC',sans-serif;
-  background:#fff8e6;border:1px solid #f0d9a0;border-radius:10px;color:#4a3c1a;">
-  <b>這是一份自己做的試算模型，不是官方統計。</b>
-  工時是把職務拆成工項之後逐項估出來的業界經驗值，實際落差可能到 ±20–30%，
-  用在自己的案子之前建議先記兩週工時校正；
-  法規門檻的部分來自營造業法、職業安全衛生管理辦法、公共工程品質管理作業要點
-  與幾個縣市的公告，出處連結都放在頁尾。
-  <a href="index.html" style="color:#7a5c12;">← 回作品集</a>　·　
-  <a href="../" style="color:#7a5c12;">個人網頁</a>
-  <div style="margin-top:10px;padding-top:10px;border-top:1px solid #f0d9a0;font-size:13px;">
-    <b>用到的技能與工具：</b>人力資源規劃 · 工時分析 · 法規遵循 · 專案成本控管 ·
-    試算模型（可自己改參數）· 職務拆解與尖峰對照
-  </div>
-</div>
-"""
+BANNER = notebook.header(
+    back="../index.html#r-j-staffing",
+    note=("<b>自己做的試算模型，不是官方統計。</b>工時是把職務拆成工項後逐項估的經驗值，"
+          "實際可能差到 ±20–30%，用在自己的案子前建議先記兩週工時校正。"
+          "法規門檻來自營造業法、職業安全衛生管理辦法、公共工程品質管理作業要點和幾個縣市的公告，"
+          "出處連結在頁尾。"),
+    skills="人力資源規劃 · 工時分析 · 法規遵循 · 專案成本控管 · 試算模型（可自己改參數）· 職務拆解與尖峰對照")
 
 
 def main():
@@ -49,15 +41,14 @@ def main():
 
     html = SRC.read_text(encoding="utf-8")
     html = re.sub(r"<title>.*?</title>",
-                  "<title>分析｜工務所人力編制試算</title>\n"
+                  "<title>分析筆記｜工務所人力編制試算</title>\n"
                   '<link rel="icon" href="../img/icon-work.svg" type="image/svg+xml">\n'
                   '<link rel="alternate icon" href="../img/icon-work-32.png" sizes="32x32">',
                   html, count=1, flags=re.S)
     patch, n_sel = mobile_css.mobile_patch(html)
-    html = re.sub(r"(<body[^>]*>)",
-                  lambda m: m.group(1) + "\n" + patch + BANNER,
-                  html, count=1)
-    if "回作品集" not in html:
+    html = re.sub(r"(<body[^>]*>)", lambda m: m.group(1) + "\n" + patch, html, count=1)
+    html = notebook.wrap(html, BANNER)
+    if "筆記目錄" not in html:
         sys.exit("banner 沒插進去，檢查 <body> 標籤")
 
     OUT.write_text(html, encoding="utf-8")
