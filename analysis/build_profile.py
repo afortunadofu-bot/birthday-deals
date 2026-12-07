@@ -372,16 +372,26 @@ def shell(*, title, desc, body, depth=0, now=None, cases=(), cur=None):
   }});
   // 數字只在作品集算一次，這裡 fetch 蓋上去；抓不到就留 JSON 裡的值
   var cells = document.querySelectorAll("[data-live]");
+  function putLive(s) {{
+    cells.forEach(function (el) {{
+      var k = el.getAttribute("data-live"), v = s[k];
+      if (v == null) return;
+      el.textContent = (k === "success_rate") ? v + "%" : Number(v).toLocaleString("en-US");
+    }});
+  }}
   if (cells.length && typeof fetch === "function") {{
     fetch("{up}work/stats.json", {{ cache: "no-cache" }})
       .then(function (r) {{ return r.ok ? r.json() : Promise.reject(0); }})
-      .then(function (s) {{
-        cells.forEach(function (el) {{
-          var k = el.getAttribute("data-live"), v = s[k];
-          if (v == null) return;
-          el.textContent = (k === "success_rate") ? v + "%" : Number(v).toLocaleString("en-US");
-        }});
-      }}).catch(function () {{}});
+      .then(putLive).catch(function () {{}});
+    // 壽星日的瀏覽人次直接問它的邊緣快取（Cloudflare 存 30 分鐘、允許跨站），不打資料庫
+    if (document.querySelector('[data-live="pageviews"],[data-live="visitors"]')) {{
+      fetch("https://birthdaydeals-api.celine-fu-work.workers.dev/stats")
+        .then(function (r) {{ return r.ok ? r.json() : Promise.reject(0); }})
+        .then(function (j) {{
+          var d = j && j.data;
+          if (d) putLive({{ pageviews: d.pageview_count, visitors: d.visitor_count }});
+        }}).catch(function () {{}});
+    }}
   }}
   var prog = document.getElementById("prog");
   function onScroll() {{
