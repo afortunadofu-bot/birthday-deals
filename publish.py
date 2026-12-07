@@ -45,6 +45,7 @@ SITE_FILES = {
     'sitemap.xml': 'sitemap.xml',
     'google63fde25685d9acd8.html': 'google63fde25685d9acd8.html',  # Search Console 驗證
     '_headers': '_headers',                # v200 安全標頭（Cloudflare 讀這個檔）
+    'stores.json': 'stores.json',          # v210 全部分店（地圖用），build_stores.py 產生
 }
 # 更新動畫的截圖（v162 起），檔名跟著那一波更新換
 for f in sorted(glob.glob(os.path.join(HERE, 'whatsnew-*.jpg'))):
@@ -54,6 +55,11 @@ for f in sorted(glob.glob(os.path.join(HERE, 'whatsnew-*.jpg'))):
 def main():
     if not os.path.isdir(DEST):
         sys.exit(f'找不到上傳資料夾：{DEST}')
+    # v210：分店靜態檔沒有、或超過 7 天，先重產一份（跟 Supabase 拿 1～2 MB，一週最多一次）
+    sj = os.path.join(HERE, 'stores.json')
+    if not os.path.isfile(sj) or (datetime.datetime.now().timestamp() - os.path.getmtime(sj)) > 7 * 86400:
+        import build_stores
+        build_stores.build()
     missing = [src for src in SITE_FILES.values() if not os.path.isfile(os.path.join(HERE, src))]
     if missing:
         sys.exit('repo 裡少了這些，先跑 build.py 或補檔：' + '、'.join(missing))

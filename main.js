@@ -1153,6 +1153,27 @@ function readOffersCache(){
   }catch{}
   return null;
 }
+/* v210：送回報、給星等、留言之後，原本整包優惠重抓（繞過 Worker 直接問 Supabase，壓縮後 100 多 KB、
+   未壓縮 700 多 KB）——只是為了讓那一張卡片上的次數、星等、留言數更新。改成只抓那幾筆（約 1 KB），
+   換進 OFFERS，本機快取裡的那幾列也一起換。抓失敗就算了，畫面上舊數字頂著，下次開站就對了。 */
+async function refreshOffers(ids){
+  ids=[...new Set((ids||[]).map(Number).filter(Number.isFinite))];
+  if(!ids.length || !LIVE || !sb) return false;
+  try{
+    const {data,error}=await sb.from('offers_public').select('*').in('id',ids);
+    if(error || !Array.isArray(data)) return false;
+    const byId=new Map(data.map(r=>[String(r.id), r]));
+    OFFERS=OFFERS.map(o=>byId.has(String(o.id)) ? fromRow(byId.get(String(o.id))) : o);
+    try{
+      const raw=JSON.parse(localStorage.getItem(OFFERS_CACHE_KEY)||'null');
+      if(raw && Array.isArray(raw.rows)){
+        raw.rows=raw.rows.map(r=>byId.get(String(r.id))||r);
+        localStorage.setItem(OFFERS_CACHE_KEY, JSON.stringify(raw));
+      }
+    }catch{}
+    return true;
+  }catch{ return false; }
+}
 function writeOffersCache(rows){
   // 存不下（隱私模式、容量滿）就算了，純粹是加速用的東西，不能因此壞掉
   try{ localStorage.setItem(OFFERS_CACHE_KEY, JSON.stringify({at:Date.now(), rows})); }catch{}
@@ -4080,7 +4101,11 @@ async function paintVenueMap(v){
         saveVenueEdit(v.id, {lat:Math.round(p.lat*1e5)/1e5, lng:Math.round(p.lng*1e5)/1e5}, '位置存好了');
       }).addTo(m);
   }
-  const {data,error}=await sb.rpc('offer_stores_in_bounds',{...venueBox(v), p_limit:300});
+  // v210：先用靜態分店檔，讀不到才問資料庫
+  const vb=venueBox(v);
+  const local=await storesInBoxStatic(vb.p_south, vb.p_west, vb.p_north, vb.p_east);
+  const {data,error}=local ? {data:local, error:null}
+    : await sb.rpc('offer_stores_in_bounds',{...vb, p_limit:300});
   if(error || VENUE_MAP!==m) return;          // 查回來之前這一格已經關掉／換了一格
   /* celine：「有些店家不在地圖裡」。不是不在，是疊在一起：百貨裡的店，分店資料的座標
      常常都是同一棟的地址——23 家店畫出來只看得到 4 顆點，其他十幾顆一模一樣地壓在底下。
@@ -4911,6 +4936,9 @@ function fmtDistance(m){
   return m<1000 ? `${Math.max(10,Math.round(m/10)*10)} 公尺` : `${(m/1000).toFixed(m<10000?1:0)} 公里`;
 }
 function mapsLink(st){
+  // v210：靜態分店檔沒有 place_id（拿掉之後檔案小一半），改用分店名稱找（名稱本來就帶分店，例如「麥當勞-豐原和平餐廳」）
+  if(!st.place_id && st.name)
+    return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(st.name)}`;
   return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(st.lat+','+st.lng)}`
     +(st.place_id?`&query_place_id=${encodeURIComponent(st.place_id)}`:'');
 }
@@ -5086,6 +5114,33 @@ async function setNearCenter(lat, lng, label){
    切成固定的格子之後，同一格 Cloudflare 存 6 小時（v193，原本 30 分鐘）大家共用，自己拖回看過的地方也不用再拿。
    哪一格拿不到、店多到被截斷（一格 1000 家）、或要的範圍超過 16 格（例如 5 公里以上），
    就照原本直接問資料庫——結果一樣，只是比較費。代價：剛加的分店最多晚 6 小時才出現在地圖上。 */
+/* v210 celine：「怎麼這個月又爆了」「流量記得大幅降低到短時間內不會再爆掉那種」。
+   Supabase 11/30 起把經過 Worker 的流量也算進 Egress；地圖的分店格子是大頭之一（每個機房各問各的，
+   一天上千次），查 5 公里以上還會直接打 Supabase 現查。分店一個月才匯入一次——
+   全部 1.6 萬家做成一個靜態檔 stores.json（build_stores.py 產生，跟網站一起上傳，Cloudflare 送、
+   不算 Supabase 的流量），附近、商圈、行程的地圖都先用它；讀不到才退回原本的格子／直接查。
+   只有打開地圖的人才會載（gzip 約 300 KB，瀏覽器會留著）。 */
+let STATIC_STORES=null;   // Promise<{rows:[{store_id,offer_id,lat,lng,name}]}|null>
+function staticStores(){
+  if(STATIC_STORES) return STATIC_STORES;
+  STATIC_STORES=(async()=>{
+    try{
+      const r=await fetch('stores.json');
+      if(!r.ok) return null;
+      const j=await r.json();
+      if(!j || !Array.isArray(j.rows) || !j.rows.length) return null;
+      const rows=j.rows.map(a=>({store_id:a[0], offer_id:a[1], lat:a[2], lng:a[3], name:a[4]||''}));
+      return {rows, v:j.v};
+    }catch{ return null; }
+  })();
+  STATIC_STORES.then(v=>{ if(!v) STATIC_STORES=null; });   // 失敗的不留，下次再試
+  return STATIC_STORES;
+}
+async function storesInBoxStatic(s,w,n,e){
+  const st=await staticStores();
+  if(!st) return null;
+  return st.rows.filter(r=>r.lat>=s && r.lat<=n && r.lng>=w && r.lng<=e);
+}
 const TILE_DEG=0.025, TILE_MAX=16, TILE_LIMIT=1000;
 const TILE_CACHE=new Map();   // 'y_x' → Promise<分店陣列|null>
 let TILE_OK=true;             // Worker 還沒更新到有 /tile 的版本（404）就這次造訪不再試
@@ -5108,6 +5163,9 @@ function fetchTile(y,x){
   return p;
 }
 async function storesFromTiles(s,w,n,e){
+  // v210：先用靜態檔（不限範圍大小、不打 Supabase）
+  const local=await storesInBoxStatic(s,w,n,e);
+  if(local) return {rows:local, box:{s,n,w,e}};
   if(!edgeApi() || !TILE_OK) return null;
   const y0=tileIdx(s), y1=tileIdx(n), x0=tileIdx(w), x1=tileIdx(e);
   if((y1-y0+1)*(x1-x0+1)>TILE_MAX) return null;
@@ -5122,7 +5180,8 @@ async function storesFromTiles(s,w,n,e){
 }
 // 跟 nearest_offer_stores（schema_v58）同一套：同一個方框先篩、半徑內每筆優惠留最近的一家、數半徑內共幾家
 async function nearestFromTiles(lat,lng,km){
-  if(!(km<=3)) return null;
+  // 格子最多 16 格（約 3 公里）；有靜態檔就不限（v210）
+  if(!(km<=3) && !(await staticStores())) return null;
   const rad=Math.PI/180, dLat=km/111, dLng=km/(111*Math.max(Math.cos(lat*rad),0.01));
   const t=await storesFromTiles(lat-dLat, lng-dLng, lat+dLat, lng+dLng);
   if(!t) return null;
@@ -7082,7 +7141,7 @@ async function openDetail(id, fallback=null, focusRate=false){
     }
     MY_RATED.add(String(id));
     renderRatedCta(); renderMyReports();
-    await loadOffers(true); render(); renderTopRated();
+    await refreshOffers([id]); render(); renderTopRated();
   });
   async function unrateHandler(){
     const btn=body.querySelector('#dtlUnrate'); if(btn) btn.disabled=true;
@@ -7093,7 +7152,7 @@ async function openDetail(id, fallback=null, focusRate=false){
     if(btn) btn.remove();
     MY_RATED.delete(String(id));
     renderRatedCta(); renderMyReports();
-    await loadOffers(true); render(); renderTopRated();
+    await refreshOffers([id]); render(); renderTopRated();
   }
   const unrateBtn=body.querySelector('#dtlUnrate');
   if(unrateBtn) unrateBtn.onclick=unrateHandler;
@@ -7110,7 +7169,7 @@ async function openDetail(id, fallback=null, focusRate=false){
     const {error}=await sb.from('comments').delete().eq('id',b.dataset.cid);
     if(error){ alert('刪除失敗：'+zhErr(error)); b.disabled=false; return; }
     openDetail(id);
-    loadOffers(true).then(render);
+    refreshOffers([id]).then(render);
   });
   const s=body.querySelector('.cs');
   if(s) s.onclick=async()=>{
@@ -7124,7 +7183,7 @@ async function openDetail(id, fallback=null, focusRate=false){
     // 什麼；改成 openDetail() 重繪時插入留言區裡的常駐提示卡片。
     POST_COMMENT_REPORT_PROMPT_ID=id;
     openDetail(id);
-    loadOffers(true).then(render);   // 背景同步卡片上的留言數徽章
+    refreshOffers([id]).then(render);   // 背景同步卡片上的留言數徽章（v210：只抓這一筆）
   };
 }
 $('#btnDtlClose').onclick=()=>$('#dlgDetail').close();
@@ -7467,7 +7526,7 @@ $('#btnSaveReport').onclick=async e=>{
   if(isNewReport) surveyAfterFirst('report');
   const justReportedId=repId;
   $('#dlgReport').close();
-  await loadOffers(true); render(); loadMyStuff(); loadSiteStats(true); loadMyUsedOffers();
+  await refreshOffers([justReportedId]); render(); loadMyStuff(); loadSiteStats(true); loadMyUsedOffers();
   // 嵐回饋：送出使用回報以後，也順勢問一句要不要留言分享心得或提出修改建議——
   // 只有「第一次回報」才問，編輯舊回報（例如改個備註）不用每次都被問一輪。
   if(isNewReport){ POST_REPORT_PROMPT_ID=justReportedId; openDetail(justReportedId); }
@@ -7477,8 +7536,10 @@ $('#btnDeleteReport').onclick=async()=>{
   if(!confirm('確定刪除這筆回報？')) return;
   const {error}=await sb.from('usage_reports').delete().eq('id',editingReportId).eq('user_id',me.id);
   if(error){ alert('刪除失敗：'+zhErr(error)); return; }
+  const delOffer=MY_REPORTS.find(r=>String(r.id)===String(editingReportId))?.offer_id;   // v210：只重抓那一筆
   $('#dlgReport').close();
-  await loadOffers(true); render(); loadMyStuff(); loadSiteStats(true); loadMyUsedOffers();
+  if(delOffer!=null) await refreshOffers([delOffer]); else await loadOffers(true);
+  render(); loadMyStuff(); loadSiteStats(true); loadMyUsedOffers();
 };
 
 // 找「今年已經回報過的同一筆／同品牌另一張卡片」。品牌比對沿用投稿查重的
@@ -9127,7 +9188,10 @@ async function paintPlanMap(p){
   if(!c){ if(hint) hint.textContent='拿不到中心點（定位被關掉的話，改選一個商圈）。'; return; }
   let rows=PLAN_NEAR_CACHE.get(c.key);
   if(!rows){
-    const {data,error}=await sb.rpc('nearest_offer_stores',{p_lat:c.lat, p_lng:c.lng, p_km:30});
+    // v210：先用靜態分店檔算（30 公里內每筆優惠最近的一家），讀不到才問資料庫
+    const local=await nearestFromTiles(c.lat, c.lng, 30);
+    const {data,error}=local ? {data:local, error:null}
+      : await sb.rpc('nearest_offer_stores',{p_lat:c.lat, p_lng:c.lng, p_km:30});
     if(error){ if(hint) hint.textContent=pubErrText(error,'找分店失敗：',/function|does not exist/i,'地圖暫時讀不到，晚點再試。'); return; }
     rows=data||[];
     if(c.key!=='here') PLAN_NEAR_CACHE.set(c.key, rows);   // 「我現在的位置」會變，不記

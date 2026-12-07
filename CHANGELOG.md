@@ -13,6 +13,34 @@ SQL Editor 執行一次**，前端才會抓得到新的欄位／view／RPC。全
 
 ---
 
+## v210　Supabase 流量：地圖改讀靜態檔、使用者動作只重抓那一筆
+
+**沒有資料庫變更、不用重貼 Worker。** 新增 `build_stores.py`、`stores.json`（產生的，不進 git），
+動 `template.html`、`publish.py`，測試 t116。
+
+celine（Usage 截圖：12/4～12/6 每天約 240 MB，寬限期已過）：「怎麼這個月又爆了 上個月不是都修過」
+「流量記得大幅降低到短時間內不會再爆掉那種」。
+
+為什麼又爆：Supabase 11/30 起把**經過 Cloudflare Worker 的流量**也算進 Egress——上個月是把流量從瀏覽器搬到 Worker，
+現在那條路也開始算了。v208（Worker 壓縮＋快取 2 小時）處理了整包優惠／排行榜，但 celine 12/7 11:37 才貼上去，
+12/4～6 都還是舊的。這一版處理剩下兩個大頭：
+
+1. **地圖的分店**（附近的地圖和清單、商圈地圖、行程地圖）：全部改讀靜態檔 `stores.json`。
+   - 原本：附近地圖按 2.5 公里的格子跟 Worker 拿（每個機房各存各的，11/16～17 一天 1,840 次）；
+     查 5 公里以上、商圈地圖、行程地圖（30 公里）則**每個人直接打 Supabase 現查**。
+   - 分店一個月才匯入一次，不用每次問資料庫。`build_stores.py` 用公開的 anon key 一次抓完（16,648 家、
+     沒隱藏、優惠已上架），壓成一個檔：1 MB／gzip 約 300 KB。Cloudflare 靜態檔案送，**不算 Supabase 流量**。
+     只有打開地圖的人才會載，瀏覽器會留著。
+   - 為了檔案小一半，拿掉 place_id、地址（前端用不到）；「開 Google 地圖」沒有 place_id 時改用分店名稱找。
+   - `publish.py`：`stores.json` 沒有、或超過 7 天，先自動重產一份（跟 Supabase 拿 1～2 MB，一週最多一次）。
+     分店有變（匯入、隱藏）也可以手動 `python build_stores.py`。
+   - 讀不到靜態檔：照舊退回 Worker 格子／直接查，不會壞。瀏覽器實測：台北 101 附近 10 公里 366 筆、地圖 383 點，
+     **一個 Supabase 請求都沒有**。
+2. **送回報、刪回報、給星等、留言之後**：原本繞過 Worker、直接跟 Supabase 重抓整包優惠（700 多 KB），
+   只是為了更新那一張卡片的次數。改成 `refreshOffers([id])` 只抓那一筆（約 1 KB），本機快取那一列也換掉。
+
+---
+
 ## v209　藏起來的店家、待辦清單的券到期日
 
 **有資料庫變更：`schema_v209_wishlist_coupon_expires.sql`（wishlist 加一欄）。** 動 `template.html`，測試 t115。不用重貼 Worker。

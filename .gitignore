@@ -56,3 +56,5 @@ app/android/keystore.properties
 # index.html 會以「未追蹤檔案」躺在這裡，很容易被 git add . 一起帶進去。
 app/android/app/src/main/assets/public/
 app/android/app/src/main/assets/capacitor.config.json
+# v210 build_stores.py 產生的分店靜態檔（publish.py 沒有或超過 7 天會自動重產）
+stores.json
