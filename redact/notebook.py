@@ -12,7 +12,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "analysis"))
-from theme import GA_SNIPPET  # noqa: E402
+from theme import BACK_JS, GA_SNIPPET  # noqa: E402
 
 MONO = 'ui-monospace,SFMono-Regular,Consolas,"Noto Sans Mono","Noto Sans TC",monospace'
 
@@ -62,7 +62,8 @@ def wrap(html, head_html):
     """插頁頭（<body> 後）、樣式（</body> 前）、GA（</head> 前或 <body> 前）。"""
     import re
     html = re.sub(r"(<body[^>]*>)", lambda m: m.group(1) + "\n" + head_html, html, count=1)
-    html = html.replace("</body>", CSS + "</body>", 1) if "</body>" in html else html + CSS
+    html = (html.replace("</body>", CSS + BACK_JS + "</body>", 1) if "</body>" in html
+            else html + CSS + BACK_JS)
     if "</head>" in html:
         html = html.replace("</head>", GA_SNIPPET + "\n</head>", 1)
     else:

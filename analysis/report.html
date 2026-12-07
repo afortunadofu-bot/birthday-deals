@@ -284,7 +284,7 @@ if (!/^(localhost|127\.|\[::1\])/.test(location.hostname)) {
     <p class="eyebrow">ANALYSIS NOTES<span class="eyebrow-dot">·</span>分析筆記</p>
     <h1>SQL 十一題：壽星日資料</h1>
     <p class="sub">台灣生日優惠資料，用 SQL 問十一個問題</p>
-    <p class="byline">資料：壽星日 <code>offers.json</code>（最後查證 2026-11-22）＋ Google Places 門市彙總　·　工具：SQLite ＋ Python 標準庫　·　產出 2026-12-07 16:32（UTC+8）</p>
+    <p class="byline">資料：壽星日 <code>offers.json</code>（最後查證 2026-11-22）＋ Google Places 門市彙總　·　工具：SQLite ＋ Python 標準庫　·　產出 2026-12-07 16:35（UTC+8）</p>
     <p class="ctx">這頁是計算過程。<a href="../case/s-birthday.html">這個案子的背景與結果 →</a></p>
     <nav class="jump"><a href="index.html">目錄</a><a href="birthday-deals.html">壽星日</a><a href="bandary.html">Bandary</a><a href="relatestats.html">RelateStats</a><a href="ml-autofill.html">ML 預填</a><a href="venue-clusters.html">商圈聚類</a><a href="billing-forecast.html">請款預估</a><a href="sql-report.html" class="on">SQL 報告</a></nav>
     <button class="theme" type="button" aria-label="切換深淺色">◐</button>
@@ -1268,6 +1268,35 @@ having coalesce(d.success_rate, 100) &lt; 80
     root.dataset.theme = dark ? 'light' : 'dark';
     try { localStorage.setItem('sdl-theme', root.dataset.theme); } catch (e) {}
   });
+})();
+</script>
+<script>
+(function () {
+  var SEL = "a[data-back], a.back, a.brand, .ctx a, .jump a, a.nbh-b, .nbh-x a, .nbh-nav a";
+  function norm(u) { return u.origin + u.pathname.replace(/index\.html$/, ""); }
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest && e.target.closest(SEL);
+    if (!a || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    if (!document.referrer || history.length < 2) return;
+    try {
+      if (norm(new URL(document.referrer)) !== norm(new URL(a.href, location.href))) return;
+    } catch (err) { return; }
+    e.preventDefault();
+    history.back();
+  });
+  // 有些瀏覽器回上一頁時會重新載入，自己記住位置再捲回去
+  var key = "sy:" + location.pathname;
+  addEventListener("pagehide", function () {
+    try { sessionStorage.setItem(key, String(scrollY)); } catch (err) {}
+  });
+  try {
+    var nav = performance.getEntriesByType("navigation")[0];
+    var y = +sessionStorage.getItem(key);
+    if (nav && nav.type === "back_forward" && y && scrollY < 10) {
+      var s = document.documentElement.style, b = s.scrollBehavior;
+      s.scrollBehavior = "auto"; scrollTo(0, y); s.scrollBehavior = b;
+    }
+  } catch (err) {}
 })();
 </script>
 </body></html>

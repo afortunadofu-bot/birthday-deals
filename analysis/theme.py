@@ -19,6 +19,39 @@ if (!/^(localhost|127\.|\[::1\])/.test(location.hostname)) {
 }
 </script>"""
 
+# 「回上一頁」類的連結：如果剛好是從那一頁來的，就用瀏覽器的上一頁，
+# 回去會停在原本捲到的地方，不會跳回最上面或固定錨點。
+BACK_JS = r"""<script>
+(function () {
+  var SEL = "a[data-back], a.back, a.brand, .ctx a, .jump a, a.nbh-b, .nbh-x a, .nbh-nav a";
+  function norm(u) { return u.origin + u.pathname.replace(/index\.html$/, ""); }
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest && e.target.closest(SEL);
+    if (!a || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    if (!document.referrer || history.length < 2) return;
+    try {
+      if (norm(new URL(document.referrer)) !== norm(new URL(a.href, location.href))) return;
+    } catch (err) { return; }
+    e.preventDefault();
+    history.back();
+  });
+  // 有些瀏覽器回上一頁時會重新載入，自己記住位置再捲回去
+  var key = "sy:" + location.pathname;
+  addEventListener("pagehide", function () {
+    try { sessionStorage.setItem(key, String(scrollY)); } catch (err) {}
+  });
+  try {
+    var nav = performance.getEntriesByType("navigation")[0];
+    var y = +sessionStorage.getItem(key);
+    if (nav && nav.type === "back_forward" && y && scrollY < 10) {
+      var s = document.documentElement.style, b = s.scrollBehavior;
+      s.scrollBehavior = "auto"; scrollTo(0, y); s.scrollBehavior = b;
+    }
+  } catch (err) {}
+})();
+</script>"""
+
+
 SITE = "傅聖嵐｜分析筆記"
 NAV = [
     ("index.html", "目錄"),
@@ -174,6 +207,7 @@ def page(*, filename, title, lead, meta, body, desc=""):
   }});
 }})();
 </script>
+{BACK_JS}
 </body></html>"""
 
 

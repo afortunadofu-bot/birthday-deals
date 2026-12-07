@@ -15,6 +15,9 @@
   * **版面不對稱**：圖左文右交錯，標題用襯線體，數字大而安靜
 """
 
+import sys as _sys, pathlib as _pl
+_sys.path.insert(0, str(_pl.Path(__file__).resolve().parent))
+from theme import BACK_JS  # noqa: E402
 import argparse
 import json
 import sys
@@ -513,6 +516,7 @@ def shell(*, title, desc, body, depth=0, now=None, cases=(), cur=None):
   }}
 }})();
 </script>
+{BACK_JS}
 </body></html>"""
 
 
