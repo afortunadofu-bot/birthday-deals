@@ -97,6 +97,8 @@ async function boot() {
       window.__SXR_NO_MAINT = true;
       // 0.5 v203 好康地圖的視窗也是照真實日期跳；要測它的那一支（t110）自己把旗標刪掉
       window.__SXR_NO_PROMO = true;
+      // 0.6 v212 小彩蛋（深夜、連續報到、搜尋氣球…）照真實時間跳；要測的那一支（t118）自己打開
+      window.__SXR_NO_EGGS = true;
       // 1. 外部 script 一律當成載入失敗 → 走離線模式開機，開場不打網路
       const proto = window.HTMLScriptElement.prototype;
       Object.defineProperty(proto, 'src', {

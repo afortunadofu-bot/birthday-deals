@@ -3674,6 +3674,111 @@ $('#bdayStage').onclick=clearBdayStage;
 function closeBdayCheer(){ clearBdayStage(); $('#bdayCheer').classList.add('hidden'); $('#bdayConfetti').innerHTML=''; }
 $('#btnBdayCheerClose').onclick=closeBdayCheer;
 $('#bdayCheer').onclick=e=>{ if(e.target===$('#bdayCheer')) closeBdayCheer(); };
+/* ---- v212 小彩蛋（celine：「多一些網頁小彩蛋…先幫我規劃 我同意再改」→ 選了 2、5、6、8、9）----
+   全部在這台裝置上自己算，不打 Supabase；每個都有頻率上限（記在 localStorage），不會一直跳；
+   系統設定「減少動態效果」的人只看得到文字、不放動畫。刻意不寫進更新紀錄，讓人自己發現。
+   測試環境預設關掉（window.__SXR_NO_EGGS，見 jstest/harness.js），要測的那一支自己打開。 */
+const EGG_KEY='sxr_eggs_v1';
+function eggState(){ try{ return JSON.parse(localStorage.getItem(EGG_KEY)||'{}')||{}; }catch{ return {}; } }
+function eggSave(st){ try{ localStorage.setItem(EGG_KEY, JSON.stringify(st)); }catch{} }
+const eggDay=(d=new Date())=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const eggReduced=()=>!!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+/* 2. 深夜模式：00:00～03:59 打開，跳一句話。一晚一次（以「那天晚上」的日期記）。 */
+function eggLateNight(now=new Date()){
+  const h=now.getHours();
+  if(h>=4) return false;
+  const night=eggDay(new Date(now.getTime()-5*3600*1000));   // 凌晨 2 點算前一天晚上
+  const st=eggState();
+  if(st.night===night) return false;
+  st.night=night; eggSave(st);
+  showToast('🌙 這麼晚還在找生日優惠，壽星一定很重要吧', 4200);
+  return true;
+}
+/* 6. 連續報到：連續 3、7、14、30 天打開，跳一次小徽章。斷掉就重算。 */
+const EGG_STREAK_MILESTONES=[3,7,14,30];
+function eggStreak(now=new Date()){
+  const st=eggState(), today=eggDay(now), yest=eggDay(new Date(now.getTime()-864e5));
+  if(st.last===today) return null;
+  st.streak = st.last===yest ? (st.streak||1)+1 : 1;
+  st.last=today;
+  st.shown=Array.isArray(st.shown)?st.shown:[];
+  let hit=null;
+  if(EGG_STREAK_MILESTONES.includes(st.streak) && !st.shown.includes(st.streak)){ hit=st.streak; st.shown.push(hit); }
+  if(st.streak===1) st.shown=[];   // 斷掉重來，徽章可以再拿一次
+  eggSave(st);
+  if(hit) showToast(`🔥 連續 ${hit} 天報到！${hit>=7?'生日優惠達人就是你':'明天也來看看吧'}`, 4200);
+  return hit;
+}
+/* 5. 搜尋彩蛋：搜「生日快樂／蛋糕／壽星／happy birthday」飄氣球。同一次造訪同一個字只飄一次。 */
+// var：開場時 render() 可能比這幾行先跑（見 eggSearch 開頭的防護）
+var EGG_SEARCH_RE=/生日快樂|蛋糕|壽星|happy\s*birthday/i;
+var EGG_SEARCH_DONE=new Set();
+function eggSearch(q){
+  if(!EGG_SEARCH_RE || !EGG_SEARCH_DONE) return false;
+  const m=String(q||'').match(EGG_SEARCH_RE);
+  if(!m) return false;
+  const k=m[0].toLowerCase();
+  if(EGG_SEARCH_DONE.has(k)) return false;
+  EGG_SEARCH_DONE.add(k);
+  if(eggReduced()) return true;
+  const box=$('#q')?.getBoundingClientRect(); if(!box) return true;
+  ['🎈','🎈','🎉','🎈','🎂'].forEach((e,i)=>{
+    const b=document.createElement('span');
+    b.className='egg-balloon'; b.textContent=e; b.setAttribute('aria-hidden','true');
+    b.style.left=(box.left+box.width*(0.15+i*0.17))+'px'; b.style.top=(box.top-6)+'px';
+    b.style.setProperty('--dx', ((i%2?1:-1)*(8+i*4))+'px');
+    b.style.animationDelay=(i*0.12)+'s';
+    document.body.appendChild(b);
+    setTimeout(()=>b.remove(), 2600+i*120);
+  });
+  return true;
+}
+/* 8. 生日月換裝：「我的」填的生日月份＝這個月，頁首多一條彩帶、主要按鈕帶一點金。 */
+function eggBdayMonth(now=new Date()){
+  const bm=+($('#bmonth')?.value||0);
+  const on=!!bm && bm===now.getMonth()+1;
+  document.body.classList.toggle('bday-month', on);
+  return on;
+}
+/* 9. Konami 祕技：鍵盤 ↑↑↓↓←→←→BA，滿畫面掉蛋糕。只有電腦按得到。 */
+const EGG_KONAMI=['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a'];
+let EGG_KI=0;
+function eggCakeRain(n=36){
+  if(eggReduced()){ showToast('🎂🎂🎂 祕技成功！'); return; }
+  document.querySelector('.egg-rain')?.remove();
+  const box=document.createElement('div'); box.className='egg-rain'; box.setAttribute('aria-hidden','true');
+  const pick=['🎂','🍰','🧁','🎉','🎈','🍬'];
+  for(let i=0;i<n;i++){
+    const c=document.createElement('i');
+    c.textContent=pick[i%pick.length];
+    c.style.left=Math.round(Math.random()*96)+'vw';
+    c.style.animationDuration=(2.2+Math.random()*1.8).toFixed(2)+'s';
+    c.style.animationDelay=(Math.random()*0.9).toFixed(2)+'s';
+    c.style.setProperty('--rot', Math.round(Math.random()*360-180)+'deg');
+    box.appendChild(c);
+  }
+  document.body.appendChild(box);
+  setTimeout(()=>box.remove(), 5200);
+  showToast('🎂 祕技成功！今天就是你的生日（在心裡）');
+}
+document.addEventListener('keydown', e=>{
+  if(window.__SXR_NO_EGGS) return;
+  const t=e.target; if(t && /INPUT|TEXTAREA|SELECT/.test(t.tagName)) { EGG_KI=0; return; }
+  const k=e.key.length===1?e.key.toLowerCase():e.key;
+  EGG_KI = k===EGG_KONAMI[EGG_KI] ? EGG_KI+1 : (k===EGG_KONAMI[0]?1:0);
+  if(EGG_KI===EGG_KONAMI.length){ EGG_KI=0; eggCakeRain(); try{ logEvent('egg',{k:'konami'}); }catch{} }
+});
+/* 開場：等其他開場視窗跳完再說，有視窗開著就不跳 */
+function eggsOnBoot(){
+  if(window.__SXR_NO_EGGS) return;
+  eggBdayMonth();
+  if([...document.querySelectorAll('dialog')].some(d=>d.open)) return;
+  // 深夜那一句先跳；連續報到照樣記，有徽章的話錯開 4.5 秒再跳，不要兩張疊在一起
+  if(eggLateNight()) setTimeout(eggStreak, 4500); else eggStreak();
+}
+setTimeout(eggsOnBoot, 5000);
+
 /* 小彩蛋：連點頁首的 logo 三下就放一次生日動畫（不分今天是不是誰的生日）。
    刻意不寫進更新紀錄，讓人自己發現。 */
 let LOGO_TAPS=0, logoTapTimer=null;
@@ -5979,6 +6084,7 @@ function filterPredicate(opts={}){
 }
 function render(){
   syncDistrictRow(); syncMonthNote(); renderHiddenBrands();
+  if(!window.__SXR_NO_EGGS){ eggSearch($('#q').value); eggBdayMonth(); }   // v212 小彩蛋
   const q=$('#q').value.trim().toLowerCase();
   const onlyV=$('#fVerified').checked, hideX=$('#fLive').checked, onlyR=$('#fReported').checked;
   const onlyC=$('#fHasComments').checked, noCompanion=$('#fNoCompanion').checked;

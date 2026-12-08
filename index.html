@@ -776,6 +776,22 @@
   /* 排行榜「用過的人最推薦」用的星星：純展示，不可點，字距收一點不要散開 */
   .rate-stars{color:var(--accent);letter-spacing:-.04em;font-size:.82rem}
   /* v206 榜單品牌底下那行優惠內容：最多兩行，太長的收成「…」 */
+  /* ---- v212 小彩蛋 ---- */
+  /* 5. 搜尋氣球 */
+  .egg-balloon{position:fixed;z-index:65;pointer-events:none;font-size:26px;
+    animation:eggFloat 2.2s ease-out forwards}
+  @keyframes eggFloat{0%{transform:translateY(0) scale(.6);opacity:0}15%{opacity:1}
+    100%{transform:translateY(-160px) translateX(var(--dx,0)) scale(1);opacity:0}}
+  /* 8. 生日月：頁首底下一條彩帶、主要按鈕帶一點金 */
+  body.bday-month header{
+    background-image:linear-gradient(90deg,#f6c453,#f39bb4,#9fd3f2,#b8e1a8,#f6c453);
+    background-size:100% 4px;background-repeat:no-repeat;background-position:bottom}
+  body.bday-month .btn.primary{box-shadow:0 0 0 2px rgba(246,196,83,.55)}
+  /* 9. Konami：滿畫面掉蛋糕 */
+  .egg-rain{position:fixed;inset:0;z-index:420;pointer-events:none;overflow:hidden}
+  .egg-rain i{position:absolute;top:-40px;font-style:normal;font-size:28px;animation:eggFall linear forwards}
+  @keyframes eggFall{to{transform:translateY(110vh) rotate(var(--rot,180deg))}}
+  @media(prefers-reduced-motion:reduce){ .egg-balloon,.egg-rain{display:none} }
   /* v211 自動審核沒通過的原因 */
   .auto-why{margin:0 0 8px;padding:7px 10px;border-radius:8px;background:#fff4e5;color:#8a4b00;font-size:.82rem;line-height:1.5}
   /* v209 券到期日 */
