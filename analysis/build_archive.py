@@ -99,6 +99,8 @@ def card(x, works, featured_ids):
 
 
 CSS = """
+.ar-sub{margin:10px 0 0;font-size:14px;color:rgba(244,239,228,.6)}
+.cx-l a{color:inherit}
 .ar-how{margin:26px 0 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;max-width:1100px}
 .ar-how div{border-top:1px solid #3a372f;padding-top:12px}
 .ar-how dt{font-size:12px;letter-spacing:.14em;color:var(--gold);margin:0 0 6px}
@@ -173,13 +175,8 @@ def main():
     <a class="back" href="{MAIN}"><span class="zh">← 回作品集</span><span class="en">← Portfolio</span></a>
     <p class="cx-k">ARCHIVE · 全部紀錄</p>
     <h1 class="cx-h">做過的每一件事</h1>
-    <p class="cx-l">傅聖嵐的完整經歷紀錄。作品集只挑重點，這裡全部列出來：工作、自己做的東西、獲獎、社團、志工和寫作，共 {len(xs)} 件。</p>
-    <dl class="ar-how">
-      <div><dt>這是什麼</dt><dd>作品集（<a href="{MAIN}">{MAIN.replace("https://", "")}</a>）的完整版，從高中到現在做過的事都在這裡。</dd></div>
-      <div><dt>怎麼排</dt><dd>先分「工作、自己做的、大學、高中」四段，每段由新到舊。</dd></div>
-      <div><dt>有什麼</dt><dd>先是全部經歷清單，最後是 Threads 帳號的流量成績。</dd></div>
-      <div><dt>怎麼看</dt><dd>上面的分類可以篩選。每件寫了角色、做了什麼和成果；有寫進作品集的，點「完整介紹」看詳細案例；「參考資料」是外部的報導或貼文。</dd></div>
-    </dl>
+    <p class="cx-l">高中到現在做過的事都在這裡，共 {len(xs)} 件。<a href="{MAIN}">作品集</a>只挑了幾件寫，這邊是全部。</p>
+    <p class="ar-sub">分工作、自己做的、大學、高中四段，新的在前面。最後面是 Threads 的流量。</p>
     <div class="ar-chips">{chips}</div>
   </div>
 </section>
