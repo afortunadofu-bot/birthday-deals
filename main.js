@@ -510,6 +510,7 @@ const seedOffers=()=>SEED.offers.map((o,i)=>({...o, id:'seed'+i, status:'approve
   bestSource:(o.sources||[])[0]||null,
   reportCount:0,lastUsedOn:null,successRate:null,commentCount:0}));
 function paintOffers(){
+  setTimeout(()=>{ try{ hideSplash(); }catch{} }, 0);   // v213 真的資料畫上去了，loading 頁淡出
   buildControls();
   render();
   loadSpendSummary();
@@ -1603,6 +1604,7 @@ async function toggleWish(id, btn){
     }
   }
   if(!has) logEvent('wish', {offer_id:id});
+  if(!has) eggWishMilestone(WISH.size);   // v213 收藏第 10／50／100 家
   if(!has && LIVE) surveyAfterFirst('wish');
   if(!$('#tab-mine').classList.contains('hidden')) renderMyWishlist();
   renderReminders();
@@ -3769,6 +3771,95 @@ document.addEventListener('keydown', e=>{
   EGG_KI = k===EGG_KONAMI[EGG_KI] ? EGG_KI+1 : (k===EGG_KONAMI[0]?1:0);
   if(EGG_KI===EGG_KONAMI.length){ EGG_KI=0; eggCakeRain(); try{ logEvent('egg',{k:'konami'}); }catch{} }
 });
+/* ---- v213 其他彩蛋（celine：「其他的開始做」＝規劃裡上次沒選的 1、3、4、7、10）---- */
+/* Loading 頁：資料出來就淡出 */
+function hideSplash(){
+  const sp=document.getElementById('splash'); if(!sp || sp.classList.contains('out')) return;
+  sp.classList.add('out'); setTimeout(()=>sp.remove(), 400);
+}
+/* 1. 逛 5 分鐘提醒喝水：一次造訪一次；時間到的時候分頁不在前面，就等切回來再說
+   （celine：「這幾個都太難達成了 數字小一點」→ 20 分鐘改 5 分鐘） */
+const EGG_LONG_MIN=5, EGG_LONG_MS=EGG_LONG_MIN*60*1000;
+let EGG_LONG_DONE=false;
+function eggLongVisit(){
+  if(window.__SXR_NO_EGGS || EGG_LONG_DONE) return false;
+  if(document.visibilityState==='hidden' || [...document.querySelectorAll('dialog')].some(d=>d.open)){
+    document.addEventListener('visibilitychange', ()=>setTimeout(eggLongVisit, 1500), {once:true});
+    return false;
+  }
+  EGG_LONG_DONE=true;
+  const n=(typeof WISH!=='undefined' && WISH) ? WISH.size : 0;
+  showToast(`🍰 逛了 ${EGG_LONG_MIN} 分鐘了，起來喝口水吧！${n?`你已經收藏了 ${n} 家`:''}`, 5000);
+  return true;
+}
+setTimeout(eggLongVisit, EGG_LONG_MS);
+/* 3. 收藏第 3、10、30 家（原本 10／50／100，太難達成）：飄一顆蛋糕，每個數字在這台裝置只跳一次 */
+const EGG_WISH_MILESTONES=[3,10,30];
+function eggWishMilestone(n){
+  if(window.__SXR_NO_EGGS || !EGG_WISH_MILESTONES.includes(n)) return false;
+  const st=eggState(); st.wish=Array.isArray(st.wish)?st.wish:[];
+  if(st.wish.includes(n)) return false;
+  st.wish.push(n); eggSave(st);
+  if(!eggReduced()){
+    const c=document.createElement('div'); c.className='egg-pop'; c.textContent=n>=30?'🎉':n>=10?'🎁':'🎂';
+    c.setAttribute('aria-hidden','true'); document.body.appendChild(c); setTimeout(()=>c.remove(), 1700);
+  }
+  showToast(`收藏第 ${n} 家！你的生日月會很忙 😆`, 3600);
+  return true;
+}
+/* 4. 清單捲到底：小蛋糕探出頭。清單 10 筆以上、全部畫完、捲到底就算（原本至少 100 筆，
+   全站 600 多筆要滑完太難）；一次造訪一次。
+   另外：滑過第 30 家就跳一句「已經看了 30 家了」，不用真的滑到底也有東西。 */
+const EGG_END_MIN=10, EGG_SEEN_N=30;
+let EGG_END_DONE=false, EGG_SEEN_DONE=false;
+function eggSeenMany(){
+  if(window.__SXR_NO_EGGS || EGG_SEEN_DONE) return false;
+  const card=$('#grid')?.children?.[EGG_SEEN_N-1]; if(!card) return false;
+  if(card.getBoundingClientRect().top > window.innerHeight) return false;
+  EGG_SEEN_DONE=true;
+  showToast(`👀 已經看了 ${EGG_SEEN_N} 家了，有找到喜歡的嗎？`, 3600);
+  return true;
+}
+window.addEventListener('scroll', ()=>{ if(!EGG_SEEN_DONE) eggSeenMany(); }, {passive:true});
+function eggListEnd(){
+  if(window.__SXR_NO_EGGS || EGG_END_DONE) return false;
+  if(typeof GRID_LIST==='undefined' || !GRID_LIST || GRID_LIST.length<EGG_END_MIN || GRID_SHOWN<GRID_LIST.length) return false;
+  const el=$('#eggEnd'), sen=$('#gridSentinel'); if(!el || !sen) return false;
+  if(sen.getBoundingClientRect().top > window.innerHeight) return false;
+  EGG_END_DONE=true;
+  el.innerHTML=`<span class="cake" aria-hidden="true">🧁</span><div>到底了！這 ${GRID_LIST.length} 家你都看完了 👀</div>`;
+  el.classList.remove('hidden');
+  try{ logEvent('egg',{k:'list_end'}); }catch{}
+  return true;
+}
+window.addEventListener('scroll', ()=>{ if(!EGG_END_DONE) eggListEnd(); }, {passive:true});
+/* 7. 生日倒數：「我的」填了生日，離生日 30 天內（原本 7 天），logo 旁邊出現「🎂 還有 N 天」 */
+var EGG_COUNTDOWN_DAYS=30;   // var：typeof 擋不住 const 的暫時死區，開場的 render() 可能比這一行先跑
+function eggCountdown(now=new Date()){
+  const el=$('#bdayCountdown'); if(!el) return null;
+  const m=+($('#bmonth')?.value||0), d=+($('#bday')?.value||0);
+  let days=null;
+  if(m && d){
+    const t0=new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    let b=new Date(now.getFullYear(), m-1, d);
+    if(b<t0) b=new Date(now.getFullYear()+1, m-1, d);
+    days=Math.round((b-t0)/864e5);
+  }
+  // 30 天：用 typeof 擋開場比這一行先跑（render 很早就會呼叫）
+  const lim=typeof EGG_COUNTDOWN_DAYS==='number'?EGG_COUNTDOWN_DAYS:30;
+  const show=!window.__SXR_NO_EGGS && days!=null && days<=lim;
+  el.classList.toggle('hidden', !show);
+  if(show) el.textContent = days===0 ? '🎂 今天生日！' : `🎂 還有 ${days} 天`;
+  return show ? days : null;
+}
+/* 10. 切到別的分頁：標題變「🎂 優惠還在等你～」，切回來恢復 */
+let EGG_TITLE=null;
+document.addEventListener('visibilitychange', ()=>{
+  if(window.__SXR_NO_EGGS) return;
+  if(document.visibilityState==='hidden'){ EGG_TITLE=document.title; document.title='🎂 優惠還在等你～'; }
+  else if(EGG_TITLE!=null){ document.title=EGG_TITLE; EGG_TITLE=null; }
+});
+
 /* 開場：等其他開場視窗跳完再說，有視窗開著就不跳 */
 function eggsOnBoot(){
   if(window.__SXR_NO_EGGS) return;
@@ -6085,6 +6176,7 @@ function filterPredicate(opts={}){
 function render(){
   syncDistrictRow(); syncMonthNote(); renderHiddenBrands();
   if(!window.__SXR_NO_EGGS){ eggSearch($('#q').value); eggBdayMonth(); }   // v212 小彩蛋
+  eggCountdown();   // v213 生日倒數（測試環境裡會自己藏起來）
   const q=$('#q').value.trim().toLowerCase();
   const onlyV=$('#fVerified').checked, hideX=$('#fLive').checked, onlyR=$('#fReported').checked;
   const onlyC=$('#fHasComments').checked, noCompanion=$('#fNoCompanion').checked;
@@ -6301,6 +6393,7 @@ function paintGridChunk(){
   }
   // 畫完一批之後再看一次：螢幕很高（iPad 橫著看）時一批填不滿畫面，要再補一批
   if(rest>0) requestAnimationFrame(maybePaintMore);
+  else requestAnimationFrame(()=>{ try{ eggListEnd(); }catch{} });   // v213 全部畫完了，看看是不是捲到底
   // 捲動事件之外再加一層 IntersectionObserver（兩個都有，哪個先到都行；瀏覽器不支援就只靠捲動）
   if(GRID_IO) GRID_IO.disconnect();
   const sentinel=$('#gridSentinel');
