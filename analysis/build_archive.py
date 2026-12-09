@@ -210,6 +210,55 @@ def main():
     (SITE2 / "robots.txt").write_text("User-agent: *" + chr(10) + "Disallow: /" + chr(10), encoding="utf-8")
     OUT.write_text(html, encoding="utf-8")
     print(f"寫好 {OUT}（{len(xs)} 件公開）")
+    write_vault(html)
+
+
+VAULT = bp.SITE / "vault" / "index.html"
+VAULT_JS = r"""
+(function () {
+  var B = __BLOB__, msg = document.getElementById("m"), f = document.getElementById("f"), inp = document.getElementById("p");
+  function b64(s) { var b = atob(s), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
+  function open(pw) {
+    var raw = b64(B), salt = raw.slice(0, 16), iv = raw.slice(16, 28), ct = raw.slice(28);
+    msg.textContent = "解鎖中⋯";
+    return crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveKey"])
+      .then(function (k) { return crypto.subtle.deriveKey({ name: "PBKDF2", salt: salt, iterations: 250000, hash: "SHA-256" }, k, { name: "AES-GCM", length: 256 }, false, ["decrypt"]); })
+      .then(function (key) { return crypto.subtle.decrypt({ name: "AES-GCM", iv: iv }, key, ct); })
+      .then(function (buf) { sessionStorage.setItem("arc", pw); var h = new TextDecoder().decode(buf); document.open(); document.write(h); document.close(); })
+      .catch(function () { sessionStorage.removeItem("arc"); msg.textContent = "暗號不對。"; f.hidden = false; inp.focus(); });
+  }
+  f.addEventListener("submit", function (e) { e.preventDefault(); open(inp.value.trim()); });
+  var saved = sessionStorage.getItem("arc");
+  if (saved) { f.hidden = true; open(saved); } else { inp.focus(); }
+})();
+"""
+
+
+def write_vault(html):
+    """把整頁（圖片內嵌）用暗號加密，放進作品集 repo 的 vault/。檔案公開也只是密文，暗號對了才在瀏覽器裡解開。"""
+    import base64, hashlib, os, re
+    from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+    pw = (Path("C:/Users/user/Desktop/工作/9私/履歷") / "archive_pass.txt").read_text(encoding="utf-8").strip()
+
+    def inline(m):
+        f = SITE2 / m.group(1)
+        return 'src="data:image/jpeg;base64,' + base64.b64encode(f.read_bytes()).decode() + '"'
+    full = re.sub(r'src="(img-[^"]+\.jpg)"', inline, html)
+    salt, iv = os.urandom(16), os.urandom(12)
+    key = hashlib.pbkdf2_hmac("sha256", pw.encode(), salt, 250000, 32)
+    blob = base64.b64encode(salt + iv + AESGCM(key).encrypt(iv, full.encode("utf-8"), None)).decode()
+    page = ("<!doctype html><html lang=\"zh-Hant\"><head><meta charset=\"utf-8\">"
+            "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">"
+            "<meta name=\"robots\" content=\"noindex, nofollow\"><meta name=\"referrer\" content=\"no-referrer\">"
+            "<title>🔒</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#15140f;color:#f4efe4;"
+            "font-family:system-ui,'Noto Sans TC',sans-serif}form{display:flex;gap:8px}input{height:42px;border-radius:8px;border:1px solid #3a372f;"
+            "background:#211f18;color:#f4efe4;padding:0 12px;font-size:16px}button{height:42px;border-radius:999px;border:0;padding:0 18px;"
+            "background:#d9a441;color:#15140f;font-weight:700;font-size:15px}p{text-align:center;color:rgba(244,239,228,.7);font-size:14px}</style></head>"
+            "<body><main><p id=\"m\">這一頁要暗號才看得到。</p><form id=\"f\"><input id=\"p\" type=\"password\" aria-label=\"暗號\" autocomplete=\"off\">"
+            "<button>進去</button></form></main><script>" + VAULT_JS.replace("__BLOB__", json.dumps(blob)) + "</script></body></html>")
+    VAULT.parent.mkdir(exist_ok=True)
+    VAULT.write_text(page, encoding="utf-8")
+    print(f"寫好 {VAULT}（加密，{len(page) // 1024} KB）")
 
 
 if __name__ == "__main__":

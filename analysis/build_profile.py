@@ -1266,7 +1266,7 @@ def home(d, orgs, caps, featured, rest, now):
         document.getElementById("gateE").textContent = "暗號對了，連線中⋯";
         // 作品庫還沒上線（或連不到）時不要跳到錯誤頁，留在原地說一聲
         return fetch(u, { mode: "no-cors", cache: "no-store" })
-          .then(function () { location.href = u; }, function () { document.getElementById("gateE").textContent = "暗號對了，但作品庫正在搬家，晚點再來。"; });
+          .then(function () { try { sessionStorage.setItem("arc", pw); } catch (x) {} location.href = u; }, function () { document.getElementById("gateE").textContent = "暗號對了，但作品庫正在搬家，晚點再來。"; });
       }, function () { throw 0; })
       .catch(function () {
         document.getElementById("gateE").textContent = "不對喔，再想想。";
