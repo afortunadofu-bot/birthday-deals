@@ -1166,32 +1166,25 @@ def home(d, orgs, caps, featured, rest, now):
         <a class="btn" href="{esc(cv.get("zh", ""))}" download><span class="zh">中文履歷 PDF</span><span class="en">Résumé (Chinese)</span></a>
         <a class="btn ghost" href="{esc(cv.get("en", ""))}" download><span class="zh">英文履歷 PDF</span><span class="en">Résumé (English)</span></a>
       </div>
-      <div class="play" aria-label="沒有用的按鈕">
+      <div class="play">
         <a class="play-run" id="runMail" href="mailto:{esc(c["email"])}"><span class="zh">✉ 寄信給我</span><span class="en">✉ Mail me</span></a>
         <button type="button" class="play-no" id="noBtn"><span class="zh">不要按</span><span class="en">Don't press</span></button>
-        <p class="play-n" id="playN" aria-live="polite"><span class="zh">這兩顆按鈕沒什麼用，真的要寄信請點上面的信箱。</span><span class="en">These two buttons are useless. To email me, use the address above.</span></p>
+        <p class="play-n" id="playN" aria-live="polite"><span class="zh">旁邊那顆按鈕沒什麼用。</span><span class="en">The other button does nothing.</span></p>
       </div>
 <style>
 .play{{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:22px;min-height:46px}}
 .play-run,.play-no{{display:inline-flex;align-items:center;height:40px;padding:0 18px;border-radius:999px;font:inherit;font-size:14px;cursor:pointer;
   border:1px solid var(--gold);background:transparent;color:var(--ink);text-decoration:none;transition:transform .25s cubic-bezier(.3,1.6,.5,1)}}
 .play-no:active{{transform:scale(.96)}}
+.play-run{{background:var(--gold);color:#15140f;font-weight:600}}
 .play-n{{flex-basis:100%;margin:0;font-size:12px;color:var(--muted);min-height:1.4em}}
 @media (prefers-reduced-motion:reduce){{.play-run,.play-no{{transition:none}}}}
 </style>
 <script>
 (function () {{
-  var m = document.getElementById("runMail"), b = document.getElementById("noBtn"), n = document.getElementById("playN");
-  if (!m || !b) return;
-  var still = matchMedia("(prefers-reduced-motion: reduce)").matches, fine = matchMedia("(pointer: fine)").matches, k = 0;
-  // 滑鼠靠近信就跑走；跑 5 次後放棄。鍵盤 Tab 過來、或手機點，都照常寄信。
-  if (fine && !still) m.addEventListener("mouseenter", function () {{
-    if (k >= 5) return; k++;
-    var x = 40 + Math.random() * 160, y = (Math.random() * 2 - 1) * 30;
-    m.style.transform = "translate(" + x + "px," + y + "px) rotate(" + (x / 12) + "deg)";
-    n.textContent = ["抓不到", "再一次", "差一點", "快了", "好啦給你按"][k - 1];
-    if (k >= 5) setTimeout(function () {{ m.style.transform = ""; }}, 400);
-  }});
+  var b = document.getElementById("noBtn"), n = document.getElementById("playN");
+  if (!b) return;
+  var still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   var lines = ["就說不要按了", "你又按", "真的沒有東西", "……", "好吧，信箱在上面，寄信比較快"], j = 0;
   b.addEventListener("click", function () {{
     n.textContent = lines[Math.min(j, lines.length - 1)]; j++;
@@ -1738,7 +1731,8 @@ body{margin:0;background:var(--page);color:var(--ink);font:16px/1.85 var(--sans)
   .pill a{color:rgba(244,239,228,.75);text-decoration:none;font-size:13.5px;letter-spacing:.06em;padding:9px 15px;border-radius:999px;transition:background .2s,color .2s}
   .pill a.on{background:#e0ad3a;color:#15140f;font-weight:600}
   .pill a{white-space:nowrap;flex:0 0 auto}
-  .fab{display:none!important}
+  .fab{bottom:calc(78px + env(safe-area-inset-bottom))!important;right:12px!important}
+  .fab button{width:42px!important;height:42px!important}
   body{padding-bottom:76px}
 }
 /* Loading：每次開瀏覽器第一次進站才出現，最多 1.2 秒 */

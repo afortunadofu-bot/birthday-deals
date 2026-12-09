@@ -99,7 +99,7 @@ CSS = """
 .ar-how dd{margin:0;font-size:14px;line-height:1.8;color:rgba(244,239,228,.78)}
 .ar-how a{color:#f4efe4}
 @media (max-width:980px){.ar-how{grid-template-columns:1fr 1fr}}@media (max-width:600px){.ar-how{grid-template-columns:1fr}}
-.ar-th{margin-top:20px}
+.ar-th{margin-top:72px}
 .ar-chips{display:flex;flex-wrap:wrap;gap:4px 26px;margin:30px 0 0;border-bottom:1px solid #3a372f}
 .ar-chips button{font:inherit;font-size:14px;letter-spacing:.04em;padding:0 0 12px;margin-bottom:-1px;border:0;border-bottom:2px solid transparent;
   border-radius:0;background:none;color:rgba(244,239,228,.62);cursor:pointer;transition:color .2s,border-color .2s}
@@ -171,15 +171,15 @@ def main():
     <dl class="ar-how">
       <div><dt>這是什麼</dt><dd>作品集（<a href="{MAIN}">{MAIN.replace("https://", "")}</a>）的完整版，從高中到現在做過的事都在這裡。</dd></div>
       <div><dt>怎麼排</dt><dd>先分「工作、自己做的、大學、高中」四段，每段由新到舊。</dd></div>
-      <div><dt>有什麼</dt><dd>最前面是 Threads 帳號的流量成績，接著是全部經歷清單。</dd></div>
+      <div><dt>有什麼</dt><dd>先是全部經歷清單，最後是 Threads 帳號的流量成績。</dd></div>
       <div><dt>怎麼看</dt><dd>上面的分類可以篩選。每件寫了角色、做了什麼和成果；有寫進作品集的，點「完整介紹」看詳細案例；「參考資料」是外部的報導或貼文。</dd></div>
     </dl>
     <div class="ar-chips">{chips}</div>
   </div>
 </section>
 <main class="wrap case" id="main">
-  {bp.threads_block(json.loads(THREADS.read_text(encoding="utf-8")), "../")}
   {secs}
+  {bp.threads_block(json.loads(THREADS.read_text(encoding="utf-8")), "../")}
   <p class="ar-foot">更新於 {now:%Y-%m-%d}。這一頁不會被搜尋引擎收錄。</p>
 </main>
 <script>{bp.HOME_JS}{JS}</script>"""
