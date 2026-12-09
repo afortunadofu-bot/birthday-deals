@@ -2159,7 +2159,7 @@ def design_page(d, now, featured_all=()):
   <div class="cx-in">
     <a class="back" href="index.html#design-teaser"><span class="zh">← 回首頁</span><span class="en">← Home</span></a>
     <p class="cx-k"><span class="zh">設計</span><span class="en">Design</span></p>
-    <h1 class="cx-h"><span class="zh">表格之外，我也做畫面</span><span class="en">Besides spreadsheets, I make things look right</span></h1>
+    <h1 class="cx-h"><span class="zh">我也做畫面</span><span class="en">Besides spreadsheets, I make things look right</span></h1>
     <p class="cx-l"><span class="zh">學生時期幫社團、課程和營隊做簡報、海報和貼文。現在我自己的 app 和網站，介面和上架圖也是自己做的。照片放在<a href="photo.html">攝影</a>那一頁。</span>
       <span class="en">Decks, posters and social posts for clubs, courses and camps. Today I design the interfaces and store graphics for my own apps and sites. Photos are on the <a href="photo.html">photography</a> page.</span></p>
     <div class="skills"><span class="skills-h"><span class="zh">會的</span><span class="en">Skills</span></span>{chips}</div>
