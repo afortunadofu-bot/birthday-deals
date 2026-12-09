@@ -1,0 +1,129 @@
+"""個人網頁的彩蛋：很笨、沒用、但有點好笑。全站共用，build_profile.shell() 放在 </body> 前。
+不影響正常操作；動畫在「減少動態」設定下會關掉；在輸入框裡打字不會觸發。"""
+
+EGG = r"""<div class="egg-t" id="eggT" role="status" aria-live="polite"></div>
+<style>
+.egg-t{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translate(-50%,12px);z-index:9999;
+  max-width:min(88vw,420px);padding:11px 18px;border-radius:14px;background:#15140f;color:#f4efe4;border:1px solid rgba(214,177,88,.55);
+  font-size:14px;line-height:1.5;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s}
+.egg-t.on{opacity:1;transform:translate(-50%,0)}
+html.egg-flip body{transform:rotate(180deg);transition:transform .9s cubic-bezier(.6,-.3,.3,1.3)}
+html.egg-unflip body{transition:transform .9s cubic-bezier(.6,-.3,.3,1.3)}
+html.egg-disco body{animation:eggDisco .25s linear 8}
+@keyframes eggDisco{to{filter:hue-rotate(360deg)}}
+.egg-cake{position:fixed;top:-40px;z-index:9998;font-size:26px;pointer-events:none;animation:eggFall linear forwards}
+@keyframes eggFall{to{transform:translateY(110vh) rotate(540deg)}}
+@media (prefers-reduced-motion:reduce){html.egg-flip body,html.egg-unflip body{transition:none}html.egg-disco body{animation:none}.egg-cake{display:none}}
+</style>
+<script>
+(function () {
+  var still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var T = document.getElementById("eggT"), tm;
+  function en() { return document.documentElement.getAttribute("data-lang") === "en"; }
+  function say(zh, e) {
+    T.textContent = en() && e ? e : zh; T.classList.add("on");
+    clearTimeout(tm); tm = setTimeout(function () { T.classList.remove("on"); }, 3200);
+  }
+  function rain(ch, n) {
+    if (still) return;
+    for (var i = 0; i < n; i++) (function (i) {
+      var s = document.createElement("span"); s.className = "egg-cake"; s.textContent = ch;
+      s.style.left = Math.random() * 96 + "vw"; s.style.animationDuration = (1.6 + Math.random() * 1.6) + "s";
+      s.style.animationDelay = (Math.random() * .6) + "s";
+      document.body.appendChild(s); setTimeout(function () { s.remove(); }, 4200);
+    })(i);
+  }
+
+  // 1. 開發者工具
+  try {
+    console.log("%c嗨，打開開發者工具的人。", "font:600 16px sans-serif;color:#d6b158");
+    console.log("這個網站沒有用框架，是一支 Python 把字一個一個拼出來的。\n輸入 celine() 試試看。");
+    var cl = ["你真的打了。", "再打一次也是一樣的。", "好吧，偷偷跟你說：首頁有個按鈕叫「不要按」。", "沒有了，真的。"], ci = 0;
+    window.celine = function () { var m = cl[Math.min(ci++, cl.length - 1)]; say(m); return m; };
+  } catch (e) {}
+
+  // 2. 上上下下左右左右 B A：網站翻過來
+  var K = ["ArrowUp","ArrowUp","ArrowDown","ArrowDown","ArrowLeft","ArrowRight","ArrowLeft","ArrowRight","b","a"], ki = 0;
+  // 3. 在頁面上直接打字（不是在輸入框裡）
+  var buf = "";
+  var words = {
+    "sql": ["SELECT 熱情 FROM 傅聖嵐;\n→ 1 row（數值太大，顯示不出來）", "SELECT passion FROM celine;\n→ 1 row (value too large to display)"],
+    "hire": ["收到。履歷在最下面，中英文 PDF 都有。", "Noted. Résumé PDFs are at the bottom, in both languages."],
+    "cake": ["生日快樂（不管今天是不是你生日）", "Happy birthday (whether or not it is today)"],
+    "excel": ["Ctrl+Z 救不了人生，但救得了試算表。", "Ctrl+Z can't fix life, but it fixes spreadsheets."],
+    "hello": ["哈囉。這裡只有我跟一堆作品。", "Hello. It's just me and a lot of work here."]
+  };
+  addEventListener("keydown", function (e) {
+    var tg = e.target, tag = tg && tg.tagName;
+    if (tag === "INPUT" || tag === "TEXTAREA" || (tg && tg.isContentEditable) || e.ctrlKey || e.metaKey || e.altKey) return;
+    var k = e.key && e.key.length === 1 ? e.key.toLowerCase() : e.key;
+    ki = (k === K[ki]) ? ki + 1 : (k === K[0] ? 1 : 0);
+    if (ki === K.length) {
+      ki = 0; var h = document.documentElement;
+      document.body.style.transformOrigin = "50% " + (scrollY + innerHeight / 2) + "px";
+      h.classList.remove("egg-unflip"); h.classList.add("egg-flip");
+      say("網站翻過來了。作品內容不變，只是倒著。", "The site is upside down. The work is the same, just flipped.");
+      setTimeout(function () { h.classList.remove("egg-flip"); h.classList.add("egg-unflip"); }, 3500);
+      return;
+    }
+    if (k && k.length === 1) {
+      buf = (buf + k).slice(-8);
+      for (var w in words) if (buf.slice(-w.length) === w) {
+        buf = ""; say(words[w][0], words[w][1]);
+        if (w === "cake") rain("🎂", 18);
+        if (w === "hire") { var c = document.getElementById("contact"); if (c) c.scrollIntoView({ behavior: still ? "auto" : "smooth" }); }
+      }
+    }
+  });
+
+  // 4. 深淺色開關狂按
+  var tg = document.querySelector(".tog"), tc = [];
+  if (tg) tg.addEventListener("click", function () {
+    var n = Date.now(); tc = tc.filter(function (x) { return n - x < 3000; }); tc.push(n);
+    if (tc.length === 6) {
+      tc = []; document.documentElement.classList.add("egg-disco");
+      setTimeout(function () { document.documentElement.classList.remove("egg-disco"); }, 2100);
+      say("開關燈不會讓作品變多，但會讓你的眼睛變累。", "Flicking the lights won't add more work. It will tire your eyes.");
+    }
+  });
+
+  // 5. 已經在最上面／最下面還按
+  function atTop() { return scrollY < 4; }
+  function atEnd() { return scrollY + innerHeight >= document.documentElement.scrollHeight - 4; }
+  var tops = ["已經在最上面了。", "再上去是瀏覽器的網址列。", "再上去是你的天花板。", "好，你贏了。"], ti = 0;
+  var ends = ["已經是最下面了。", "真的是最下面。", "再下去是地心。", "地心很熱，回去吧。"], ei = 0;
+  var bt = document.getElementById("toTop"), be = document.getElementById("toEnd");
+  if (bt) bt.addEventListener("click", function () { if (atTop()) say(tops[Math.min(ti++, tops.length - 1)], "Already at the top."); else ti = 0; }, true);
+  if (be) be.addEventListener("click", function () { if (atEnd()) say(ends[Math.min(ei++, ends.length - 1)], "Already at the bottom."); else ei = 0; }, true);
+
+  // 6. 複製文字
+  var copied = 0;
+  document.addEventListener("copy", function () {
+    if (copied++ % 3 === 0) say("複製成功。我假裝沒看到。", "Copied. I'll pretend I didn't see that.");
+  });
+
+  // 7. 切到別的分頁
+  var title0 = document.title, back;
+  document.addEventListener("visibilitychange", function () {
+    clearTimeout(back);
+    if (document.hidden) document.title = en() ? "The work is still here…" : "作品還在這裡等你⋯";
+    else { document.title = en() ? "You're back!" : "你回來了！"; back = setTimeout(function () { document.title = title0; }, 1800); }
+  });
+
+  // 8. 頁尾那行「內容由 data/profile.json 產生」連點三下
+  var fn = document.querySelector(".foot-note"), fc = 0, ft;
+  if (fn) fn.addEventListener("click", function () {
+    fc++; clearTimeout(ft); ft = setTimeout(function () { fc = 0; }, 1200);
+    if (fc === 3) { fc = 0; say("對，整個網站就是一個 JSON 檔。人生要是也能這樣改就好了。", "Yes, the whole site is one JSON file. If only life were that easy to edit."); }
+  });
+
+  // 9. 發呆太久（一次就好）
+  var idle, idled = false;
+  function poke() {
+    clearTimeout(idle); if (idled) return;
+    idle = setTimeout(function () { idled = true; say("還在嗎？這個網站不會自己滑。", "Still there? The site doesn't scroll itself."); }, 60000);
+  }
+  ["scroll", "pointerdown", "keydown", "touchstart"].forEach(function (ev) { addEventListener(ev, poke, { passive: true }); });
+  poke();
+})();
+</script>"""
