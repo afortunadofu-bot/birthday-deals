@@ -1885,7 +1885,7 @@
 <script id="splashBoot">(function(){var sp=document.getElementById('splash');if(!sp)return;
 try{if(sessionStorage.getItem('sxr_splashed')){sp.remove();return;}sessionStorage.setItem('sxr_splashed','1');}catch(e){}
 var m=['正在幫你點蠟燭…','把蛋糕切好…','找今天的生日優惠…','把禮物包起來…'],i=0,el=document.getElementById('splashMsg');
-var t=setInterval(function(){if(!document.getElementById('splash')){clearInterval(t);return;}i=(i+1)%m.length;if(el)el.textContent=m[i];},1000);
+(function next(){setTimeout(function(){if(!document.getElementById('splash'))return;i=(i+1)%m.length;if(el)el.textContent=m[i];next();},1000);})();
 setTimeout(function(){var s=document.getElementById('splash');if(s){s.classList.add('out');setTimeout(function(){s.remove();},400);}},4500);})();</script>
 
 <header>
