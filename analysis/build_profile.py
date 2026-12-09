@@ -348,8 +348,9 @@ def link_cards(cls="lk"):
         '<span class="lk-go" aria-hidden="true">↗</span></a></li>' for x in social() if x["k"] != "mail") + "</ul>"
 
 
-def shell(*, title, desc, body, depth=0, now=None, cases=(), cur=None):
+def shell(*, title, desc, body, depth=0, now=None, cases=(), cur=None, title_en=None):
     up = "../" * depth
+    title_en = title_en or title
     case_links = "".join(
         f'<li><a href="{up}case/{c["id"]}.html"'
         + (' aria-current="page"' if c["id"] == cur else "") + '>'
@@ -359,11 +360,11 @@ def shell(*, title, desc, body, depth=0, now=None, cases=(), cur=None):
         case_links += (f'<li><a href="{up}index.html#rest"><span class="zh">其他案例與作品 →</span>'
                        f'<span class="en">More work →</span></a></li>')
     return f"""<!doctype html>
-<html lang="en" data-lang="en">
+<html lang="en" data-lang="en" data-title-zh="{esc(title)}" data-title-en="{esc(title_en)}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{esc(title)}</title>
+<title>{esc(title_en)}</title>
 <meta name="description" content="{esc(desc)}">
 <link rel="icon" href="{up}img/icon.svg" type="image/svg+xml">
 <link rel="alternate icon" href="{up}img/icon-32.png" sizes="32x32">
@@ -479,6 +480,7 @@ def shell(*, title, desc, body, depth=0, now=None, cases=(), cur=None):
   // 預設英文；只有自己按過語言才記住（換新的 key，舊的「中文」記錄不再沿用）
   function setLang(l, save) {{
     root.dataset.lang = l; root.lang = (l === "en") ? "en" : "zh-Hant";
+    var tt = root.getAttribute(l === "en" ? "data-title-en" : "data-title-zh"); if (tt) document.title = tt;
     if (save) try {{ localStorage.setItem("fsl-lang2", l); }} catch (e) {{}}
     document.querySelectorAll(".lang").forEach(function (b) {{
       b.classList.toggle("on", b.dataset.set === l);
@@ -869,7 +871,7 @@ def case_page(w, d, orgs, caps, prev_next, now, featured_all=()):
 </main>
 <nav class="cx-pn"><div class="cx-pn-in">{''.join(nav)}</div></nav>
 <script>{HOME_JS}</script>"""
-    return shell(title=f'案例｜{t(w["title"], "zh")}',
+    return shell(title=f'案例｜{t(w["title"], "zh")}', title_en=f'{t(w["title"], "en")} | Fu Sheng-Lan',
                  desc=t(w["result"], "zh"), body=body, depth=1, now=now, cases=featured_all,
                  cur=w["id"])
 
@@ -1305,7 +1307,7 @@ def home(d, orgs, caps, featured, rest, now):
   });
 })();
 </script>""")
-    return shell(title="傅聖嵐｜專案交付與資料分析", desc=t(d["tagline"], "zh"),
+    return shell(title="傅聖嵐｜專案交付與資料分析", title_en="Fu Sheng-Lan | Project delivery and data analysis", desc=t(d["tagline"], "zh"),
                  body=body, depth=0, now=now, cases=featured)
 
 
@@ -2303,7 +2305,7 @@ def design_page(d, now, featured_all=()):
 }})();
 </script>
 <script>{HOME_JS}</script>"""
-    return shell(title="設計｜傅聖嵐", desc="傅聖嵐的平面設計、app 介面與網站。",
+    return shell(title="設計｜傅聖嵐", title_en="Design | Fu Sheng-Lan", desc="傅聖嵐的平面設計、app 介面與網站。",
                  body=body, depth=0, now=now, cases=featured_all)
 
 
@@ -2339,7 +2341,7 @@ def photo_page(d, now, featured_all=()):
   <p class="dz-f"><span class="zh">照片版權屬於作者，請勿轉載。</span><span class="en">All photographs © the author.</span></p>
 </main>
 <script>{HOME_JS}</script>"""
-    return shell(title="攝影｜傅聖嵐", desc="傅聖嵐的活動、舞台、人像與風景攝影。",
+    return shell(title="攝影｜傅聖嵐", title_en="Photography | Fu Sheng-Lan", desc="傅聖嵐的活動、舞台、人像與風景攝影。",
                  body=body, depth=0, now=now, cases=featured_all)
 
 
@@ -2411,7 +2413,7 @@ def blog_pages(now, featured_all=()):
   <p class="post-src">傅聖嵐寫，給自己做的接案網站<a href="{home_url}" target="_blank" rel="noopener">{"工務幫手" if "engineering" in url else "營運幫手"} ↗</a>寫的實務文章。</p>
 </article></main>
 <script>{HOME_JS}</script>"""
-        out[f"{slug}.html"] = shell(title=f"{_re.sub('<[^>]+>', '', title)}｜傅聖嵐", desc=desc, body=body, depth=1, now=now, cases=featured_all)
+        out[f"{slug}.html"] = shell(title=f"{_re.sub('<[^>]+>', '', title)}｜傅聖嵐", title_en=f"{_re.sub('<[^>]+>', '', title)} (in Chinese) | Fu Sheng-Lan", desc=desc, body=body, depth=1, now=now, cases=featured_all)
     lis = "".join(f'<li><a href="{s}.html"><span class="bl-k">{KIND_BI.get(k, esc(k))}<br>{esc(d.replace("-", "."))}</span>'
                   f'<span><h3>{t}</h3><p>{esc(ds)}</p></span></a></li>' for s, k, t, ds, d in posts)
     notes = "".join(f'<li><a href="../{h}"><span class="bl-k"><span class="zh">程式與分析</span><span class="en">Code &amp; analysis</span></span>'
@@ -2431,7 +2433,7 @@ def blog_pages(now, featured_all=()):
   <p class="bl-sec"><span class="zh">實務文章 · {len(posts)} 篇</span><span class="en">Articles · {len(posts)} (in Chinese)</span></p><ul class="bl-list">{lis}</ul>
 </main>
 <script>{HOME_JS}</script>"""
-    out["index.html"] = shell(title="分析筆記與文章｜傅聖嵐", desc="傅聖嵐的產品分析筆記（附查詢和程式），以及工程、營運實務文章。", body=body, depth=1, now=now, cases=featured_all)
+    out["index.html"] = shell(title="分析筆記與文章｜傅聖嵐", title_en="Analysis and writing | Fu Sheng-Lan", desc="傅聖嵐的產品分析筆記（附查詢和程式），以及工程、營運實務文章。", body=body, depth=1, now=now, cases=featured_all)
     return out
 
 

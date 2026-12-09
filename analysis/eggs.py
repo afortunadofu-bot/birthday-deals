@@ -106,6 +106,7 @@ html.egg-disco body{animation:eggDisco .25s linear 8}
   var title0 = document.title, back;
   document.addEventListener("visibilitychange", function () {
     clearTimeout(back);
+    if (document.hidden) { title0 = document.title; }
     if (document.hidden) document.title = en() ? "The work is still here…" : "作品還在這裡等你⋯";
     else { document.title = en() ? "You're back!" : "你回來了！"; back = setTimeout(function () { document.title = title0; }, 1800); }
   });
