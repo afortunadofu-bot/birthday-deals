@@ -28,6 +28,12 @@ OUT = SITE2 / "index.html"
 MAIN = "https://afortunadofu-bot.github.io/celine.fu/"
 PERIOD_ORDER = ["工作", "自己做的", "大學", "高中"]
 PERIOD_EN = {"工作": "Work", "自己做的": "Things I built", "大學": "University", "高中": "High school"}
+# 篩選分類：總表的「類別」很細，網頁上併成四組，卡片上的小標籤仍顯示原本的類別
+GROUPS = {"工作": ["工作"],
+          "作品": ["做出來的東西", "設計與攝影", "寫作與編輯", "計畫申請"],
+          "獲獎與學業": ["獲獎與競賽", "學業"],
+          "社團與志工": ["活動與社團", "志工與服務"]}
+GROUP_OF = {k: g for g, ks in GROUPS.items() for k in ks}
 KINDS = ["工作", "做出來的東西", "獲獎與競賽", "活動與社團", "志工與服務", "寫作與編輯", "設計與攝影", "學業", "計畫申請"]
 Z = lambda s: {"zh": s, "en": s}
 
@@ -83,7 +89,7 @@ def card(x, works, featured_ids):
     if x["圖片"]:
         img = (f'<div class="shots ar-img"><figure><img src="../img/{bp.esc(x["圖片"])}" alt="{bp.esc(name)}" loading="lazy">'
                f'<figcaption>{bp.esc(name)}</figcaption></figure></div>')
-    return (f'<li class="ar-i" data-k="{bp.esc(x["類別"])}">'
+    return (f'<li class="ar-i" data-k="{bp.esc(GROUP_OF.get(x["類別"], "作品"))}">'
             f'<p class="ar-w">{bp.esc(period)}</p><div class="ar-b">'
             f'<p class="ar-k">{bp.esc(x["類別"])}' + (f'<span>·</span>{bp.esc(x["角色"])}' if x["角色"] else "") + "</p>"
             f'<h3>{bp.esc(name)}</h3>' + (f'<p class="ar-sub">{bp.esc(sub)}</p>' if sub else "")
@@ -156,7 +162,7 @@ def main():
         if items:
             secs += (f'<section class="ar-p"><h2>{p}</h2><p class="ar-en">{PERIOD_EN[p].upper()}</p>'
                      f'<ol class="ar-list">{"".join(card(x, works, fids) for x in items)}</ol></section>')
-    count = {k: sum(1 for x in xs if x["類別"] == k) for k in KINDS}
+    count = {g: sum(1 for x in xs if GROUP_OF.get(x["類別"], "作品") == g) for g in GROUPS}
     chips = (f'<button class="on" data-k="all">全部<i>{len(xs)}</i></button>'
              + "".join(f'<button data-k="{k}">{k}<i>{n}</i></button>' for k, n in count.items() if n))
     now = datetime.now(bp.TPE)
