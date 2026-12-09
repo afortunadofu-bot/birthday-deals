@@ -1,0 +1,216 @@
+"""私人網站：把做過的每一件事都列出來。
+
+資料來源是傅聖嵐自己維護的「作品總表.xlsx」（9私/履歷/）。
+有填「作品集id」的列，標題、成果和連結從 celine.fu/data/profile.json 帶過來，
+所以同一件事只要在作品集寫一次。只有「公開＝是」的列會上網站；
+「你的註記」欄永遠不會輸出。
+
+產出獨立網站資料夾 9私/celine-archive/（index.html＋用到的圖片），整個資料夾上傳到 Cloudflare Pages。
+連回作品集的連結都換成完整網址；加 noindex。作品集公開頁沒有連結過來，
+只有首頁照片的隱藏入口（連點照片、輸入暗號）會解出這個網址。
+
+    python build_archive.py
+"""
+import json
+import sys
+from datetime import datetime
+from pathlib import Path
+
+from openpyxl import load_workbook
+
+import build_profile as bp
+
+XLSX = Path("C:/Users/user/Desktop/工作/9私/履歷/作品總表.xlsx")
+THREADS = Path("C:/Users/user/Desktop/工作/9私/履歷/threads.json")  # Threads 流量資料只放本機
+PRIV_IMG = Path("C:/Users/user/Desktop/工作/9私/履歷/archive-img")
+SITE2 = Path("C:/Users/user/Desktop/工作/9私/celine-archive")
+OUT = SITE2 / "index.html"
+MAIN = "https://afortunadofu-bot.github.io/celine.fu/"
+PERIOD_ORDER = ["工作", "自己做的", "大學", "高中"]
+PERIOD_EN = {"工作": "Work", "自己做的": "Things I built", "大學": "University", "高中": "High school"}
+KINDS = ["工作", "做出來的東西", "獲獎與競賽", "活動與社團", "志工與服務", "寫作與編輯", "設計與攝影", "學業", "計畫申請"]
+Z = lambda s: {"zh": s, "en": s}
+
+
+def rows():
+    ws = load_workbook(XLSX, data_only=True)["總表"]
+    it = ws.iter_rows(values_only=True)
+    head = [str(h).split("（")[0] for h in next(it)]
+    out = []
+    for r in it:
+        x = {h: ("" if v is None else str(v).strip()) for h, v in zip(head, r)}
+        if x.get("id") and x.get("公開") == "是":
+            out.append(x)
+    return out
+
+
+def when(x):
+    a, b = x["開始"], x["結束"]
+    if a and b and a != b:
+        return f"{a} — {b}"
+    return a or b
+
+
+def card(x, works, featured_ids):
+    w = works.get(x["作品集id"]) if x["作品集id"] else None
+    name = x["名稱"] or (bp.t(w.get("name") or w["title"], "zh") if w else x["id"])
+    sub = bp.t(w["title"], "zh") if w and w.get("name") is None and x["名稱"] != bp.t(w["title"], "zh") else ""
+    if w and w.get("name"):
+        sub = bp.t(w["title"], "zh")
+    if x["名稱"]:
+        sub = ""  # 表上已經寫了清楚的名稱，就不再重複作品集的標題
+    did = x["做了什麼"] or (bp.t(w["s"], "zh") + " " + bp.t(w["a"], "zh") if w and w.get("s") else "")
+    res = x["成果"] or (bp.t(w["result"], "zh") if w else "")
+    period = when(x) or (bp.when(w, ORGS) if w else "")
+    links = []
+    if w:
+        href = f'../case/{w["id"]}.html' if w["id"] in featured_ids else f'../index.html#r-{w["id"]}'
+        links.append(f'<a href="{href}">作品集裡的完整介紹 →</a>')
+    srcs = []
+    for line in (x["連結"] or "").splitlines():
+        line = line.strip()
+        if not line:
+            continue
+        label, _, h = line.rpartition("|") if "|" in line else ("", "", line)
+        ext = h.startswith("http")
+        if not ext:
+            h = "../" + h
+        label = label or ("打開" if ext else "看作品")
+        a_ = f'<a href="{bp.esc(h)}"' + (' target="_blank" rel="noopener"' if ext else "") + f'>{bp.esc(label)}{" ↗" if ext else " →"}</a>'
+        # 自己的作品（打開、看作品）放在主連結列；其他網路上的報導、官網放「參考資料」
+        (links if (not ext or label.startswith("打開") or "Google Play" in label) else srcs).append(a_)
+    img = ""
+    if x["圖片"]:
+        img = (f'<div class="shots ar-img"><figure><img src="../img/{bp.esc(x["圖片"])}" alt="{bp.esc(name)}" loading="lazy">'
+               f'<figcaption>{bp.esc(name)}</figcaption></figure></div>')
+    return (f'<li class="ar-i" data-k="{bp.esc(x["類別"])}">'
+            f'<p class="ar-w">{bp.esc(period)}</p><div class="ar-b">'
+            f'<p class="ar-k">{bp.esc(x["類別"])}' + (f'<span>·</span>{bp.esc(x["角色"])}' if x["角色"] else "") + "</p>"
+            f'<h3>{bp.esc(name)}</h3>' + (f'<p class="ar-sub">{bp.esc(sub)}</p>' if sub else "")
+            + (f'<p>{bp.esc(did)}</p>' if did else "") + (f'<p class="ar-r">{bp.esc(res)}</p>' if res else "")
+            + (f'<p class="ar-l">{"　".join(links)}</p>' if links else "")
+            + (f'<p class="ar-src"><span>參考資料</span>{"".join(srcs)}</p>' if srcs else "") + f"</div>{img}</li>")
+
+
+CSS = """
+.ar-how{margin:26px 0 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;max-width:1100px}
+.ar-how div{border-top:1px solid #3a372f;padding-top:12px}
+.ar-how dt{font-size:12px;letter-spacing:.14em;color:var(--gold);margin:0 0 6px}
+.ar-how dd{margin:0;font-size:14px;line-height:1.8;color:rgba(244,239,228,.78)}
+.ar-how a{color:#f4efe4}
+@media (max-width:980px){.ar-how{grid-template-columns:1fr 1fr}}@media (max-width:600px){.ar-how{grid-template-columns:1fr}}
+.ar-th{margin-top:20px}
+.ar-chips{display:flex;flex-wrap:wrap;gap:4px 26px;margin:30px 0 0;border-bottom:1px solid #3a372f}
+.ar-chips button{font:inherit;font-size:14px;letter-spacing:.04em;padding:0 0 12px;margin-bottom:-1px;border:0;border-bottom:2px solid transparent;
+  border-radius:0;background:none;color:rgba(244,239,228,.62);cursor:pointer;transition:color .2s,border-color .2s}
+.ar-chips button:hover{color:var(--cream)}
+.ar-chips button.on{color:var(--gold);border-bottom-color:var(--gold)}
+.ar-chips button:focus{outline:none}.ar-chips button:focus-visible{color:var(--cream);border-bottom-color:var(--cream)}
+.ar-chips i{font-style:normal;font-size:11px;vertical-align:super;opacity:.7;margin-left:3px;font-variant-numeric:tabular-nums}
+.ar-p{margin:56px 0 0}.ar-p h2{font-size:26px;margin:0 0 4px}.ar-p .ar-en{font-size:12px;letter-spacing:.14em;color:var(--gold-d);margin:0 0 18px}
+.ar-list{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.ar-i{display:grid;grid-template-columns:130px 1fr 220px;gap:20px;padding:22px 0;border-bottom:1px solid var(--line)}
+.ar-i:not(:has(.ar-img)){grid-template-columns:130px 1fr}
+.ar-w{margin:3px 0 0;font-size:13px;opacity:.7;font-variant-numeric:tabular-nums}
+.ar-b h3{margin:2px 0 6px;font-size:18px;line-height:1.4}
+.ar-b p{margin:0 0 6px;font-size:14.5px;line-height:1.7}
+.ar-k{font-size:12px!important;letter-spacing:.06em;color:var(--gold-d)}.ar-k span{margin:0 6px;opacity:.6}
+.ar-sub{opacity:.7}.ar-r{font-weight:600}
+.ar-l a{font-size:13.5px;color:var(--gold-d)}
+.ar-src{font-size:13px!important;margin-top:4px!important;display:flex;flex-wrap:wrap;gap:2px 16px;align-items:baseline}
+.ar-src span{font-size:11.5px;letter-spacing:.08em;opacity:.55;margin-right:2px}
+.ar-src a{color:var(--ink-2);opacity:.85;text-decoration:none;border-bottom:1px solid var(--line)}
+.ar-src a:hover{opacity:1;border-bottom-color:var(--gold)}
+.ar-img figure{margin:0}.ar-img img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:3px}
+.ar-img figcaption{display:none}
+.ar-i[hidden]{display:none}
+.ar-foot{font-size:12.5px;opacity:.6;margin:48px 0 0}
+@media (max-width:720px){.ar-i,.ar-i:not(:has(.ar-img)){grid-template-columns:1fr;gap:6px}}
+"""
+JS = """
+(function(){var bs=document.querySelectorAll('.ar-chips button');bs.forEach(function(b){b.addEventListener('click',function(){
+bs.forEach(function(x){x.classList.toggle('on',x===b)});var k=b.dataset.k;
+document.querySelectorAll('.ar-i').forEach(function(li){li.hidden=!(k==='all'||li.dataset.k===k)});
+document.querySelectorAll('.ar-p').forEach(function(s){s.hidden=!s.querySelector('.ar-i:not([hidden])')});});});})();
+"""
+
+
+def main():
+    sys.stdout.reconfigure(encoding="utf-8")
+    global ORGS
+    d = json.loads(bp.DATA.read_text(encoding="utf-8"))
+    ORGS = {o["id"]: o for o in d["orgs"]}
+    works = {w["id"]: w for w in d["work"]}
+    featured = sorted((w for w in d["work"] if w.get("featured")), key=lambda w: w["featured"])
+    fids = {w["id"] for w in featured}
+    xs = rows()
+    bad = [x["作品集id"] for x in xs if x["作品集id"] and x["作品集id"] not in works]
+    assert not bad, f"作品集id 找不到：{bad}"
+
+    def key(x):
+        s = x["開始"] or x["結束"] or (bp.when(works[x["作品集id"]], ORGS) if x["作品集id"] else "")
+        return s[:7]
+    secs = ""
+    for p in PERIOD_ORDER:
+        items = sorted((x for x in xs if x["時期"] == p), key=key, reverse=True)
+        if items:
+            secs += (f'<section class="ar-p"><h2>{p}</h2><p class="ar-en">{PERIOD_EN[p].upper()}</p>'
+                     f'<ol class="ar-list">{"".join(card(x, works, fids) for x in items)}</ol></section>')
+    count = {k: sum(1 for x in xs if x["類別"] == k) for k in KINDS}
+    chips = (f'<button class="on" data-k="all">全部<i>{len(xs)}</i></button>'
+             + "".join(f'<button data-k="{k}">{k}<i>{n}</i></button>' for k, n in count.items() if n))
+    now = datetime.now(bp.TPE)
+    body = f"""
+<style>{bp.HOME_CSS}{bp.CASE_CSS}{CSS}</style>
+<section class="cx">
+  <div class="cx-in">
+    <a class="back" href="{MAIN}"><span class="zh">← 回作品集</span><span class="en">← Portfolio</span></a>
+    <p class="cx-k">ARCHIVE · 全部紀錄</p>
+    <h1 class="cx-h">做過的每一件事</h1>
+    <p class="cx-l">傅聖嵐的完整經歷紀錄。作品集只挑重點，這裡全部列出來：工作、自己做的東西、獲獎、社團、志工和寫作，共 {len(xs)} 件。</p>
+    <dl class="ar-how">
+      <div><dt>這是什麼</dt><dd>作品集（<a href="{MAIN}">{MAIN.replace("https://", "")}</a>）的完整版，從高中到現在做過的事都在這裡。</dd></div>
+      <div><dt>怎麼排</dt><dd>先分「工作、自己做的、大學、高中」四段，每段由新到舊。</dd></div>
+      <div><dt>有什麼</dt><dd>最前面是 Threads 帳號的流量成績，接著是全部經歷清單。</dd></div>
+      <div><dt>怎麼看</dt><dd>上面的分類可以篩選。每件寫了角色、做了什麼和成果；有寫進作品集的，點「完整介紹」看詳細案例；「參考資料」是外部的報導或貼文。</dd></div>
+    </dl>
+    <div class="ar-chips">{chips}</div>
+  </div>
+</section>
+<main class="wrap case" id="main">
+  {bp.threads_block(json.loads(THREADS.read_text(encoding="utf-8")), "../")}
+  {secs}
+  <p class="ar-foot">更新於 {now:%Y-%m-%d}。這一頁不會被搜尋引擎收錄。</p>
+</main>
+<script>{bp.HOME_JS}{JS}</script>"""
+    html = bp.shell(title="做過的每一件事｜傅聖嵐", desc="傅聖嵐的完整經歷紀錄。", body=body,
+                    depth=1, now=now, cases=featured)
+    html = html.replace("<head>", '<head>\n<meta name="robots" content="noindex, nofollow">', 1)
+    assert 'content="noindex' in html
+    # 獨立網站：連回作品集的相對連結換成完整網址，圖片複製一份到這個資料夾
+    import re
+    import shutil
+    imgs = sorted(set(re.findall(r'src="\.\./(img/[^"]+)"', html)))
+    # 上傳 Cloudflare 時子資料夾會被攤平，所以圖片全部放最上層：img/threads/a.jpg → img-threads-a.jpg
+    flat = lambda rel: rel.replace("/", "-")
+    for rel in imgs:
+        html = html.replace(f'src="../{rel}"', f'src="{flat(rel)}"')
+    html = re.sub(r'(href|src)="\.\./', lambda m: f'{m.group(1)}="{MAIN}', html)
+    OUT.parent.mkdir(exist_ok=True)
+    for rel in imgs:
+        dst = SITE2 / flat(rel)
+        src = bp.SITE / rel
+        old = PRIV_IMG / rel.split("/", 1)[1]   # img/archive/、img/threads/ 已移出公開 repo，原檔放 履歷/archive-img/
+        if src.exists():
+            shutil.copy2(src, dst)
+        elif old.exists():
+            shutil.copy2(old, dst)
+        assert dst.exists(), rel
+    (SITE2 / "_headers").write_text("/*" + chr(10) + "  X-Robots-Tag: noindex, nofollow" + chr(10) + "  Referrer-Policy: no-referrer" + chr(10), encoding="utf-8")
+    (SITE2 / "robots.txt").write_text("User-agent: *" + chr(10) + "Disallow: /" + chr(10), encoding="utf-8")
+    OUT.write_text(html, encoding="utf-8")
+    print(f"寫好 {OUT}（{len(xs)} 件公開）")
+
+
+if __name__ == "__main__":
+    main()
