@@ -1261,7 +1261,13 @@ def home(d, orgs, caps, featured, rest, now):
     crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveKey"])
       .then(function (k) { return crypto.subtle.deriveKey({ name: "PBKDF2", salt: salt, iterations: 250000, hash: "SHA-256" }, k, { name: "AES-GCM", length: 256 }, false, ["decrypt"]); })
       .then(function (key) { return crypto.subtle.decrypt({ name: "AES-GCM", iv: iv }, key, ct); })
-      .then(function (buf) { location.href = new TextDecoder().decode(buf); })
+      .then(function (buf) {
+        var u = new TextDecoder().decode(buf);
+        document.getElementById("gateE").textContent = "暗號對了，連線中⋯";
+        // 作品庫還沒上線（或連不到）時不要跳到錯誤頁，留在原地說一聲
+        return fetch(u, { mode: "no-cors", cache: "no-store" })
+          .then(function () { location.href = u; }, function () { document.getElementById("gateE").textContent = "暗號對了，但作品庫正在搬家，晚點再來。"; });
+      }, function () { throw 0; })
       .catch(function () {
         document.getElementById("gateE").textContent = "不對喔，再想想。";
         dlg.classList.remove("shake"); void dlg.offsetWidth; dlg.classList.add("shake");
@@ -2344,7 +2350,8 @@ def blog_pages(now, featured_all=()):
         art = _re.sub(r"<h1>.*?</h1>\s*", "", art, count=1, flags=_re.S)
         art = _re.sub(r'<div class="meta">.*?</div>', "", art, count=1, flags=_re.S)
         art = _re.sub(r"<table>", '<div class="tw"><table>', art).replace("</table>", "</table></div>")
-        art = _re.sub(r'href="(?!https?:|mailto:|#)([^"]*)"', lambda m: f'href="{url}{m.group(1)}"', art)
+        home_url = url.split("/guide/")[0] + "/"   # 文章頁在接案網站上還沒上線，站內連結一律指回網站首頁
+        art = _re.sub(r'href="(?!https?:|mailto:|#)([^"]*)"', f'href="{home_url}"', art)
         slug = rel.rsplit("/", 1)[1]
         posts.append((slug, kind, title, desc, date))
         body = f"""
@@ -2355,7 +2362,7 @@ def blog_pages(now, featured_all=()):
   <h1 class="cx-h" style="font-size:clamp(28px,4vw,44px)">{title}</h1>
 </div></section>
 <main class="wrap case" id="main"><article class="post">{art}
-  <p class="post-src">傅聖嵐寫，原本放在我做的接案網站上（<a href="{url}" target="_blank" rel="noopener">原文 ↗</a>）。</p>
+  <p class="post-src">傅聖嵐寫，給自己做的接案網站<a href="{home_url}" target="_blank" rel="noopener">{"工務幫手" if "engineering" in url else "營運幫手"} ↗</a>寫的實務文章。</p>
 </article></main>
 <script>{HOME_JS}</script>"""
         out[f"{slug}.html"] = shell(title=f"{_re.sub('<[^>]+>', '', title)}｜傅聖嵐", desc=desc, body=body, depth=1, now=now, cases=featured_all)
