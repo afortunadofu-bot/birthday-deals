@@ -385,7 +385,7 @@ def shell(*, title, desc, body, depth=0, now=None, cases=(), cur=None):
         <li><a href="{up}index.html#demos"><span class="zh">可以點開的作品</span><span class="en">Live demos</span></a></li>
         <li><a href="{up}design.html"><span class="zh">設計</span><span class="en">Design</span></a></li>
         <li><a href="{up}photo.html"><span class="zh">攝影</span><span class="en">Photography</span></a></li>
-        <li><a href="{up}work/"><span class="zh">分析筆記</span><span class="en">Analysis notes</span></a></li>
+        <li><a href="{up}blog/"><span class="zh">文章</span><span class="en">Writing</span></a></li>
         <li><a href="{up}index.html#about"><span class="zh">關於我</span><span class="en">About</span></a></li>
         <li><a href="{up}index.html#contact"><span class="zh">聯絡與履歷</span><span class="en">Contact and résumé</span></a></li>
       </ul>
@@ -410,7 +410,7 @@ def shell(*, title, desc, body, depth=0, now=None, cases=(), cur=None):
 <footer class="wrap foot" id="end">
   <p class="foot-links">
     <a href="{up}index.html"><span class="zh">首頁</span><span class="en">Home</span></a>　·
-    <a href="{up}work/"><span class="zh">分析筆記</span><span class="en">Analysis notes</span></a>　·
+    <a href="{up}blog/"><span class="zh">文章</span><span class="en">Writing</span></a>　·
     <a href="{up}design.html"><span class="zh">設計</span><span class="en">Design</span></a>　·
     <a href="{up}photo.html"><span class="zh">攝影</span><span class="en">Photography</span></a>　·
     <a href="https://afortunadofu-bot.github.io/celinefubrandpage/">小數據所</a>
@@ -2293,6 +2293,94 @@ def photo_page(d, now, featured_all=()):
                  body=body, depth=0, now=now, cases=featured_all)
 
 
+# 文章區：工務幫手、營運幫手網站上自己寫的六篇實務文章，加上分析筆記。
+ARTICLES_SRC = Path("C:/Users/user/Desktop/工作/9私/副業")
+ARTICLES = [
+    ("guide/material-submittal", "工程實務", "https://engineering-helper-tw.netlify.app/guide/material-submittal/"),
+    ("guide/progress-billing", "工程實務", "https://engineering-helper-tw.netlify.app/guide/progress-billing/"),
+    ("guide/construction-cash-flow", "工程實務", "https://engineering-helper-tw.netlify.app/guide/construction-cash-flow/"),
+    ("營運/guide/cash-flow-forecast", "小公司營運", "https://ops-helper-tw.netlify.app/guide/cash-flow-forecast/"),
+    ("營運/guide/quotation-template", "小公司營運", "https://ops-helper-tw.netlify.app/guide/quotation-template/"),
+    ("營運/guide/reorder-point", "小公司營運", "https://ops-helper-tw.netlify.app/guide/reorder-point/"),
+]
+BLOG_CSS = """
+.bl-list{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.bl-list li{border-bottom:1px solid var(--line)}
+.bl-list a{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:4px 22px;padding:22px 0;color:inherit;text-decoration:none}
+.bl-list a:hover h3{color:var(--gold)}
+.bl-k{font-size:12px;letter-spacing:.08em;color:var(--muted);padding-top:4px}
+.bl-list h3{margin:0 0 6px;font-family:var(--serif);font-size:19px;line-height:1.5;transition:color .2s}
+.bl-list p{margin:0;font-size:14px;line-height:1.8;color:var(--muted)}
+.bl-sec{margin:56px 0 18px;font-size:13px;letter-spacing:.16em;color:var(--gold)}
+@media (max-width:620px){.bl-list a{grid-template-columns:1fr}}
+.post{max-width:720px;margin:0 auto}
+.post h2{font-family:var(--serif);font-size:24px;margin:46px 0 14px}
+.post h3{font-size:18px;margin:30px 0 10px}
+.post p,.post li{font-size:16px;line-height:1.95}
+.post blockquote{margin:22px 0;padding:14px 20px;border-left:3px solid var(--gold);background:var(--card,#fff)}
+.post blockquote p{margin:0}
+.post hr{border:0;border-top:1px solid var(--line);margin:40px 0}
+.post .tw{overflow-x:auto;margin:20px 0}
+.post table{border-collapse:collapse;font-size:14px;min-width:100%}
+.post th,.post td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+.post th{background:var(--card,#fff)}
+.post-src{margin-top:48px;padding-top:18px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+"""
+
+
+def blog_pages(now, featured_all=()):
+    """產出 blog/index.html 與每篇 blog/<slug>.html；回傳 {檔名: html}。"""
+    import re as _re
+    posts, out = [], {}
+    for rel, kind, url in ARTICLES:
+        f = ARTICLES_SRC / rel / "index.html"
+        if not f.exists():
+            continue
+        raw = f.read_text(encoding="utf-8")
+        art = _re.search(r"<article>(.*?)</article>", raw, _re.S).group(1)
+        title = _re.search(r"<h1>(.*?)</h1>", art, _re.S).group(1).strip()
+        desc = _re.search(r'name="description" content="([^"]*)"', raw).group(1)
+        date = (_re.search(r'datePublished"\s*:\s*"([^"]+)"', raw) or [None, ""])[1]
+        art = _re.sub(r"<h1>.*?</h1>\s*", "", art, count=1, flags=_re.S)
+        art = _re.sub(r'<div class="meta">.*?</div>', "", art, count=1, flags=_re.S)
+        art = _re.sub(r"<table>", '<div class="tw"><table>', art).replace("</table>", "</table></div>")
+        art = _re.sub(r'href="(?!https?:|mailto:|#)([^"]*)"', lambda m: f'href="{url}{m.group(1)}"', art)
+        slug = rel.rsplit("/", 1)[1]
+        posts.append((slug, kind, title, desc, date))
+        body = f"""
+<style>{HOME_CSS}{CASE_CSS}{BLOG_CSS}</style>
+<section class="cx"><div class="cx-in">
+  <a class="back" href="index.html"><span class="zh">← 所有文章</span><span class="en">← All writing</span></a>
+  <p class="cx-k">{esc(kind)} · {esc(date.replace("-", "."))}</p>
+  <h1 class="cx-h" style="font-size:clamp(28px,4vw,44px)">{title}</h1>
+</div></section>
+<main class="wrap case" id="main"><article class="post">{art}
+  <p class="post-src">傅聖嵐寫，原本放在我做的接案網站上（<a href="{url}" target="_blank" rel="noopener">原文 ↗</a>）。</p>
+</article></main>
+<script>{HOME_JS}</script>"""
+        out[f"{slug}.html"] = shell(title=f"{_re.sub('<[^>]+>', '', title)}｜傅聖嵐", desc=desc, body=body, depth=1, now=now, cases=featured_all)
+    lis = "".join(f'<li><a href="{s}.html"><span class="bl-k">{esc(k)}<br>{esc(d.replace("-", "."))}</span>'
+                  f'<span><h3>{t}</h3><p>{esc(ds)}</p></span></a></li>' for s, k, t, ds, d in posts)
+    notes = "".join(f'<li><a href="../{h}"><span class="bl-k">分析筆記</span><span><h3>{esc(zh)}</h3></span></a></li>'
+                    for items in NOTES.values() for h, zh, en in items)
+    body = f"""
+<style>{HOME_CSS}{CASE_CSS}{BLOG_CSS}</style>
+<section class="cx"><div class="cx-in">
+  <a class="back" href="../index.html"><span class="zh">← 回首頁</span><span class="en">← Home</span></a>
+  <p class="cx-k"><span class="zh">文章</span><span class="en">Writing</span></p>
+  <h1 class="cx-h"><span class="zh">寫下來的東西</span><span class="en">Things I wrote down</span></h1>
+  <p class="cx-l"><span class="zh">兩種：上班碰到的工程和營運實務，寫成給同行看的教學文；還有自己做的產品，把分析過程整理成筆記。</span>
+    <span class="en">Two kinds: how-tos on construction and small-business operations from my day job, and analysis notes on the products I built.</span></p>
+</div></section>
+<main class="wrap case" id="main">
+  <p class="bl-sec">實務文章 · {len(posts)} 篇</p><ul class="bl-list">{lis}</ul>
+  <p class="bl-sec">分析筆記 · 附查詢和程式</p><ul class="bl-list">{notes}</ul>
+</main>
+<script>{HOME_JS}</script>"""
+    out["index.html"] = shell(title="文章｜傅聖嵐", desc="傅聖嵐寫的工程、營運實務文章和產品分析筆記。", body=body, depth=1, now=now, cases=featured_all)
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--live", action="store_true", help="產到 celine.fu/（換掉正式版）")
@@ -2320,6 +2408,9 @@ def main():
             case_page(w, d, orgs, caps, pn, now, featured), encoding="utf-8")
     (root / "design.html").write_text(design_page(d, now, featured), encoding="utf-8")
     (root / "photo.html").write_text(photo_page(d, now, featured), encoding="utf-8")
+    (root / "blog").mkdir(exist_ok=True)
+    for name, page in blog_pages(now, featured).items():
+        (root / "blog" / name).write_text(page, encoding="utf-8")
     where = "celine.fu/" if args.live else "celine.fu/draft/"
     print(f"寫好 {where}index.html 與 {len(featured)} 個案例頁（其餘 {len(rest)} 件在索引）")
 
