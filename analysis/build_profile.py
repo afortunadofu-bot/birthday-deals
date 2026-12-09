@@ -39,11 +39,11 @@ IMG_UP = ""
 # (筆記頁, 中文說明, 英文說明)
 NOTES = {
     "s-birthday": [("work/birthday-deals.html", "壽星日：指標表、成本拆解", "Birthday Deals: metrics, cost breakdown"),
-                   ("work/sql-report.html", "SQL 十一題，每題附查詢", "11 SQL questions with queries")],
+                   ("work/sql-report.html", "SQL 十一題和查詢", "11 SQL questions with queries")],
     "s-venues": [("work/venue-clusters.html", "DBSCAN 參數掃描、跟人工商圈對照", "DBSCAN grid search vs hand-made zones")],
     "s-ml": [("work/ml-autofill.html", "交叉驗證、混淆矩陣、消融實驗", "Cross-validation, confusion matrix, ablations")],
     "s-billing": [("work/billing-forecast.html", "現金流模型、23 家下包毛利", "Cash-flow model, margins of 23 subcontractors")],
-    "j-staffing": [("work/staffing-model.html", "工時試算，數字可以自己改", "Hours model you can edit")],
+    "j-staffing": [("work/staffing-model.html", "工時試算（數字可以自己改）", "Hours model you can edit")],
     "s-apps": [("work/bandary.html", "Bandary：指標怎麼定", "Bandary: choosing metrics"),
                ("work/relatestats.html", "RelateStats：沒有遙測怎麼衡量", "RelateStats: measuring without telemetry")],
 }
@@ -300,7 +300,7 @@ def device(x, rv=False):
         if x.get("embed"):
             view = (f'<iframe src="{esc(x["embed"])}" title="{esc(x["zh"])}" loading="lazy" '
                     'referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-forms"></iframe>')
-            hint = '<span class="dv-hint"><span class="zh">真的網站，可以直接操作</span><span class="en">Live, try it</span></span>'
+            hint = '<span class="dv-hint"><span class="zh">可以直接操作</span><span class="en">Live, try it</span></span>'
         elif x.get("long"):
             view = (f'<div class="bw-scroll" tabindex="0"><img src="{IMG_UP}{esc(x["long"])}" '
                     f'alt="{esc(x["zh"])} 整頁畫面" loading="lazy"></div>')
@@ -1088,7 +1088,7 @@ def home(d, orgs, caps, featured, rest, now):
 
   <section class="blk" id="demos">
     <div class="bh"><h2><span class="zh">可以直接點開來用的</span><span class="en">Things you can open and use</span></h2>
-      <p class="bn"><span class="zh">都是上線中的網站、試用版和上架的 app。框裡就能滑、能操作，想看大一點再開新分頁。</span>
+      <p class="bn"><span class="zh">都是還在線上的網站、試用版和上架的 app。框裡就能操作，要看大一點就開新分頁。</span>
         <span class="en">Live sites, demos and published apps. Scroll and click right inside each frame, or open it in a new tab.</span></p></div>
     <div class="dms">{demos}</div>
   </section>
@@ -1121,7 +1121,7 @@ def home(d, orgs, caps, featured, rest, now):
 
   <section class="blk" id="rest">
     <div class="bh"><h2><span class="zh">其他案例與作品</span><span class="en">More work</span></h2>
-      <p class="bn"><span class="zh">還有 {len(pool)} 件，點一下展開。標題後面有 ↗ 的，另外寫了完整一頁。</span>
+      <p class="bn"><span class="zh">還有 {len(pool)} 件，點開看細節。標題有 ↗ 的另外寫了完整一頁。</span>
         <span class="en">{len(pool)} more. Open one for the details; a ↗ after the title means it has a full page.</span></p></div>
     <div class="chips">{''.join(chips)}</div>
     <div class="rows">{rows}</div>
@@ -2132,7 +2132,7 @@ def rs_flow():
 <text x="635" y="524" class="rf-bs" text-anchor="middle">跟這個人的互動時間、訊息數、在哪些 App；改了分類標籤，關係分布的圓餅跟著變</text>
 
 </svg></div>
-<figcaption><span class="zh">功能連動：照 app 原始碼裡實際的跳轉畫的。底部 5 個分頁是總覽、排行、洞察、聯絡人、設定；圖表都可以點，點下去就是那一塊的人。</span><span class="en">How screens connect, drawn from the app's actual navigation code. Every chart is tappable and opens the people behind that slice.</span></figcaption></figure>"""
+<figcaption><span class="zh">照 app 原始碼裡的跳轉畫的。底部有總覽、排行、洞察、聯絡人、設定 5 個分頁。圖表都能點，點了會列出那一塊裡的人。</span><span class="en">How screens connect, drawn from the app's actual navigation code. Every chart is tappable and opens the people behind that slice.</span></figcaption></figure>"""
 
 
 def design_page(d, now, featured_all=()):
@@ -2159,23 +2159,23 @@ def design_page(d, now, featured_all=()):
   <div class="cx-in">
     <a class="back" href="index.html#design-teaser"><span class="zh">← 回首頁</span><span class="en">← Home</span></a>
     <p class="cx-k"><span class="zh">設計</span><span class="en">Design</span></p>
-    <h1 class="cx-h"><span class="zh">除了表格和數字，我也做畫面</span><span class="en">Besides spreadsheets, I make things look right</span></h1>
-    <p class="cx-l"><span class="zh">學生時期幫社團、課程和營隊做簡報、海報和社群貼文；現在自己的 app 和網站，介面和上架圖也是自己做。照片在<a href="photo.html">攝影</a>那一頁。</span>
+    <h1 class="cx-h"><span class="zh">表格之外，我也做畫面</span><span class="en">Besides spreadsheets, I make things look right</span></h1>
+    <p class="cx-l"><span class="zh">學生時期幫社團、課程和營隊做簡報、海報和貼文。現在我自己的 app 和網站，介面和上架圖也是自己做的。照片放在<a href="photo.html">攝影</a>那一頁。</span>
       <span class="en">Decks, posters and social posts for clubs, courses and camps. Today I design the interfaces and store graphics for my own apps and sites. Photos are on the <a href="photo.html">photography</a> page.</span></p>
     <div class="skills"><span class="skills-h"><span class="zh">會的</span><span class="en">Skills</span></span>{chips}</div>
     <p class="dz-nav"><a href="#book"><span class="zh">平面設計</span><span class="en">Graphic design</span></a>{nav}<a href="#ui"><span class="zh">介面設計</span><span class="en">UI design</span></a></p>
   </div>
 </section>
 <main class="wrap case dz" id="main">
-  <section class="blk dz-s" id="book"><div class="bh"><h2><span class="zh">平面設計，翻著看</span><span class="en">Graphic design, page by page</span></h2>
-    <p class="bn"><span class="zh">簡報、粉專貼文、海報和營隊手冊，共 8 頁。點右頁往後翻、點左頁往前翻，也可以按鍵盤左右鍵。</span><span class="en">Decks, social posts, posters and a camp handbook, 8 pages. Click the right page to go forward, the left to go back, or use the arrow keys.</span></p></div>
+  <section class="blk dz-s" id="book"><div class="bh"><h2><span class="zh">平面設計</span><span class="en">Graphic design, page by page</span></h2>
+    <p class="bn"><span class="zh">共 8 頁：簡報、粉專貼文、海報和營隊手冊。點右頁往後翻，點左頁往前翻。</span><span class="en">Decks, social posts, posters and a camp handbook, 8 pages. Click the right page to go forward, the left to go back, or use the arrow keys.</span></p></div>
     <div class="fb" id="fb" tabindex="0" role="region" aria-roledescription="翻頁冊子" aria-label="平面設計作品，可以用左右鍵翻頁">
       <div class="fb-book"><button type="button" class="fb-pg fb-l" aria-label="上一頁"></button><button type="button" class="fb-pg fb-r" aria-label="下一頁"></button><div class="fb-leaf" aria-hidden="true"><i class="fb-f"></i><i class="fb-b"></i></div></div>
       <div class="fb-ctl"><button type="button" class="fb-prev" aria-label="上一頁">←</button><span class="fb-no" aria-live="polite"></span><button type="button" class="fb-next" aria-label="下一頁">→</button></div>
     </div></section>
   {secs}
   <section class="blk dz-s" id="ui"><div class="bh"><h2><span class="zh">介面設計</span><span class="en">UI design</span></h2>
-    <p class="bn"><span class="zh">自己做的 app 和網站，從資訊架構、畫面到上架用的截圖都是自己設計、自己寫的。手機畫面可以左右滑，網站點了直接打開。</span><span class="en">My own apps and sites, from information architecture to store screenshots. Swipe the phone screens; the sites open live.</span></p></div>
+    <p class="bn"><span class="zh">我自己的 app 和網站，畫面、程式和上架截圖都是自己做的。手機畫面可以左右滑。</span><span class="en">My own apps and sites, from information architecture to store screenshots. Swipe the phone screens; the sites open live.</span></p></div>
     {apps}
     <h3 class="ua-web"><span class="zh">RelateStats 畫面怎麼連在一起</span><span class="en">How RelateStats screens connect</span></h3>
     {rs_flow()}
@@ -2279,7 +2279,7 @@ def photo_page(d, now, featured_all=()):
     <a class="back" href="index.html#design-teaser"><span class="zh">← 回首頁</span><span class="en">← Home</span></a>
     <p class="cx-k"><span class="zh">攝影</span><span class="en">Photography</span></p>
     <h1 class="cx-h"><span class="zh">拍過的人和光</span><span class="en">People and light</span></h1>
-    <p class="cx-l"><span class="zh">大學四年拍的：舞台、球賽、畢業照、MV 側拍，還有隨手拍的光和天空。共 {len(ph)} 張，故意打亂排，點照片可以放大。</span>
+    <p class="cx-l"><span class="zh">大學四年拍的舞台、球賽、畢業照和 MV 側拍，還有隨手拍的天空。{len(ph)} 張故意打亂排，點了可以放大。</span>
       <span class="en">{len(ph)} photos from university: stage shows, sports, portraits, a music video shoot and some landscapes. Shuffled on purpose. Click to enlarge.</span></p>
     <p class="dz-nav"><a href="design.html"><span class="zh">看設計 →</span><span class="en">Design →</span></a></p>
   </div>
@@ -2370,7 +2370,7 @@ def blog_pages(now, featured_all=()):
   <a class="back" href="../index.html"><span class="zh">← 回首頁</span><span class="en">← Home</span></a>
   <p class="cx-k"><span class="zh">文章</span><span class="en">Writing</span></p>
   <h1 class="cx-h"><span class="zh">寫下來的東西</span><span class="en">Things I wrote down</span></h1>
-  <p class="cx-l"><span class="zh">兩種：上班碰到的工程和營運實務，寫成給同行看的教學文；還有自己做的產品，把分析過程整理成筆記。</span>
+  <p class="cx-l"><span class="zh">上半是寫給同行看的工程和營運教學文，下半是我自己產品的分析筆記。</span>
     <span class="en">Two kinds: how-tos on construction and small-business operations from my day job, and analysis notes on the products I built.</span></p>
 </div></section>
 <main class="wrap case" id="main">
