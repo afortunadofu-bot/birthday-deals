@@ -1,0 +1,67 @@
+"""案例頁示意圖（SVG）的英文字。圖是同一張，只換字；中英各出一份，跟著語言切換。"""
+FIG_EN = [
+ ("二十多份長短不一、互相重疊的報價，收斂成一份範圍清楚的契約", "20+ overlapping quotes of different scope narrowed into one clear contract"),
+ ("20+ 份報價", "20+ quotes"), ("長度＝各自認定的範圍。彼此重疊，也彼此漏接", "Length = assumed scope. Overlaps and gaps"),
+ ("成本 × 範圍", "Cost × scope"), ("每個工項逐一對照：誰有報、含不含", "Line by line: who quoted it, what is included"),
+ ("輔料與測試、介面由誰負責", "who covers sundries, testing and interfaces"), ("1 份執行契約", "1 contract"),
+ ("範圍不重疊、責任有歸屬", "No overlap, every task has an owner"),
+ ("送審卡了四個月，接手後一個月核准", "Submittal stuck for four months, approved within a month after I took over"),
+ ("修改四個月，沒有通過", "Four months of revisions, not approved"),
+ ("退件 → 改 → 再送 → 再退。沒有人去問到底是哪一條不過", "Rejected → revised → resent → rejected. Nobody asked which clause failed"),
+ ("接手", "Took over"), ("一個月內核准", "Approved within a month"),
+ ("同一份文件、同一批規格。改的是比較表的排法，\n    讓審查委員一眼對得上規範與型錄", "Same documents, same specs. Only the comparison table changed,\n    so reviewers could match spec and catalogue at a glance"),
+ ("一份白皮書分三層，服務三種讀者", "One white paper in three layers for three readers"),
+ ("一份白皮書，分三層寫", "One white paper, three layers"),
+ ("三分鐘看完結論", "The conclusion in three minutes"), ("投資經理", "Investment managers"),
+ ("標準化財務指標", "Standardised financial metrics"), ("技術盡職調查", "Technical due diligence"),
+ ("模型細節與附錄", "Model details and appendix"),
+ ("改一次，三種讀者同時更新；", "Edit once and all three readers get the update."),
+ ("不用維護三個版本，也不會互相矛盾", "One version, so nothing contradicts"),
+ ("金流拆成已發包、已計價、已收款三段", "Cash split into contracted, billed and collected"),
+ ("同一筆錢，三個狀態", "Same money, three states"),
+ ("已發包", "Contracted"), ("已計價", "Billed"), ("已收款", "Collected"),
+ ("卡住 → 找採購", "Stuck → call procurement"), ("卡住 → 找我們自己", "Stuck → that's on us"), ("卡住 → 找業主", "Stuck → call the client"),
+ ("分開記之後，每一筆延遲都有歸屬；20+ 個專案共用一組專案編號，", "Tracked separately, every delay has an owner. 20+ projects share one numbering,"),
+ ("內部期限固定壓在契約里程碑前一週", "and internal deadlines sit one week before contract milestones"),
+ ("二十多件案子的節點分成我方可控與他方決定，他方決定的收斂成十幾個風險點", "Milestones across 20+ projects split into ours and others'; the others' become a dozen-odd risk points"),
+ ("20+ 件案子", "20+ projects"), ("每件 5–20 家下包，加上公家審查單位", "5–20 subs each, plus public reviewers"),
+ ("我方可控", "We control"), ("自己排進度：設計、採購、施工、驗收", "Design, procurement, build, handover"),
+ ("他方決定", "Others decide"), ("送審核准、業主決標、廠商交期", "Approvals, client awards, vendor lead times"),
+ ("排不動，只能盯", "Can't schedule it, only chase it"), ("十幾個風險點", "A dozen-odd risk points"),
+ ("二十件案子的「他方決定」加起來就這些，", "Across all 20 projects,"),
+ ("要盯的就是這幾個", "these are what I chase"),
+ ("同一套工項對照三家廠商有沒有報價，空缺用橫線表示", "One set of line items checked against three vendors; a line means not quoted"),
+ ("同一套工項，逐欄對照誰有報", "Same line items, who quoted what"),
+ ("拆完才看得出來，價差大部分來自範圍認定，不是單價", "Broken down, most of the price gap comes from scope, not unit price"),
+ ("廠商 A", "Vendor A"), ("廠商 B", "Vendor B"), ("廠商 C", "Vendor C"),
+ ("配電盤", "Switchboards"), ("管線與配線", "Conduit and wiring"), ("弱電整合", "Low-voltage integration"),
+ ("測試與試車", "Testing and commissioning"), ("輔料", "Sundries"), ("介面施工", "Interface works"),
+ ("保固與教育訓練", "Warranty and training"),
+ ("橫線＝這家沒報。", "Line = not quoted."),
+ ("最低價那家常常是漏得最多那家，所以評分要先把範圍補齊再比", "The cheapest bid often misses the most, so fill in scope before comparing"),
+ ("投資人名單從 3,303 筆篩到第一波 300 位，再到 10 位以上進入追蹤", "Investor list filtered from 3,303 to a first wave of 300, then 10+ in follow-up"),
+ ("3,303 筆，一路篩到先找誰", "3,303 records down to who to call first"),
+ ("寬度是示意，不按比例", "Widths are illustrative, not to scale"),
+ ("全部資料", "All records"), ("四個資料庫合併，共 3,303 筆", "Four databases merged: 3,303 records"),
+ ("投種子輪、開得出 100 萬美元：364 位", "Seed investors writing US$1M tickets: 364"),
+ ("第一波聯繫", "First wave"), ("依分數排出 300 位", "Top 300 by score"),
+ ("進入追蹤", "In follow-up"), ("10 位以上，記下階段和成交機率", "10+, with stage and likelihood tracked"),
+ ("總覽", "Overview"), ("點 App 圓餅的一塊", "Tap a slice of the app pie"),
+ ("關係分布", "Relationships"), ("點標籤圓餅的一塊", "Tap a slice of the label pie"),
+ ("趨勢分析", "Trends"), ("點平日／週末、群組／個人、時段", "Tap weekday/weekend, group/1:1, time of day"),
+ ("排行", "Rankings"), ("點任一個人", "Tap anyone"), ("聯絡人詳情", "Contact details"), ("聯絡人", "Contacts"),
+ ("篩選過的互動對象排行（彈出視窗）", "Filtered ranking of people (pop-up)"),
+ ("只算剛剛點的那一塊：某個 App、某個標籤、平日或週末⋯", "Only the slice you tapped: one app, one label, weekdays or weekends…"),
+ ("跟這個人的互動時間、訊息數、在哪些 App；改了分類標籤，關係分布的圓餅跟著變", "Time spent, message count and apps used with this person; change their label and the relationship pie updates"),
+ ("RelateStats 功能連動：從總覽、關係分布、趨勢分析的圖表點下去，會打開篩選過的互動對象排行，再點人進到聯絡人詳情；排行和聯絡人頁也能直接點人進詳情。", "RelateStats navigation: tapping charts on Overview, Relationships or Trends opens a filtered ranking; tapping a person opens their details. Rankings and Contacts also open details directly."),
+ ("被拒絕也記下理由和卡在哪個階段，下一輪才知道先補哪一塊", "Rejections logged with reason and stage, so the next round knows what to fix first"),
+]
+
+
+def to_en(svg):
+    import re
+    for zh, en in sorted(FIG_EN, key=lambda p: -len(p[0])):
+        svg = svg.replace(zh, en)
+    left = re.findall(r"[\u4e00-\u9fff][^<>\"]*", svg)
+    assert not left, f"圖裡還有沒翻的中文：{left[:5]}"
+    return svg

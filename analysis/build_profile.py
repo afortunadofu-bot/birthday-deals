@@ -19,6 +19,7 @@ import sys as _sys, pathlib as _pl
 _sys.path.insert(0, str(_pl.Path(__file__).resolve().parent))
 from theme import BACK_JS  # noqa: E402
 from eggs import EGG  # noqa: E402
+from skill_en import SKILL_EN  # noqa: E402
 import argparse
 import json
 import sys
@@ -77,6 +78,18 @@ if (!/^(localhost|127\.|\[::1\])/.test(location.hostname)) {
   gtag('js', new Date()); gtag('config', 'G-SM2LCBCC5P');
 }
 </script>"""
+
+
+def sk(s):
+    """技能標籤：中英文各一份，跟著語言切換。"""
+    en = SKILL_EN.get(s, s)
+    return esc(s) if en == s else f'<span class="zh">{esc(s)}</span><span class="en">{esc(en)}</span>'
+
+
+def skj(xs):
+    zh = " · ".join(esc(x) for x in xs)
+    en = " · ".join(esc(SKILL_EN.get(x, x)) for x in xs)
+    return zh if zh == en else f'<span class="zh">{zh}</span><span class="en">{en}</span>'
 
 
 def esc(s):
@@ -266,6 +279,17 @@ FIGURES = {"flow": figure_flow, "timeline": figure_timeline,
            "risk": figure_risk, "score": figure_score, "funnel": figure_funnel}
 
 
+def _fig_bi(fn):
+    from fig_en import to_en
+    def wrap():
+        zh = fn()
+        return f'<div class="zh">{zh}</div><div class="en">{to_en(zh)}</div>'
+    return wrap
+
+
+FIGURES = {k: _fig_bi(f) for k, f in FIGURES.items()}
+
+
 # ── 版面 ──────────────────────────────────────────────────────
 
 ICONS = {
@@ -335,7 +359,7 @@ def shell(*, title, desc, body, depth=0, now=None, cases=(), cur=None):
         case_links += (f'<li><a href="{up}index.html#rest"><span class="zh">其他案例與作品 →</span>'
                        f'<span class="en">More work →</span></a></li>')
     return f"""<!doctype html>
-<html lang="zh-Hant" data-lang="zh">
+<html lang="en" data-lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -382,11 +406,9 @@ def shell(*, title, desc, body, depth=0, now=None, cases=(), cur=None):
     <div class="menu-col menu-col-2">
       <p class="menu-h"><span class="zh">頁面</span><span class="en">Pages</span></p>
       <ul class="menu-list">
-        <li><a href="{up}index.html"><span class="zh">首頁</span><span class="en">Home</span></a></li>
         <li><a href="{up}index.html#demos"><span class="zh">可以點開的作品</span><span class="en">Live demos</span></a></li>
-        <li><a href="{up}design.html"><span class="zh">設計</span><span class="en">Design</span></a></li>
-        <li><a href="{up}photo.html"><span class="zh">攝影</span><span class="en">Photography</span></a></li>
-        <li><a href="{up}blog/"><span class="zh">文章</span><span class="en">Writing</span></a></li>
+        <li><a href="{up}blog/"><span class="zh">分析筆記與文章</span><span class="en">Analysis and writing</span></a></li>
+        <li><a href="{up}design.html"><span class="zh">設計與攝影</span><span class="en">Design and photography</span></a></li>
         <li><a href="{up}index.html#about"><span class="zh">關於我</span><span class="en">About</span></a></li>
         <li><a href="{up}index.html#contact"><span class="zh">聯絡與履歷</span><span class="en">Contact and résumé</span></a></li>
       </ul>
@@ -411,10 +433,9 @@ def shell(*, title, desc, body, depth=0, now=None, cases=(), cur=None):
 <footer class="wrap foot" id="end">
   <p class="foot-links">
     <a href="{up}index.html"><span class="zh">首頁</span><span class="en">Home</span></a>　·
-    <a href="{up}blog/"><span class="zh">文章</span><span class="en">Writing</span></a>　·
-    <a href="{up}design.html"><span class="zh">設計</span><span class="en">Design</span></a>　·
-    <a href="{up}photo.html"><span class="zh">攝影</span><span class="en">Photography</span></a>　·
-    <a href="https://afortunadofu-bot.github.io/celinefubrandpage/">小數據所</a>
+    <a href="{up}blog/"><span class="zh">分析筆記與文章</span><span class="en">Analysis and writing</span></a>　·
+    <a href="{up}design.html"><span class="zh">設計與攝影</span><span class="en">Design and photography</span></a>　·
+    <a href="https://afortunadofu-bot.github.io/celinefubrandpage/"><span class="zh">小數據所</span><span class="en">Small Data Lab</span></a>
   </p>
   <p class="foot-soc">{"".join(f'<a href="{esc(x["href"])}"' + ("" if x["href"].startswith("mailto:") else ' target="_blank" rel="noopener"') + f' aria-label="{esc(x["zh"])}" title="{esc(x["zh"])}">{ICONS.get(x["k"], "")}</a>' for x in social() if x["sub"] != "@dayscount")}</p>
   <p class="foot-note"><span class="zh">內容由 <code>data/profile.json</code> 產生</span>
@@ -455,16 +476,17 @@ def shell(*, title, desc, body, depth=0, now=None, cases=(), cur=None):
     }}, {{ rootMargin: "-45% 0px -50% 0px" }});
     pills.forEach(function (a) {{ var el = document.getElementById(a.dataset.s); if (el) io.observe(el); }});
   }}
-  function setLang(l) {{
+  // 預設英文；只有自己按過語言才記住（換新的 key，舊的「中文」記錄不再沿用）
+  function setLang(l, save) {{
     root.dataset.lang = l; root.lang = (l === "en") ? "en" : "zh-Hant";
-    try {{ localStorage.setItem("fsl-lang", l); }} catch (e) {{}}
+    if (save) try {{ localStorage.setItem("fsl-lang2", l); }} catch (e) {{}}
     document.querySelectorAll(".lang").forEach(function (b) {{
       b.classList.toggle("on", b.dataset.set === l);
     }});
   }}
-  try {{ setLang(localStorage.getItem("fsl-lang") || "zh"); }} catch (e) {{ setLang("zh"); }}
+  try {{ setLang(localStorage.getItem("fsl-lang2") || "en"); }} catch (e) {{ setLang("en"); }}
   document.querySelectorAll(".lang").forEach(function (b) {{
-    b.addEventListener("click", function () {{ setLang(b.dataset.set); }});
+    b.addEventListener("click", function () {{ setLang(b.dataset.set, true); }});
   }});
   var tg = document.querySelector(".tog");
   try {{ var s = localStorage.getItem("sdl-theme"); if (s) root.dataset.theme = s; }} catch (e) {{}}
@@ -661,7 +683,7 @@ def case_page(w, d, orgs, caps, prev_next, now, featured_all=()):
     used = {m for c in chain_all for m in c.get("media", [])}
     kinds = [f["kind"] for f in w.get("figures", [])] or (
         [w["figure"]["kind"]] if w.get("figure") else [])
-    caps_f = [f.get("cap") for f in w.get("figures", [])] or [None] * len(kinds)
+    caps_f = [((f["cap"], f.get("cap_en", f["cap"])) if f.get("cap") else None) for f in w.get("figures", [])] or [None] * len(kinds)
 
     def one_img(im):
         return (f'<figure><img src="{IMG_UP}{esc(im["src"])}" alt="{esc(t(im, "zh"))}" loading="lazy">'
@@ -672,7 +694,7 @@ def case_page(w, d, orgs, caps, prev_next, now, featured_all=()):
                 '<span class="en">Swipe the diagram sideways</span></p>')
         cap = caps_f[i]
         return (f'<div class="figwrap">{hint}{FIGURES[kinds[i]]()}'
-                + (f'<p class="figcap">{esc(cap)}</p>' if cap else "") + "</div>")
+                + (f'<p class="figcap"><span class="zh">{esc(cap[0])}</span><span class="en">{esc(cap[1])}</span></p>' if cap else "") + "</div>")
 
     def media(refs):
         ims = [w["images"][int(r[4:])] for r in refs if r.startswith("img:")]
@@ -727,7 +749,7 @@ def case_page(w, d, orgs, caps, prev_next, now, featured_all=()):
     stats = "".join(
         f'<div class="nb-c"><span class="nb-v"'
         + (f' data-live="{s["live"]}"' if s.get("live") else "")
-        + f'>{count_num(s["v"])}</span>{bi(s, cls="nb-l")}</div>'
+        + f'>{num_bi(s)}</span>{bi(s, cls="nb-l")}</div>'
         for s in w.get("stats", []))
 
     def sec(key):
@@ -773,6 +795,7 @@ def case_page(w, d, orgs, caps, prev_next, now, featured_all=()):
                     f'<div class="nb cs-nb">{stats}</div>{body_r}</section>')
 
     tool_names = "、".join(r["k"] for r in w.get("tools", []))
+    tool_names_en = ", ".join(r.get("k_en", r["k"]) for r in w.get("tools", []))
     cap_tags = "".join(f'<span class="tag">{bi(caps[c])}</span>' for c in w["caps"] if c in caps)
     meta = (
         '<section class="cz-meta rv"><dl>'
@@ -781,13 +804,13 @@ def case_page(w, d, orgs, caps, prev_next, now, featured_all=()):
         f'<div><dt><span class="zh">時間</span><span class="en">Timeline</span></dt><dd>{esc(when(w, orgs))}</dd></div>'
         f'<div><dt><span class="zh">負責範圍</span><span class="en">Scope</span></dt><dd class="cz-tags">{cap_tags}</dd></div>'
         + (f'<div class="cz-wide"><dt><span class="zh">技能</span><span class="en">Skills</span></dt><dd class="cz-sk">'
-           + "".join(f'<span class="sk">{esc(x)}</span>' for x in w.get("skills", [])) + '</dd></div>' if w.get("skills") else "")
-        + (f'<div class="cz-wide"><dt><span class="zh">做法</span><span class="en">Methods</span></dt><dd>{esc(tool_names)}</dd></div>' if tool_names else "")
+           + "".join(f'<span class="sk">{sk(x)}</span>' for x in w.get("skills", [])) + '</dd></div>' if w.get("skills") else "")
+        + (f'<div class="cz-wide"><dt><span class="zh">做法</span><span class="en">Methods</span></dt><dd><span class="zh">{esc(tool_names)}</span><span class="en">{esc(tool_names_en)}</span></dd></div>' if tool_names else "")
         + '</dl></section>')
 
     skills = ""
     if w.get("skills"):
-        chips = "".join(f'<span class="sk">{esc(s)}</span>' for s in w["skills"])
+        chips = "".join(f'<span class="sk">{sk(s)}</span>' for s in w["skills"])
         skills = ('<div class="skills"><span class="skills-h">'
                   '<span class="zh">用到的技能</span><span class="en">Skills</span></span>'
                   f'{chips}</div>')
@@ -803,8 +826,8 @@ def case_page(w, d, orgs, caps, prev_next, now, featured_all=()):
 
     tools = ""
     if w.get("tools"):
-        rows_t = "".join(f'<tr><th scope="row">{esc(r["k"])}</th>'
-                         f'<td>{esc(r["v"])}</td></tr>' for r in w["tools"])
+        rows_t = "".join(f'<tr><th scope="row">{esc_bi(r, "k")}</th>'
+                         f'<td>{esc_bi(r)}</td></tr>' for r in w["tools"])
         tools = ('<div class="tools-b"><p class="tools-h">'
                  '<span class="zh">實際做了什麼</span><span class="en">What I actually did</span>'
                  '</p><table class="tools-t"><tbody>' + rows_t + "</tbody></table></div>")
@@ -831,7 +854,7 @@ def case_page(w, d, orgs, caps, prev_next, now, featured_all=()):
     <p class="cx-k">{bi(w["kicker"])}<span class="kdot">·</span>{esc(when(w, orgs))}</p>
     <h1 class="cx-h">{bi(w["title"])}</h1>
     <p class="cx-l">{bi(w["result"])}</p>
-    <div class="cx-big"><span class="cx-v"{live_big}>{count_num(w["big"]["v"])}</span>{bi(w["big"], cls="cx-bl")}</div>
+    <div class="cx-big"><span class="cx-v"{live_big}>{num_bi(w["big"])}</span>{bi(w["big"], cls="cx-bl")}</div>
   </div>
 </section>
 <main class="wrap case" id="main">
@@ -867,6 +890,18 @@ def split_num(v):
     if not m:
         return None
     return m.group(1), m.group(2), m.group(3)
+
+
+def num_bi(o, key="v"):
+    """數字欄位：有 v_en（例如「9,000 萬」→ NT$90M）就中英各一份。"""
+    en = o.get(key + "_en")
+    z = count_num(o[key])
+    return z if not en else f'<span class="zh">{z}</span><span class="en">{esc(en)}</span>'
+
+
+def esc_bi(o, key="v"):
+    en = o.get(key + "_en")
+    return esc(o[key]) if not en else f'<span class="zh">{esc(o[key])}</span><span class="en">{esc(en)}</span>'
 
 
 def count_num(v):
@@ -937,7 +972,7 @@ def archive_gate():
 
 def home(d, orgs, caps, featured, rest, now):
     def num_cell(h):
-        v = f'<span class="nb-v">{count_num(h["value"])}</span>'
+        v = f'<span class="nb-v">{num_bi(h, "value")}</span>'
         return f'<div class="nb-c">{v}{bi(h, cls="nb-l")}{bi(h["note"], cls="nb-n")}</div>'
     nums = "".join(num_cell(h) for h in d["headline"])
     marquee = "".join(f'<span>{esc(t(c, "en").upper())}</span>' for c in d["caps"]) * 2
@@ -961,16 +996,16 @@ def home(d, orgs, caps, featured, rest, now):
         <div class="fc-t">
           <p class="kicker">{bi(w["kicker"])}<span class="kdot">·</span>{esc(when(w, orgs))}</p>
           <h3>{bi(w["title"])}</h3>
-          <p class="fc-big"><b>{esc(w["big"]["v"])}</b>{bi(w["big"], cls="fc-big-l")}</p>
+          <p class="fc-big"><b>{esc_bi(w["big"])}</b>{bi(w["big"], cls="fc-big-l")}</p>
           <p class="fc-r">{bi(w["result"])}</p>
-          <p class="fc-sk">{" · ".join(esc(s) for s in w.get("skills", [])[:4])}</p>
+          <p class="fc-sk">{skj(w.get("skills", [])[:4])}</p>
           <span class="fc-go"><span class="zh">看這個案例 →</span><span class="en">Read the case →</span></span>
         </div>
       </a>""")
 
     minis = "".join(
         f'<a class="mc rv" href="case/{esc(w["id"])}.html"><p class="kicker">{bi(w["kicker"])}</p>'
-        f'<h3>{bi(w["title"])}</h3><p class="mc-big"><b>{esc(w["big"]["v"])}</b>{bi(w["big"], cls="mc-l")}</p>'
+        f'<h3>{bi(w["title"])}</h3><p class="mc-big"><b>{esc_bi(w["big"])}</b>{bi(w["big"], cls="mc-l")}</p>'
         f'<span class="fc-go"><span class="zh">看這個案例 →</span><span class="en">Read the case →</span></span></a>'
         for w in more)
 
@@ -1010,9 +1045,9 @@ def home(d, orgs, caps, featured, rest, now):
                 + "".join(f'<dt><span class="zh">{zh}</span><span class="en">{en}</span></dt><dd>{bi(w[k])}</dd>'
                           for k, zh, en in sar if w.get(k))
                 + "</dl>" + notes_html(w["id"], "")
-                + (('<p class="row-sk">' + " · ".join(esc(s) for s in w["skills"]) + "</p>") if w.get("skills") else "")
+                + (('<p class="row-sk">' + skj(w["skills"]) + "</p>") if w.get("skills") else "")
                 + (('<p class="row-l">' + " · ".join(
-                    f'<a href="{esc(k["href"].replace("../", ""))}">{t(k, "zh")}</a>'
+                    f'<a href="{esc(k["href"].replace("../", ""))}">{bi(k)}</a>'
                     for k in drop_work_links(w)) + "</p>") if drop_work_links(w) else "")
                 + "</div></details>")
     rows = "".join(row(i, w) for i, w in enumerate(pool))
@@ -1048,7 +1083,7 @@ def home(d, orgs, caps, featured, rest, now):
         if not have:
             continue
         chips_sk = "".join(
-            f'<span class="sk2">{esc(s)}'
+            f'<span class="sk2">{sk(s)}'
             + (f'<i>{tally[s]}</i>' if tally[s] > 1 else "") + "</span>" for s in have)
         rows_sk.append(f'<div class="skg"><h3><span class="zh">{zh}</span>'
                        f'<span class="en">{en}</span></h3>'
@@ -1070,7 +1105,7 @@ def home(d, orgs, caps, featured, rest, now):
       <p class="hx-s">{bi(d["sub"])}</p>
       <div class="btns hx-btns">
         <a class="btn" href="work/"><span class="zh">分析筆記 →</span><span class="en">Analysis notes →</span></a>
-        <a class="btn ghost" href="https://afortunadofu-bot.github.io/celinefubrandpage/">小數據所 →</a>
+        <a class="btn ghost" href="https://afortunadofu-bot.github.io/celinefubrandpage/"><span class="zh">小數據所 →</span><span class="en">Small Data Lab →</span></a>
       </div>
     </div>
     <div class="hx-p" id="hxP"><img src="{IMG_UP}img/me-hero.jpg" alt="傅聖嵐" width="880" height="1100"></div>
@@ -1854,7 +1889,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:700;letter-spacing:-.01em}
   border-radius:3px;padding:26px;transition:border-color .18s}
 .fc:hover{border-color:var(--rule)}
 .fc-flip .fc-img{order:2}
-.fc-img img{width:100%;height:190px;object-fit:cover;object-position:top;
+.fc-img img{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;object-position:top;
   border-radius:2px;display:block;background:var(--page)}
 .fc-fig{display:flex;align-items:center}
 .fc-fig .fig{width:100%;height:auto}
@@ -2081,7 +2116,6 @@ details.row[open] .row-x::before,details.row[open] .row-x::after{background:#151
   .lang,.theme-btn{min-width:40px;min-height:40px}
   .fc{grid-template-columns:1fr;gap:18px}
   .fc-flip .fc-img{order:0}
-  .fc-img img{height:150px}
   .shots-3,.shots-2,.shots-1{grid-template-columns:minmax(0,100%)}
   .tl li{grid-template-columns:1fr}
   .tl-r,.tl-n{grid-column:1}
@@ -2121,8 +2155,8 @@ def rs_flow():
     for i in (3, 4):
         cx = 96 + i * 214
         arrows += f'<path d="M{cx} 314 L{cx} 470" class="rf-l" marker-end="url(#rfm)"/>'
-    return f"""<figure class="rf"><div class="figwrap"><p class="swipe"><span class="zh">圖可以左右滑動</span><span class="en">Swipe sideways</span></p>
-<svg viewBox="0 0 1100 560" role="img" aria-label="RelateStats 功能連動：從總覽、關係分布、趨勢分析的圖表點下去，會打開篩選過的互動對象排行，再點人進到聯絡人詳情；排行和聯絡人頁也能直接點人進詳情。">
+    from fig_en import to_en
+    svg = f"""<svg viewBox="0 0 1100 560" role="img" aria-label="RelateStats 功能連動：從總覽、關係分布、趨勢分析的圖表點下去，會打開篩選過的互動對象排行，再點人進到聯絡人詳情；排行和聯絡人頁也能直接點人進詳情。">
 <defs><marker id="rfm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" class="rf-mk"/></marker></defs>
 {g}{arrows}
 <rect x="30" y="372" width="610" height="64" rx="10" class="rf-b"/>
@@ -2133,8 +2167,23 @@ def rs_flow():
 <text x="635" y="502" class="rf-bt" text-anchor="middle">聯絡人詳情</text>
 <text x="635" y="524" class="rf-bs" text-anchor="middle">跟這個人的互動時間、訊息數、在哪些 App；改了分類標籤，關係分布的圓餅跟著變</text>
 
-</svg></div>
+</svg>"""
+    svg_en = to_en(svg).replace("rfm", "rfmE")
+    return f"""<figure class="rf"><div class="figwrap"><p class="swipe"><span class="zh">圖可以左右滑動</span><span class="en">Swipe sideways</span></p>
+<div class="zh">{svg}</div><div class="en">{svg_en}</div></div>
 <figcaption><span class="zh">照 app 原始碼裡的跳轉畫的。底部有總覽、排行、洞察、聯絡人、設定 5 個分頁。圖表都能點，點了會列出那一塊裡的人。</span><span class="en">How screens connect, drawn from the app's actual navigation code. Every chart is tappable and opens the people behind that slice.</span></figcaption></figure>"""
+
+
+def dp_tabs(cur):
+    """設計與攝影共用一個入口：頁首兩個分頁切換。"""
+    def a(href, zh, en, k):
+        on = ' aria-current="page"' if k == cur else ""
+        return f'<a href="{href}"{on}><span class="zh">{zh}</span><span class="en">{en}</span></a>'
+    return ('<style>.dp-tabs{display:inline-flex;gap:4px;padding:4px;margin:0 0 22px;border:1px solid rgba(214,177,88,.45);border-radius:999px}'
+            '.dp-tabs a{padding:7px 18px;border-radius:999px;font-size:14px;letter-spacing:.06em;color:inherit;text-decoration:none;opacity:.75}'
+            '.dp-tabs a:hover{opacity:1}.dp-tabs a[aria-current]{background:var(--gold);color:#15140f;opacity:1;font-weight:600}</style>'
+            '<nav class="dp-tabs" aria-label="設計與攝影">'
+            + a("design.html", "設計", "Design", "d") + a("photo.html", "攝影", "Photography", "p") + "</nav>")
 
 
 def design_page(d, now, featured_all=()):
@@ -2148,7 +2197,7 @@ def design_page(d, now, featured_all=()):
                  f'<p class="bn">{bi(s["note"])}</p></div>'
                  f'<div class="shots dz-g{" dz-g-sq" if s["id"] == "brand" else " dz-m"}">{figs}</div></section>')
     demos = "".join(device(x) for x in d.get("demos", []) if x.get("frame") != "phone")
-    chips = "".join(f'<span class="sk">{esc(s)}</span>' for s in ds["skills"])
+    chips = "".join(f'<span class="sk">{sk(s)}</span>' for s in ds["skills"])
     apps = "".join(
         f'<div class="ua"><div class="ua-h"><h3>{bi(a)}</h3><p>{bi(a["note"])}</p></div>'
         '<div class="shots ua-s">' + "".join(
@@ -2160,10 +2209,10 @@ def design_page(d, now, featured_all=()):
 <section class="cx">
   <div class="cx-in">
     <a class="back" href="index.html#design-teaser"><span class="zh">← 回首頁</span><span class="en">← Home</span></a>
-    <p class="cx-k"><span class="zh">設計</span><span class="en">Design</span></p>
+    {dp_tabs("d")}
     <h1 class="cx-h"><span class="zh">我也做畫面</span><span class="en">Besides spreadsheets, I make things look right</span></h1>
-    <p class="cx-l"><span class="zh">學生時期幫社團、課程和營隊做簡報、海報和貼文。現在我自己的 app 和網站，介面和上架圖也是自己做的。照片放在<a href="photo.html">攝影</a>那一頁。</span>
-      <span class="en">Decks, posters and social posts for clubs, courses and camps. Today I design the interfaces and store graphics for my own apps and sites. Photos are on the <a href="photo.html">photography</a> page.</span></p>
+    <p class="cx-l"><span class="zh">學生時期幫社團、課程和營隊做簡報、海報和貼文。現在我自己的 app 和網站，介面和上架圖也是自己做的。</span>
+      <span class="en">Decks, posters and social posts for clubs, courses and camps. Today I design the interfaces and store graphics for my own apps and sites.</span></p>
     <div class="skills"><span class="skills-h"><span class="zh">會的</span><span class="en">Skills</span></span>{chips}</div>
     <p class="dz-nav"><a href="#book"><span class="zh">平面設計</span><span class="en">Graphic design</span></a>{nav}<a href="#ui"><span class="zh">介面設計</span><span class="en">UI design</span></a></p>
   </div>
@@ -2279,11 +2328,10 @@ def photo_page(d, now, featured_all=()):
 <section class="cx">
   <div class="cx-in">
     <a class="back" href="index.html#design-teaser"><span class="zh">← 回首頁</span><span class="en">← Home</span></a>
-    <p class="cx-k"><span class="zh">攝影</span><span class="en">Photography</span></p>
+    {dp_tabs("p")}
     <h1 class="cx-h"><span class="zh">拍過的人和光</span><span class="en">People and light</span></h1>
     <p class="cx-l"><span class="zh">大學四年拍的舞台、球賽、畢業照和 MV 側拍，還有隨手拍的天空。{len(ph)} 張故意打亂排，點了可以放大。</span>
       <span class="en">{len(ph)} photos from university: stage shows, sports, portraits, a music video shoot and some landscapes. Shuffled on purpose. Click to enlarge.</span></p>
-    <p class="dz-nav"><a href="design.html"><span class="zh">看設計 →</span><span class="en">Design →</span></a></p>
   </div>
 </section>
 <main class="wrap case dz pg" id="main">
@@ -2305,6 +2353,8 @@ ARTICLES = [
     ("營運/guide/quotation-template", "小公司營運", "https://ops-helper-tw.netlify.app/guide/quotation-template/"),
     ("營運/guide/reorder-point", "小公司營運", "https://ops-helper-tw.netlify.app/guide/reorder-point/"),
 ]
+KIND_BI = {"工程實務": '<span class="zh">工程實務</span><span class="en">Construction</span>',
+           "小公司營運": '<span class="zh">小公司營運</span><span class="en">Small business</span>'}
 BLOG_CSS = """
 .bl-list{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
 .bl-list li{border-bottom:1px solid var(--line)}
@@ -2354,7 +2404,7 @@ def blog_pages(now, featured_all=()):
 <style>{HOME_CSS}{CASE_CSS}{BLOG_CSS}</style>
 <section class="cx"><div class="cx-in">
   <a class="back" href="index.html"><span class="zh">← 所有文章</span><span class="en">← All writing</span></a>
-  <p class="cx-k">{esc(kind)} · {esc(date.replace("-", "."))}</p>
+  <p class="cx-k">{KIND_BI.get(kind, esc(kind))} · {esc(date.replace("-", "."))}</p>
   <h1 class="cx-h" style="font-size:clamp(28px,4vw,44px)">{title}</h1>
 </div></section>
 <main class="wrap case" id="main"><article class="post">{art}
@@ -2362,25 +2412,26 @@ def blog_pages(now, featured_all=()):
 </article></main>
 <script>{HOME_JS}</script>"""
         out[f"{slug}.html"] = shell(title=f"{_re.sub('<[^>]+>', '', title)}｜傅聖嵐", desc=desc, body=body, depth=1, now=now, cases=featured_all)
-    lis = "".join(f'<li><a href="{s}.html"><span class="bl-k">{esc(k)}<br>{esc(d.replace("-", "."))}</span>'
+    lis = "".join(f'<li><a href="{s}.html"><span class="bl-k">{KIND_BI.get(k, esc(k))}<br>{esc(d.replace("-", "."))}</span>'
                   f'<span><h3>{t}</h3><p>{esc(ds)}</p></span></a></li>' for s, k, t, ds, d in posts)
-    notes = "".join(f'<li><a href="../{h}"><span class="bl-k">分析筆記</span><span><h3>{esc(zh)}</h3></span></a></li>'
+    notes = "".join(f'<li><a href="../{h}"><span class="bl-k"><span class="zh">程式與分析</span><span class="en">Code &amp; analysis</span></span>'
+                    f'<span><h3><span class="zh">{esc(zh)}</span><span class="en">{esc(en)}</span></h3></span></a></li>'
                     for items in NOTES.values() for h, zh, en in items)
     body = f"""
 <style>{HOME_CSS}{CASE_CSS}{BLOG_CSS}</style>
 <section class="cx"><div class="cx-in">
   <a class="back" href="../index.html"><span class="zh">← 回首頁</span><span class="en">← Home</span></a>
-  <p class="cx-k"><span class="zh">文章</span><span class="en">Writing</span></p>
+  <p class="cx-k"><span class="zh">分析筆記與文章</span><span class="en">Analysis and writing</span></p>
   <h1 class="cx-h"><span class="zh">寫下來的東西</span><span class="en">Things I wrote down</span></h1>
-  <p class="cx-l"><span class="zh">上半是寫給同行看的工程和營運教學文，下半是我自己產品的分析筆記。</span>
-    <span class="en">Two kinds: how-tos on construction and small-business operations from my day job, and analysis notes on the products I built.</span></p>
+  <p class="cx-l"><span class="zh">上面是我產品的分析筆記，查詢和程式都附在裡面。下面是寫給同行看的工程和營運教學文。</span>
+    <span class="en">Analysis notes on the products I built, with the queries and code, come first. Below are how-tos on construction and small-business operations, written in Chinese.</span></p>
 </div></section>
 <main class="wrap case" id="main">
-  <p class="bl-sec">實務文章 · {len(posts)} 篇</p><ul class="bl-list">{lis}</ul>
-  <p class="bl-sec">分析筆記 · 附查詢和程式</p><ul class="bl-list">{notes}</ul>
+  <p class="bl-sec"><span class="zh">分析筆記 · 附查詢和程式</span><span class="en">Analysis notes · with queries and code</span></p><ul class="bl-list">{notes}</ul>
+  <p class="bl-sec"><span class="zh">實務文章 · {len(posts)} 篇</span><span class="en">Articles · {len(posts)} (in Chinese)</span></p><ul class="bl-list">{lis}</ul>
 </main>
 <script>{HOME_JS}</script>"""
-    out["index.html"] = shell(title="文章｜傅聖嵐", desc="傅聖嵐寫的工程、營運實務文章和產品分析筆記。", body=body, depth=1, now=now, cases=featured_all)
+    out["index.html"] = shell(title="分析筆記與文章｜傅聖嵐", desc="傅聖嵐的產品分析筆記（附查詢和程式），以及工程、營運實務文章。", body=body, depth=1, now=now, cases=featured_all)
     return out
 
 
