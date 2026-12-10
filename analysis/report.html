@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#15140f">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;700;900&family=Noto+Sans+TC:wght@400;500;700&family=Archivo+Black&family=IBM+Plex+Mono:wght@500&display=swap">
 <style>
 :root{
   color-scheme: light;
@@ -268,6 +268,78 @@ main{counter-reset:cell}
 .stat{background:var(--card);border-radius:0}
 pre{border-radius:0;border-left:3px solid var(--axis)}
 @media (max-width:980px){.card::before{display:none}}
+
+/* ── 頁首改成跟個人網頁同一個夜色：從首頁點過來不會像換了一個網站 ── */
+:root{--gold:#e0ad3a;--night:#15140f;--cream:#f3efe6;--dim:#b3ad9f}
+html,body{overflow-x:clip}
+.top{background:var(--night);color:var(--cream);padding:40px 0 30px;
+  background-image:linear-gradient(rgba(224,173,58,.07) 1px,transparent 1px),
+  linear-gradient(90deg,rgba(224,173,58,.07) 1px,transparent 1px);background-size:22px 22px}
+.top .wrap{position:relative}
+.brand{color:var(--dim)}
+.brand:hover{color:var(--gold)}
+.eyebrow{font:500 12px/1.6 "IBM Plex Mono",var(--mono);letter-spacing:.26em;color:var(--gold)}
+.eyebrow-dot{color:#57524a}
+.nh-w{font-family:"Archivo Black",sans-serif;font-size:clamp(54px,11vw,118px);line-height:.88;
+  letter-spacing:-.015em;margin:18px 0 22px;color:var(--cream)}
+.nh-w span{display:block;overflow:hidden;padding-bottom:.04em}
+.nh-w i{display:block;font-style:normal;animation:nhUp 1s cubic-bezier(.2,.8,.2,1) both}
+.nh-w span+span i{animation-delay:.12s}
+.nh-dot{color:var(--gold);display:inline-block;cursor:pointer;outline:none}
+.nh-dot.hop{animation:nhHop .5s cubic-bezier(.3,1.8,.5,1)}
+@keyframes nhUp{from{transform:translateY(105%)}}
+@keyframes nhHop{40%{transform:translateY(-.35em) scale(1.25)}}
+.top h1{font-family:"Noto Serif TC",var(--serif);font-weight:900;font-size:clamp(26px,3.6vw,40px);line-height:1.3;
+  margin:0 0 12px;color:var(--cream)}
+.is-home .top h1{display:inline;font-size:clamp(22px,2.6vw,30px);
+  background:linear-gradient(var(--gold),var(--gold)) no-repeat 0 88%/100% .36em;padding:0 .08em;
+  animation:nhSweep .8s .8s cubic-bezier(.6,0,.2,1) both}
+.is-home .top h1+.sub{margin-top:14px}
+@keyframes nhSweep{from{background-size:0 .36em}}
+.top .sub{color:var(--dim);font-size:16px;line-height:1.85;max-width:40em}
+.top .byline{color:#7d776b;font:12px/1.6 "IBM Plex Mono",var(--mono);letter-spacing:.04em}
+.top .ctx{background:rgba(255,255,255,.03);border:1px dashed #4d4840;color:var(--dim)}
+.top .ctx a{color:var(--gold)}
+.jump{border-top:1px solid #2f2c25;gap:8px;padding-top:18px}
+.jump a{color:var(--dim);border:1px solid #3a372f;border-radius:999px;padding:5px 13px;
+  transition:border-color .2s,color .2s,background .2s}
+.jump a:hover{color:var(--gold);border-color:var(--gold)}
+.jump a.on{background:var(--gold);color:var(--night);border-color:var(--gold);font-weight:700}
+.theme{top:0;right:16px;background:transparent;border-color:#4d4840;color:var(--cream)}
+.nmq{background:var(--gold);color:var(--night);transform:rotate(-1.4deg);margin:-16px -24px 26px;position:relative;
+  z-index:2;padding:11px 0;overflow:hidden;border-block:2px solid var(--night);cursor:pointer}
+.nmq-t{display:flex;width:max-content;animation:nmq 40s linear infinite}
+.nmq.stop .nmq-t{animation-play-state:paused}
+.nmq-t span{font:15px/1 "Archivo Black",sans-serif;letter-spacing:.05em;white-space:nowrap;
+  display:flex;align-items:center;gap:22px;padding-right:22px}
+.nmq-t span::after{content:"";width:7px;height:7px;background:var(--night);transform:rotate(45deg)}
+@keyframes nmq{to{transform:translateX(-50%)}}
+/* 目錄頁的筆記卡：兩欄、大編號、滑過去會浮起來 */
+.is-home .card .case{margin:0}
+.is-home .card:has(.case){counter-reset:nt}
+.is-home .card:has(.case)>.case,.is-home .card .case+.case{margin-top:0}
+.is-home .card:has(> .case){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.is-home .card:has(> .case)>h2,.is-home .card:has(> .case)>.qno{grid-column:1/-1;margin-bottom:0}
+.case{counter-increment:nt;position:relative;overflow:hidden;border:1px solid var(--border);border-left:3px solid var(--axis);
+  transition:transform .25s cubic-bezier(.3,1.4,.5,1),border-color .2s,box-shadow .25s}
+.case::after{content:counter(nt,decimal-leading-zero);position:absolute;right:14px;bottom:4px;
+  font:44px/1 "Archivo Black",sans-serif;color:var(--gold);opacity:.16;transition:opacity .2s}
+.case:hover{transform:translateY(-3px);border-left-color:var(--gold);box-shadow:0 12px 26px -16px rgba(40,30,10,.45)}
+.case:hover::after{opacity:.5}
+.case-go{display:inline-block;transition:transform .2s}
+.case:hover .case-go{transform:translateX(5px)}
+@media (max-width:760px){.is-home .card:has(> .case){grid-template-columns:1fr}}
+/* 彩蛋 */
+.egg-t{position:fixed;left:50%;bottom:calc(36px + env(safe-area-inset-bottom));transform:translate(-50%,12px);z-index:9999;
+  max-width:min(88vw,440px);padding:11px 18px;border-radius:12px;background:var(--night);color:var(--cream);
+  border:1px solid rgba(224,173,58,.55);font:13.5px/1.55 var(--mono);text-align:center;
+  box-shadow:0 10px 30px rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s}
+.egg-t.on{opacity:1;transform:translate(-50%,0)}
+html.egg-grow .chart .bar,html.egg-grow .chart .bar-dim,html.egg-grow .chart .bar-neg{transform-box:fill-box;
+  transform-origin:0 50%;animation:eggGrow .9s cubic-bezier(.2,.8,.2,1) both}
+@keyframes eggGrow{from{transform:scaleX(0)}}
+@media (prefers-reduced-motion:reduce){.nh-w i,.is-home .top h1,.nmq-t{animation:none}}
+@media (max-width:620px){.top{padding:30px 0 26px}.nmq{margin-bottom:18px}.nmq-t span{font-size:13px}}
 </style>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-SM2LCBCC5P"></script>
 <script>
@@ -279,20 +351,22 @@ if (!/^(localhost|127\.|\[::1\])/.test(location.hostname)) {
 }
 </script>
 </head>
-<body>
+<body class="is-note">
 <div class="prog" id="prog"></div>
 <header class="top">
   <div class="wrap">
     <a class="brand" href="../">← 傅聖嵐 Fu Sheng-Lan</a>
     <p class="eyebrow">ANALYSIS NOTES<span class="eyebrow-dot">·</span>分析筆記</p>
+    
     <h1>SQL 十一題：壽星日資料</h1>
     <p class="sub">台灣生日優惠資料，用 SQL 問十一個問題</p>
-    <p class="byline">資料：壽星日 <code>offers.json</code>（最後查證 2026-11-22）＋ Google Places 門市彙總　·　工具：SQLite ＋ Python 標準庫　·　產出 2026-12-08 17:23（UTC+8）</p>
+    <p class="byline">資料：壽星日 <code>offers.json</code>（最後查證 2026-11-22）＋ Google Places 門市彙總　·　工具：SQLite ＋ Python 標準庫　·　產出 2026-12-10 14:48（UTC+8）</p>
     <p class="ctx">這頁是計算過程。<a href="../case/s-birthday.html">這個案子的背景與結果 →</a></p>
     <nav class="jump"><a href="index.html">目錄</a><a href="birthday-deals.html">壽星日</a><a href="bandary.html">Bandary</a><a href="relatestats.html">RelateStats</a><a href="ml-autofill.html">ML 預填</a><a href="venue-clusters.html">商圈聚類</a><a href="billing-forecast.html">請款預估</a><a href="sql-report.html" class="on">SQL 報告</a></nav>
     <button class="theme" type="button" aria-label="切換深淺色">◐</button>
   </div>
 </header>
+<div class="nmq" aria-hidden="true"><div class="nmq-t"><span>SQL</span><span>PYTHON</span><span>POWER BI</span><span>TABLEAU</span><span>DAX</span><span>SCIKIT-LEARN</span><span>BALLTREE</span><span>BM25</span><span>WINDOW FUNCTIONS</span><span>CASH FLOW</span><span>METRICS</span><span>SQL</span><span>PYTHON</span><span>POWER BI</span><span>TABLEAU</span><span>DAX</span><span>SCIKIT-LEARN</span><span>BALLTREE</span><span>BM25</span><span>WINDOW FUNCTIONS</span><span>CASH FLOW</span><span>METRICS</span></div></div>
 <main class="wrap">
 <section class="card">
   <p>壽星日是小數據所的其中一個 app，收台灣的生日優惠。做網站的時候只在意
@@ -580,7 +654,7 @@ select l.access,
 <section class="card" id="q5">
   <div class="qno">Q5</div>
   <h2>這些優惠是誰說的？多久沒複查了？</h2>
-  <p class="answer"><b>只有 24% 的優惠有品牌官方背書。</b>有 39% 的優惠，最好的來源只是部落格懶人包或社群貼文；其中社群貼文那 130 筆的人工複查率是 78%。複查的狀況是：186 筆從來沒查過，查過的裡面中位數是 90 天前，200 筆超過 90 天。這一節看的是資料本身可不可靠，跟優惠大不大沒關係。</p>
+  <p class="answer"><b>只有 24% 的優惠有品牌官方背書。</b>有 39% 的優惠，最好的來源只是部落格懶人包或社群貼文；其中社群貼文那 130 筆的人工複查率是 78%。複查的狀況是：186 筆從來沒查過，查過的裡面中位數是 92 天前，206 筆超過 90 天。這一節看的是資料本身可不可靠，跟優惠大不大沒關係。</p>
   <p class="caption">以「最可信來源」分組的優惠筆數</p><svg class="chart" viewBox="0 0 720 202" role="img" aria-label="優惠的最佳來源可信度分佈" preserveAspectRatio="xMidYMid meet">
 <line class="grid" x1="158.0" y1="6" x2="158.0" y2="174"/>
 <text class="tick" x="158.0" y="190" text-anchor="middle">0</text>
@@ -655,7 +729,7 @@ select tier_label,
        max(days_since_check)                                   as days_since_check
   from t
  group by tier_label, tier
- order by tier;</code></pre></details><details class="tablebox"><summary>看完整表格</summary><table class="data"><thead><tr><th>最佳來源</th><th>筆數</th><th>占比 %</th><th>複查過</th><th>複查率 %</th><th>平均面額</th><th>平均來源數</th><th>幾天沒查</th></tr></thead><tbody><tr><td>1 品牌官方</td><td>141</td><td>24.3</td><td>99</td><td>70</td><td>158</td><td>1.3</td><td>126</td></tr><tr><td>2 新聞媒體</td><td>3</td><td>0.5</td><td>3</td><td>100</td><td>473</td><td>1</td><td>126</td></tr><tr><td>3 部落格懶人包</td><td>97</td><td>16.7</td><td>85</td><td>88</td><td>187</td><td>1.1</td><td>126</td></tr><tr><td>4 社群貼文</td><td>130</td><td>22.4</td><td>102</td><td>78</td><td>205</td><td>1</td><td>126</td></tr><tr><td>未標註</td><td>14</td><td>2.4</td><td>9</td><td>64</td><td>170</td><td>1</td><td>90</td></tr><tr><td>未標註</td><td>196</td><td>33.7</td><td>89</td><td>45</td><td>158</td><td>0</td><td>113</td></tr></tbody></table></details></div>
+ order by tier;</code></pre></details><details class="tablebox"><summary>看完整表格</summary><table class="data"><thead><tr><th>最佳來源</th><th>筆數</th><th>占比 %</th><th>複查過</th><th>複查率 %</th><th>平均面額</th><th>平均來源數</th><th>幾天沒查</th></tr></thead><tbody><tr><td>1 品牌官方</td><td>141</td><td>24.3</td><td>99</td><td>70</td><td>158</td><td>1.3</td><td>128</td></tr><tr><td>2 新聞媒體</td><td>3</td><td>0.5</td><td>3</td><td>100</td><td>473</td><td>1</td><td>128</td></tr><tr><td>3 部落格懶人包</td><td>97</td><td>16.7</td><td>85</td><td>88</td><td>187</td><td>1.1</td><td>128</td></tr><tr><td>4 社群貼文</td><td>130</td><td>22.4</td><td>102</td><td>78</td><td>205</td><td>1</td><td>128</td></tr><tr><td>未標註</td><td>14</td><td>2.4</td><td>9</td><td>64</td><td>170</td><td>1</td><td>92</td></tr><tr><td>未標註</td><td>196</td><td>33.7</td><td>89</td><td>45</td><td>158</td><td>0</td><td>115</td></tr></tbody></table></details></div>
 </section>
 <section class="card" id="q6">
   <div class="qno">Q6</div>
@@ -1171,7 +1245,7 @@ select category,
   <div class="qno">Q11</div>
   <h2>哪幾筆回報失敗最多？</h2>
   <p class="answer"><b>4 筆要排進下一輪複查。</b>條件是回報三次以上、成功率低於 80%，回報太少不能下結論，一個人說失敗可能只是他那天運氣不好。整體成功率 98%，所以這張清單短是正常的。</p>
-  <p class="caption">回報三次以上、成功率低於 80% 的優惠</p><table class="data"><thead><tr><th>品牌</th><th>類別</th><th>回報數</th><th>成功率 %</th><th>收藏</th><th>最後使用</th><th>幾天前</th><th>來源層級</th></tr></thead><tbody><tr><td>LINE禮物</td><td>其他</td><td>4</td><td>50</td><td>48</td><td>2026-11-15</td><td>23</td><td>—</td></tr><tr><td>人从众厚切牛排館</td><td>餐廳</td><td>4</td><td>75</td><td>59</td><td>2026-10-14</td><td>55</td><td>1</td></tr><tr><td>235巷義大利麵</td><td>餐廳</td><td>4</td><td>75</td><td>51</td><td>2026-11-08</td><td>30</td><td>1</td></tr><tr><td>雞湯大叔</td><td>餐廳</td><td>3</td><td>67</td><td>—</td><td>2026-10-19</td><td>50</td><td>4</td></tr></tbody></table>
+  <p class="caption">回報三次以上、成功率低於 80% 的優惠</p><table class="data"><thead><tr><th>品牌</th><th>類別</th><th>回報數</th><th>成功率 %</th><th>收藏</th><th>最後使用</th><th>幾天前</th><th>來源層級</th></tr></thead><tbody><tr><td>LINE禮物</td><td>其他</td><td>4</td><td>50</td><td>48</td><td>2026-11-15</td><td>25</td><td>—</td></tr><tr><td>人从众厚切牛排館</td><td>餐廳</td><td>4</td><td>75</td><td>59</td><td>2026-10-14</td><td>57</td><td>1</td></tr><tr><td>235巷義大利麵</td><td>餐廳</td><td>4</td><td>75</td><td>51</td><td>2026-11-08</td><td>32</td><td>1</td></tr><tr><td>雞湯大叔</td><td>餐廳</td><td>3</td><td>67</td><td>—</td><td>2026-10-19</td><td>52</td><td>4</td></tr></tbody></table>
   <div class="foot"><details class="sqlbox"><summary>看這一題的 SQL<code>queries/11_offer_health.sql</code></summary><pre><code>-- Q11 哪幾筆優惠「寫得好看但用不到」？（需求面，要 --live 才有資料）
 --
 -- 使用者回報「我用過了」的時候會標成功或失敗，offer_stats 把它算成 success_rate。
@@ -1225,7 +1299,7 @@ having coalesce(d.success_rate, 100) &lt; 80
   <h2>資料限制</h2>
   <p class="answer">這份分析不能拿來說什麼，先寫在前面。</p>
   <ul class="limits">
-    <li><b>資料來源與時間。</b>優惠是 2026-12-08 從線上資料庫的公開 view
+    <li><b>資料來源與時間。</b>優惠是 2026-12-10 從線上資料庫的公開 view
       （<code>offers_public</code>）抓下來的 581 筆已核可優惠，
       最後一筆查證日 2026-11-22。沒有 fetch 的時候會退回 repo 裡的
       2026-08 快照（139 筆），頁面上的日期會跟著變。</li>
@@ -1300,6 +1374,93 @@ having coalesce(d.success_rate, 100) &lt; 80
       s.scrollBehavior = "auto"; scrollTo(0, y); s.scrollBehavior = b;
     }
   } catch (err) {}
+})();
+</script>
+<div class="egg-t" id="eggT" role="status" aria-live="polite"></div>
+<script>
+(function () {
+  var EN = /\/en\//.test(location.pathname) || document.documentElement.lang === "en";
+  var still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var T = document.getElementById("eggT"), tm;
+  function say(zh, en) {
+    T.textContent = EN ? en : zh; T.classList.add("on");
+    clearTimeout(tm); tm = setTimeout(function () { T.classList.remove("on"); }, 3400);
+  }
+  // 1. console
+  try {
+    console.log("%cSELECT * FROM visitors WHERE opened_devtools = 1;", "font:600 14px monospace;color:#e0ad3a");
+    console.log(EN ? "→ 1 row. Hi. Every chart here is plain SVG written by Python. Try notebook()."
+                   : "→ 1 row。嗨。這裡每張圖都是 Python 直接寫出來的 SVG，沒有圖表套件。打 notebook() 試試。");
+    var n = 0;
+    window.notebook = function () {
+      var m = [["In [1]: 執行完畢。結果跟上次一樣，因為資料沒變。", "In [1]: done. Same result as last time, because the data didn't change."],
+               ["In [2]: 還是一樣。這叫可重現。", "In [2]: still the same. That's called reproducible."],
+               ["In [3]: Kernel 想休息了。", "In [3]: the kernel would like a break."]][Math.min(n++, 2)];
+      say(m[0], m[1]); return EN ? m[1] : m[0];
+    };
+  } catch (e) {}
+  // 2. 在頁面上打字
+  var buf = "", words = {
+    "null": ["NULL 不等於 NULL。這是 SQL 裡最誠實的一句話。", "NULL does not equal NULL. The most honest line in SQL."],
+    "regress": ["相關不等於因果。（經濟系畢業的人每天要講一次）", "Correlation is not causation. (Economics grads say this daily.)"],
+    "pvalue": ["p = 0.049。我們都知道你在想什麼。", "p = 0.049. We all know what you're thinking."],
+    "vlookup": ["這裡用 JOIN。VLOOKUP 已經退休了，祝它幸福。", "We use JOIN here. VLOOKUP has retired. Wish it well."],
+    "dax": ["CALCULATE() 又改了一次篩選條件。", "CALCULATE() just changed the filter context again."],
+    "excel": ["Ctrl+Z 救不了人生，但救得了試算表。", "Ctrl+Z can't fix life, but it fixes spreadsheets."]
+  };
+  addEventListener("keydown", function (e) {
+    var tg = e.target, tag = tg && tg.tagName;
+    if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || (tg && tg.isContentEditable)) return;
+    if (e.key === "Enter" && e.shiftKey) { say("Cell 已執行（其實這是網頁）。", "Cell executed. (It's a web page, really.)"); return; }
+    if (e.ctrlKey || e.metaKey || e.altKey || !e.key || e.key.length !== 1) return;
+    buf = (buf + e.key.toLowerCase()).slice(-10);
+    for (var w in words) if (buf.slice(-w.length) === w) { buf = ""; say(words[w][0], words[w][1]); }
+  });
+  // 3. 標題的句號連點
+  var dot = document.querySelector(".nh-dot"), dc = 0;
+  if (dot) { dot.parentNode.parentNode.parentNode.removeAttribute("aria-hidden");
+    dot.setAttribute("role", "button"); dot.setAttribute("tabindex", "0"); dot.setAttribute("aria-label", EN ? "a full stop" : "句號");
+    function hit() {
+      dot.classList.remove("hop"); void dot.offsetWidth; dot.classList.add("hop");
+      if (++dc === 5) { dc = 0; say("這是句號，不是小數點。四捨五入也不會變成 1。", "It's a full stop, not a decimal point. Rounding won't make it 1."); }
+    }
+    dot.addEventListener("click", hit);
+    dot.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); hit(); } });
+  }
+  // 4. 讀到最底（一次就好）
+  var done = false;
+  addEventListener("scroll", function () {
+    if (done) return;
+    var h = document.documentElement;
+    if (h.scrollHeight > h.clientHeight * 2 && h.scrollTop + h.clientHeight >= h.scrollHeight - 6) {
+      done = true; say("你讀完一整份分析筆記了。比大部分面試官認真。", "You read a whole analysis note. More than most interviewers do.");
+    }
+  }, { passive: true });
+  // 5. 要列印
+  addEventListener("beforeprint", function () { say("要印出來？印履歷就好，比較省紙。", "Printing? The résumé is shorter."); });
+  // 6. 跑馬燈點一下就停，再點一下繼續
+  var mq = document.querySelector(".nmq");
+  if (mq) mq.addEventListener("click", function () {
+    mq.classList.toggle("stop");
+    if (mq.classList.contains("stop")) say("暫停了。資料不會跑掉。", "Paused. The data isn't going anywhere.");
+  });
+  // 7. 快速連按深淺色
+  var tb = document.querySelector(".theme"), tc = [];
+  if (tb) tb.addEventListener("click", function () {
+    var t = Date.now(); tc = tc.filter(function (x) { return t - x < 3000; }); tc.push(t);
+    if (tc.length === 6) { tc = []; say("深色模式不會讓 p 值變小。", "Dark mode won't shrink your p-value."); }
+  });
+  // 8. 上上下下左右左右 B A：所有長條圖往上長一次
+  var K = ["ArrowUp","ArrowUp","ArrowDown","ArrowDown","ArrowLeft","ArrowRight","ArrowLeft","ArrowRight","b","a"], ki = 0;
+  addEventListener("keydown", function (e) {
+    var k = e.key && e.key.length === 1 ? e.key.toLowerCase() : e.key;
+    ki = (k === K[ki]) ? ki + 1 : (k === K[0] ? 1 : 0);
+    if (ki === K.length) {
+      ki = 0;
+      if (!still) { document.documentElement.classList.remove("egg-grow"); void document.body.offsetWidth; document.documentElement.classList.add("egg-grow"); }
+      say("全部長條圖重新長一次。數字沒變，只是比較有精神。", "Every bar grows again. Same numbers, more energy.");
+    }
+  });
 })();
 </script>
 </body></html>

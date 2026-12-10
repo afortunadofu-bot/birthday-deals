@@ -99,5 +99,7 @@
 "<b>這份報告不含漏斗與回訪。</b>「到站 → 點開 → 外連 → 回報」這條路徑\n      與隔年的回訪率，要用管理員限定的事件表才算得出來，不在這份公開報告的範圍。": "<b>No funnel or return rate.</b> The visit → open → outbound → report path and next-year return rate need the admin-only event table and are outside this public report.",
 "<b>門市資料只蓋到 117 個品牌。</b>Google Places 那份是 2026-09 抓的，\n      之後新增的品牌沒有門市數，所以 Q7 的散佈圖只有那批老品牌。": "<b>Store data only covers 117 brands.</b> The Google Places pull is from 2026-09, so brands added later have no store counts and the Q7 scatter only shows the older set.",
 "<b>縣市覆蓋沒有按人口標準化。</b>手上沒有可引用的人口資料，所以先不換算。": "<b>City coverage isn't normalised by population.</b> I don't have citable population data, so it's left as raw counts.",
-"壽星日的產品分析案例：指標框架、供給面分析、資料治理、成本分析與決策紀錄。": "Product analysis of Birthday Deals: metric framework, supply analysis, data governance, cost analysis and a decision log."
+"壽星日的產品分析案例：指標框架、供給面分析、資料治理、成本分析與決策紀錄。": "Product analysis of Birthday Deals: metric framework, supply analysis, data governance, cost analysis and a decision log.",
+"<a class=\"live-btn\" href=\"https://birthdaydeals.celine-fu-work.workers.dev/\">開啟線上產品 ↗</a>　2026-08 開站，154 個版本　·　角色：企劃／開發／分析　·　更新 2026-12-10": "<a class=\"live-btn\" href=\"https://birthdaydeals.celine-fu-work.workers.dev/\">Open the live product ↗</a> Launched 2026-08, 154 releases · role: planning, development, analysis · updated 2026-12-10",
+"18 天": "18 days"
 }

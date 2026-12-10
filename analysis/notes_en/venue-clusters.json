@@ -65,5 +65,6 @@
 "<b>郊區購物中心另外處理。</b>那 30 個對不上的不要硬塞進密度分群，\n      用 OSM 的 mall 標籤直接建一個點。": "<b>Handle suburban malls separately.</b> Don't force the 30 misses into density clustering; create a point for each from the OSM mall tag.",
 "店家資料來自 OpenStreetMap（© OpenStreetMap contributors，ODbL），\n    由好康地圖的 <code>crawler/osm_stores.py</code> 抓取；這一頁只放彙總與群中心，\n    不重新散布原始資料。程式在 <code>geo/</code>。": "Store data is from OpenStreetMap (© OpenStreetMap contributors, ODbL), fetched by Deals Map's <code>crawler/osm_stores.py</code>. This page shows only summaries and cluster centres and doesn't redistribute the raw data. Code is in <code>geo/</code>.",
 "用 DBSCAN 在 21,209 家店的座標上自動長出商圈，以 148 個人工商圈驗收，並比較 BallTree 與暴力法的效能。": "Finding shopping districts with DBSCAN on 21,209 store coordinates, validated against 148 hand-drawn districts, with a BallTree vs brute-force benchmark.",
-"自動比人工多找到幾個商圈": "How many more districts automation found than manual work"
+"自動比人工多找到幾個商圈": "How many more districts automation found than manual work",
+"資料：OpenStreetMap 店家 21,209 家（ODbL）＋壽星日人工商圈 148 個　·　更新 2026-12-10": "Data: 21,209 OpenStreetMap shops (ODbL) + 148 hand-drawn Birthday Deals districts · updated 2026-12-10"
 }

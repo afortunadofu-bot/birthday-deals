@@ -13,7 +13,10 @@ html.egg-disco body{animation:eggDisco .25s linear 8}
 @keyframes eggDisco{to{filter:hue-rotate(360deg)}}
 .egg-cake{position:fixed;top:-40px;z-index:9998;font-size:26px;pointer-events:none;animation:eggFall linear forwards}
 @keyframes eggFall{to{transform:translateY(110vh) rotate(540deg)}}
-@media (prefers-reduced-motion:reduce){html.egg-flip body,html.egg-unflip body{transition:none}html.egg-disco body{animation:none}.egg-cake{display:none}}
+.egg-flash{position:fixed;inset:0;background:#fff;z-index:9998;pointer-events:none;animation:eggFlash .6s ease-out forwards}
+@keyframes eggFlash{from{opacity:.95}to{opacity:0}}
+html.egg-gray body{filter:grayscale(1) contrast(.9);transition:filter .4s}
+@media (prefers-reduced-motion:reduce){html.egg-flip body,html.egg-unflip body{transition:none}html.egg-disco body{animation:none}.egg-cake,.egg-flash{display:none}}
 </style>
 <script>
 (function () {
@@ -51,7 +54,12 @@ html.egg-disco body{animation:eggDisco .25s linear 8}
     "hire": ["收到。履歷在最下面，中英文 PDF 都有。", "Noted. Résumé PDFs are at the bottom, in both languages."],
     "cake": ["生日快樂（不管今天是不是你生日）", "Happy birthday (whether or not it is today)"],
     "excel": ["Ctrl+Z 救不了人生，但救得了試算表。", "Ctrl+Z can't fix life, but it fixes spreadsheets."],
-    "hello": ["哈囉。這裡只有我跟一堆作品。", "Hello. It's just me and a lot of work here."]
+    "hello": ["哈囉。這裡只有我跟一堆作品。", "Hello. It's just me and a lot of work here."],
+    "figma": ["Figma 檔在另一台電腦裡。這台只有程式碼。", "The Figma files live on another computer. This one only has code."],
+    "coffee": ["續命成功。", "Refuelled."],
+    "cheese": ["喀嚓。", "Click."],
+    "42": ["答案是 42。問題是什麼，要先開需求會議。", "The answer is 42. The question needs a requirements meeting."],
+    "boss": ["已切換成認真上班模式。（其實什麼都沒變）", "Switched to serious work mode. (Nothing changed.)"]
   };
   addEventListener("keydown", function (e) {
     var tg = e.target, tag = tg && tg.tagName;
@@ -71,6 +79,9 @@ html.egg-disco body{animation:eggDisco .25s linear 8}
       for (var w in words) if (buf.slice(-w.length) === w) {
         buf = ""; say(words[w][0], words[w][1]);
         if (w === "cake") rain("🎂", 18);
+        if (w === "coffee") rain("☕", 12);
+        if (w === "cheese") flash();
+        if (w === "boss") { var hh = document.documentElement; hh.classList.add("egg-gray"); setTimeout(function () { hh.classList.remove("egg-gray"); }, 2600); }
         if (w === "hire") { var c = document.getElementById("contact"); if (c) c.scrollIntoView({ behavior: still ? "auto" : "smooth" }); }
       }
     }
@@ -126,5 +137,48 @@ html.egg-disco body{animation:eggDisco .25s linear 8}
   }
   ["scroll", "pointerdown", "keydown", "touchstart"].forEach(function (ev) { addEventListener(ev, poke, { passive: true }); });
   poke();
+
+  // 10. 相機快門：白光閃一下
+  function flash() {
+    if (still) return;
+    var f = document.createElement("div"); f.className = "egg-flash"; document.body.appendChild(f);
+    setTimeout(function () { f.remove(); }, 700);
+  }
+
+  // 11. 首頁大頭照連點五下
+  var me = document.querySelector(".hx-p img"), mc = 0, mt;
+  if (me) me.addEventListener("click", function () {
+    mc++; clearTimeout(mt); mt = setTimeout(function () { mc = 0; }, 1500);
+    if (mc === 5) { mc = 0; flash(); say("本人話比照片多。", "I talk more than this photo suggests."); }
+  });
+
+  // 12. 平面設計冊子翻到最後還在翻
+  var fb = document.getElementById("fb"), fe = 0;
+  if (fb) fb.addEventListener("click", function (e) {
+    var nx = fb.querySelector(".fb-next");
+    if (nx && nx.disabled && e.target.closest(".fb-r,.fb-next")) {
+      say(["沒有了，再翻就是封底。", "封底也沒有東西。", "好吧，你很喜歡翻書。"][Math.min(fe++, 2)], "That's the last page.");
+    }
+  });
+
+  // 13. 攝影頁：放大看了十張
+  var seen = {};
+  document.querySelectorAll(".pg-ch img").forEach(function (im) {
+    im.addEventListener("click", function () {
+      seen[im.src] = 1;
+      if (Object.keys(seen).length === 10) { flash(); say("你已經放大看了十張。謝謝，攝影的人很開心。", "Ten photos opened. The photographer is pleased."); }
+    });
+  });
+
+  // 14. 要列印
+  addEventListener("beforeprint", function () { say("要印的話，最下面有履歷 PDF，比較省紙。", "Printing? The résumé PDF at the bottom uses less paper."); });
+
+  // 15. 連續一直往下捲很快（一次就好）
+  var fastY = scrollY, fastT = Date.now(), fasted = false;
+  addEventListener("scroll", function () {
+    if (fasted) return;
+    var n = Date.now(), dy = Math.abs(scrollY - fastY), dt = n - fastT;
+    if (dt > 400) { if (dy / dt > 9) { fasted = true; say("慢一點，作品不會跑掉。", "Slow down. The work isn't going anywhere."); } fastY = scrollY; fastT = n; }
+  }, { passive: true });
 })();
 </script>"""

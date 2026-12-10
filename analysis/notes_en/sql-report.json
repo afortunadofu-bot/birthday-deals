@@ -238,5 +238,10 @@
 "235巷義大利麵": "235巷義大利麵",
 "LINE禮物": "LINE禮物",
 "人从众厚切牛排館": "人从众厚切牛排館",
-"雞湯大叔": "雞湯大叔"
+"雞湯大叔": "雞湯大叔",
+"資料：壽星日 <code>offers.json</code>（最後查證 2026-11-22）＋ Google Places 門市彙總　·　工具：SQLite ＋ Python 標準庫　·　產出 2026-12-10 14:09（UTC+8）": "Data: Birthday Deals <code>offers.json</code> (last verified 2026-11-22) + Google Places store counts · Tools: SQLite + Python standard library · Generated 2026-12-10 14:09 (UTC+8)",
+"<b>只有 24% 的優惠有品牌官方背書。</b>有 39% 的優惠，最好的來源只是部落格懶人包或社群貼文；其中社群貼文那 130 筆的人工複查率是 78%。複查的狀況是：186 筆從來沒查過，查過的裡面中位數是 92 天前，206 筆超過 90 天。這一節看的是資料本身可不可靠，跟優惠大不大沒關係。": "<b>Only 24% of offers are backed by the brand itself.</b> For 39%, the best source is a blog roundup or a social post; the 130 backed only by social posts have a 78% manual re-check rate. On re-checks: 186 have never been checked, the median for the rest is 92 days ago, and 206 are over 90 days. This section is about whether the data is reliable, not how big the offers are.",
+"<b>資料來源與時間。</b>優惠是 2026-12-10 從線上資料庫的公開 view\n      （<code>offers_public</code>）抓下來的 581 筆已核可優惠，\n      最後一筆查證日 2026-11-22。沒有 fetch 的時候會退回 repo 裡的\n      2026-08 快照（139 筆），頁面上的日期會跟著變。": "<b>Source and timing.</b> The offers are 581 approved offers pulled on 2026-12-10 from the live database's public view (<code>offers_public</code>), last verified 2026-11-22. Without a fetch it falls back to the 2026-08 snapshot in the repo (139 offers), and the dates on the page change accordingly.",
+"資料：壽星日 <code>offers.json</code>（最後查證 2026-11-22）＋ Google Places 門市彙總　·　工具：SQLite ＋ Python 標準庫　·　產出 2026-12-10 14:10（UTC+8）": "Data: Birthday Deals <code>offers.json</code> (last verified 2026-11-22) + Google Places store counts · Tools: SQLite + Python standard library · Generated 2026-12-10 14:10 (UTC+8)",
+"資料：壽星日 <code>offers.json</code>（最後查證 2026-11-22）＋ Google Places 門市彙總　·　工具：SQLite ＋ Python 標準庫　·　產出 2026-12-10 14:48（UTC+8）": "Data: Birthday Deals <code>offers.json</code> (last verified 2026-11-22) + Google Places store counts · Tools: SQLite + Python standard library · Generated 2026-12-10 14:48 (UTC+8)"
 }

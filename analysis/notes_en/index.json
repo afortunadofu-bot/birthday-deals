@@ -69,5 +69,9 @@
 "小數據所品牌頁": "Small Data Office brand page",
 "好康地圖（線上站）": "Deals Map (live site)",
 "這個站的原始碼": "Source code for this site",
-"傅聖嵐的分析筆記：壽星日、Bandary、RelateStats、商圈分群、文字分類、請款預估的 SQL、模型與圖表。": "Fu Sheng-Lan's analysis notes: SQL, models and charts for Birthday Deals, Bandary, RelateStats, district clustering, text classification and billing forecasts."
+"傅聖嵐的分析筆記：壽星日、Bandary、RelateStats、商圈分群、文字分類、請款預估的 SQL、模型與圖表。": "Fu Sheng-Lan's analysis notes: SQL, models and charts for Birthday Deals, Bandary, RelateStats, district clustering, text classification and billing forecasts.",
+"我拿自己的產品和工作上的工程案跑過的分析。SQL 和程式都附上。": "Analyses I ran on my own products and on construction projects from work. The SQL and code are included.",
+"內容更新 2026-12-10": "Updated 2026-12-10",
+"這裡只放計算。每個案子的來龍去脈在<a href=\"../\">個人網頁</a>。": "This is just the working. The story behind each project is on my <a href=\"../\">portfolio</a>.",
+"我下班做了三個產品：生日優惠網站「壽星日」、聽團記錄 App「Bandary」、\n    不連網的社交分析 App「RelateStats」。這裡用它們的真實資料做分析，另外兩份用的是工作上的工程案。": "After work I built three products: Birthday Deals (a birthday-offer site), Bandary (a gig-logging app) and RelateStats (an offline social-stats app). The notes here use their real data. Two more use construction projects from my job."
 }

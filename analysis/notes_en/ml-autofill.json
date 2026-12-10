@@ -62,5 +62,6 @@
 "完整的限制與不該拿它做什麼，寫在\n    <a href=\"https://github.com/afortunadofu-bot/birthday-deals/blob/main/ml/MODEL_CARD.md\">model\n    card</a>。程式在 <code>ml/</code>：<code>dataset.py</code>、<code>train.py</code>、\n    <code>predict.py</code>，裝好 scikit-learn 就能重跑。": "Full limitations and what not to use it for are in the <a href=\"https://github.com/afortunadofu-bot/birthday-deals/blob/main/ml/MODEL_CARD.md\">model card</a>. Code is in <code>ml/</code>: <code>dataset.py</code>, <code>train.py</code> and <code>predict.py</code>. Install scikit-learn and it reruns.",
 "用 581 筆已標註的生日優惠訓練文字分類器，做投稿審核的欄位預填；含 baseline 對照、信心門檻與覆蓋率取捨、兩個消融實驗。": "A text classifier trained on 581 labelled birthday offers to prefill fields for submission review, with a baseline, the confidence-threshold vs coverage trade-off and two ablation experiments.",
 "三個任務比 baseline 進步多少": "How much each task beats the baseline",
-"覆蓋率與準確率的取捨": "Coverage vs accuracy trade-off"
+"覆蓋率與準確率的取捨": "Coverage vs accuracy trade-off",
+"資料 575 筆　·　scikit-learn ＋ 五折交叉驗證　·　更新 2026-12-10": "575 records · scikit-learn + 5-fold cross-validation · updated 2026-12-10"
 }

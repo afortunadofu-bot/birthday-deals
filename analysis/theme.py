@@ -138,9 +138,10 @@ def page(*, filename, title, lead, meta, body, desc=""):
         return f'<a href="{esc(href)}"{on}>{esc(text)}</a>'
 
     nav = "".join(nav_item(h, t) for h, t in NAV)
+    big = ('<p class="nh-w" aria-hidden="true"><span><i>ANALYSIS</i></span>'
+           '<span><i>NOTES<b class="nh-dot">.</b></i></span></p>') if filename == "index.html" else ""
     if filename == "index.html":
-        ctx = ('<p class="ctx">這裡放的是計算過程。每個案子的背景、我做了什麼、結果，'
-               '寫在<a href="../">個人網頁</a>。</p>')
+        ctx = '<p class="ctx">這裡只放計算。每個案子的來龍去脈在<a href="../">個人網頁</a>。</p>'
     elif filename in BACK:
         ctx = (f'<p class="ctx">這頁是計算過程。<a href="{BACK[filename]}">'
                '這個案子的背景與結果 →</a></p>')
@@ -157,16 +158,17 @@ def page(*, filename, title, lead, meta, body, desc=""):
 <meta name="theme-color" content="#15140f">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;700;900&family=Noto+Sans+TC:wght@400;500;700&family=Archivo+Black&family=IBM+Plex+Mono:wght@500&display=swap">
 <style>{CSS}</style>
 {GA_SNIPPET}
 </head>
-<body>
+<body class="{"is-home" if filename == "index.html" else "is-note"}">
 <div class="prog" id="prog"></div>
 <header class="top">
   <div class="wrap">
     <a class="brand" href="../">← 傅聖嵐 Fu Sheng-Lan</a>
     <p class="eyebrow">ANALYSIS NOTES<span class="eyebrow-dot">·</span>分析筆記</p>
+    {big}
     <h1>{esc(title)}</h1>
     <p class="sub">{lead}</p>
     <p class="byline">{meta}</p>
@@ -175,6 +177,7 @@ def page(*, filename, title, lead, meta, body, desc=""):
     <button class="theme" type="button" aria-label="切換深淺色">◐</button>
   </div>
 </header>
+<div class="nmq" aria-hidden="true"><div class="nmq-t">{MARQUEE}</div></div>
 <main class="wrap">
 {body}
 </main>
@@ -209,7 +212,102 @@ def page(*, filename, title, lead, meta, body, desc=""):
 }})();
 </script>
 {BACK_JS}
+{NOTES_EGG}
 </body></html>"""
+
+
+_TOOLS = ["SQL", "PYTHON", "POWER BI", "TABLEAU", "DAX", "SCIKIT-LEARN", "BALLTREE", "BM25",
+          "WINDOW FUNCTIONS", "CASH FLOW", "METRICS"]
+MARQUEE = "".join(f"<span>{t}</span>" for t in _TOOLS) * 2
+
+# 分析筆記專用的彩蛋。英文頁（work/en/）是把中文頁翻過去的，script 不會被翻，所以這裡自己判斷語言。
+NOTES_EGG = r"""<div class="egg-t" id="eggT" role="status" aria-live="polite"></div>
+<script>
+(function () {
+  var EN = /\/en\//.test(location.pathname) || document.documentElement.lang === "en";
+  var still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var T = document.getElementById("eggT"), tm;
+  function say(zh, en) {
+    T.textContent = EN ? en : zh; T.classList.add("on");
+    clearTimeout(tm); tm = setTimeout(function () { T.classList.remove("on"); }, 3400);
+  }
+  // 1. console
+  try {
+    console.log("%cSELECT * FROM visitors WHERE opened_devtools = 1;", "font:600 14px monospace;color:#e0ad3a");
+    console.log(EN ? "→ 1 row. Hi. Every chart here is plain SVG written by Python. Try notebook()."
+                   : "→ 1 row。嗨。這裡每張圖都是 Python 直接寫出來的 SVG，沒有圖表套件。打 notebook() 試試。");
+    var n = 0;
+    window.notebook = function () {
+      var m = [["In [1]: 執行完畢。結果跟上次一樣，因為資料沒變。", "In [1]: done. Same result as last time, because the data didn't change."],
+               ["In [2]: 還是一樣。這叫可重現。", "In [2]: still the same. That's called reproducible."],
+               ["In [3]: Kernel 想休息了。", "In [3]: the kernel would like a break."]][Math.min(n++, 2)];
+      say(m[0], m[1]); return EN ? m[1] : m[0];
+    };
+  } catch (e) {}
+  // 2. 在頁面上打字
+  var buf = "", words = {
+    "null": ["NULL 不等於 NULL。這是 SQL 裡最誠實的一句話。", "NULL does not equal NULL. The most honest line in SQL."],
+    "regress": ["相關不等於因果。（經濟系畢業的人每天要講一次）", "Correlation is not causation. (Economics grads say this daily.)"],
+    "pvalue": ["p = 0.049。我們都知道你在想什麼。", "p = 0.049. We all know what you're thinking."],
+    "vlookup": ["這裡用 JOIN。VLOOKUP 已經退休了，祝它幸福。", "We use JOIN here. VLOOKUP has retired. Wish it well."],
+    "dax": ["CALCULATE() 又改了一次篩選條件。", "CALCULATE() just changed the filter context again."],
+    "excel": ["Ctrl+Z 救不了人生，但救得了試算表。", "Ctrl+Z can't fix life, but it fixes spreadsheets."]
+  };
+  addEventListener("keydown", function (e) {
+    var tg = e.target, tag = tg && tg.tagName;
+    if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || (tg && tg.isContentEditable)) return;
+    if (e.key === "Enter" && e.shiftKey) { say("Cell 已執行（其實這是網頁）。", "Cell executed. (It's a web page, really.)"); return; }
+    if (e.ctrlKey || e.metaKey || e.altKey || !e.key || e.key.length !== 1) return;
+    buf = (buf + e.key.toLowerCase()).slice(-10);
+    for (var w in words) if (buf.slice(-w.length) === w) { buf = ""; say(words[w][0], words[w][1]); }
+  });
+  // 3. 標題的句號連點
+  var dot = document.querySelector(".nh-dot"), dc = 0;
+  if (dot) { dot.parentNode.parentNode.parentNode.removeAttribute("aria-hidden");
+    dot.setAttribute("role", "button"); dot.setAttribute("tabindex", "0"); dot.setAttribute("aria-label", EN ? "a full stop" : "句號");
+    function hit() {
+      dot.classList.remove("hop"); void dot.offsetWidth; dot.classList.add("hop");
+      if (++dc === 5) { dc = 0; say("這是句號，不是小數點。四捨五入也不會變成 1。", "It's a full stop, not a decimal point. Rounding won't make it 1."); }
+    }
+    dot.addEventListener("click", hit);
+    dot.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); hit(); } });
+  }
+  // 4. 讀到最底（一次就好）
+  var done = false;
+  addEventListener("scroll", function () {
+    if (done) return;
+    var h = document.documentElement;
+    if (h.scrollHeight > h.clientHeight * 2 && h.scrollTop + h.clientHeight >= h.scrollHeight - 6) {
+      done = true; say("你讀完一整份分析筆記了。比大部分面試官認真。", "You read a whole analysis note. More than most interviewers do.");
+    }
+  }, { passive: true });
+  // 5. 要列印
+  addEventListener("beforeprint", function () { say("要印出來？印履歷就好，比較省紙。", "Printing? The résumé is shorter."); });
+  // 6. 跑馬燈點一下就停，再點一下繼續
+  var mq = document.querySelector(".nmq");
+  if (mq) mq.addEventListener("click", function () {
+    mq.classList.toggle("stop");
+    if (mq.classList.contains("stop")) say("暫停了。資料不會跑掉。", "Paused. The data isn't going anywhere.");
+  });
+  // 7. 快速連按深淺色
+  var tb = document.querySelector(".theme"), tc = [];
+  if (tb) tb.addEventListener("click", function () {
+    var t = Date.now(); tc = tc.filter(function (x) { return t - x < 3000; }); tc.push(t);
+    if (tc.length === 6) { tc = []; say("深色模式不會讓 p 值變小。", "Dark mode won't shrink your p-value."); }
+  });
+  // 8. 上上下下左右左右 B A：所有長條圖往上長一次
+  var K = ["ArrowUp","ArrowUp","ArrowDown","ArrowDown","ArrowLeft","ArrowRight","ArrowLeft","ArrowRight","b","a"], ki = 0;
+  addEventListener("keydown", function (e) {
+    var k = e.key && e.key.length === 1 ? e.key.toLowerCase() : e.key;
+    ki = (k === K[ki]) ? ki + 1 : (k === K[0] ? 1 : 0);
+    if (ki === K.length) {
+      ki = 0;
+      if (!still) { document.documentElement.classList.remove("egg-grow"); void document.body.offsetWidth; document.documentElement.classList.add("egg-grow"); }
+      say("全部長條圖重新長一次。數字沒變，只是比較有精神。", "Every bar grows again. Same numbers, more energy.");
+    }
+  });
+})();
+</script>"""
 
 
 CSS = """
@@ -470,4 +568,76 @@ main{counter-reset:cell}
 .stat{background:var(--card);border-radius:0}
 pre{border-radius:0;border-left:3px solid var(--axis)}
 @media (max-width:980px){.card::before{display:none}}
+
+/* ── 頁首改成跟個人網頁同一個夜色：從首頁點過來不會像換了一個網站 ── */
+:root{--gold:#e0ad3a;--night:#15140f;--cream:#f3efe6;--dim:#b3ad9f}
+html,body{overflow-x:clip}
+.top{background:var(--night);color:var(--cream);padding:40px 0 30px;
+  background-image:linear-gradient(rgba(224,173,58,.07) 1px,transparent 1px),
+  linear-gradient(90deg,rgba(224,173,58,.07) 1px,transparent 1px);background-size:22px 22px}
+.top .wrap{position:relative}
+.brand{color:var(--dim)}
+.brand:hover{color:var(--gold)}
+.eyebrow{font:500 12px/1.6 "IBM Plex Mono",var(--mono);letter-spacing:.26em;color:var(--gold)}
+.eyebrow-dot{color:#57524a}
+.nh-w{font-family:"Archivo Black",sans-serif;font-size:clamp(54px,11vw,118px);line-height:.88;
+  letter-spacing:-.015em;margin:18px 0 22px;color:var(--cream)}
+.nh-w span{display:block;overflow:hidden;padding-bottom:.04em}
+.nh-w i{display:block;font-style:normal;animation:nhUp 1s cubic-bezier(.2,.8,.2,1) both}
+.nh-w span+span i{animation-delay:.12s}
+.nh-dot{color:var(--gold);display:inline-block;cursor:pointer;outline:none}
+.nh-dot.hop{animation:nhHop .5s cubic-bezier(.3,1.8,.5,1)}
+@keyframes nhUp{from{transform:translateY(105%)}}
+@keyframes nhHop{40%{transform:translateY(-.35em) scale(1.25)}}
+.top h1{font-family:"Noto Serif TC",var(--serif);font-weight:900;font-size:clamp(26px,3.6vw,40px);line-height:1.3;
+  margin:0 0 12px;color:var(--cream)}
+.is-home .top h1{display:inline;font-size:clamp(22px,2.6vw,30px);
+  background:linear-gradient(var(--gold),var(--gold)) no-repeat 0 88%/100% .36em;padding:0 .08em;
+  animation:nhSweep .8s .8s cubic-bezier(.6,0,.2,1) both}
+.is-home .top h1+.sub{margin-top:14px}
+@keyframes nhSweep{from{background-size:0 .36em}}
+.top .sub{color:var(--dim);font-size:16px;line-height:1.85;max-width:40em}
+.top .byline{color:#7d776b;font:12px/1.6 "IBM Plex Mono",var(--mono);letter-spacing:.04em}
+.top .ctx{background:rgba(255,255,255,.03);border:1px dashed #4d4840;color:var(--dim)}
+.top .ctx a{color:var(--gold)}
+.jump{border-top:1px solid #2f2c25;gap:8px;padding-top:18px}
+.jump a{color:var(--dim);border:1px solid #3a372f;border-radius:999px;padding:5px 13px;
+  transition:border-color .2s,color .2s,background .2s}
+.jump a:hover{color:var(--gold);border-color:var(--gold)}
+.jump a.on{background:var(--gold);color:var(--night);border-color:var(--gold);font-weight:700}
+.theme{top:0;right:16px;background:transparent;border-color:#4d4840;color:var(--cream)}
+.nmq{background:var(--gold);color:var(--night);transform:rotate(-1.4deg);margin:-16px -24px 26px;position:relative;
+  z-index:2;padding:11px 0;overflow:hidden;border-block:2px solid var(--night);cursor:pointer}
+.nmq-t{display:flex;width:max-content;animation:nmq 40s linear infinite}
+.nmq.stop .nmq-t{animation-play-state:paused}
+.nmq-t span{font:15px/1 "Archivo Black",sans-serif;letter-spacing:.05em;white-space:nowrap;
+  display:flex;align-items:center;gap:22px;padding-right:22px}
+.nmq-t span::after{content:"";width:7px;height:7px;background:var(--night);transform:rotate(45deg)}
+@keyframes nmq{to{transform:translateX(-50%)}}
+/* 目錄頁的筆記卡：兩欄、大編號、滑過去會浮起來 */
+.is-home .card .case{margin:0}
+.is-home .card:has(.case){counter-reset:nt}
+.is-home .card:has(.case)>.case,.is-home .card .case+.case{margin-top:0}
+.is-home .card:has(> .case){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.is-home .card:has(> .case)>h2,.is-home .card:has(> .case)>.qno{grid-column:1/-1;margin-bottom:0}
+.case{counter-increment:nt;position:relative;overflow:hidden;border:1px solid var(--border);border-left:3px solid var(--axis);
+  transition:transform .25s cubic-bezier(.3,1.4,.5,1),border-color .2s,box-shadow .25s}
+.case::after{content:counter(nt,decimal-leading-zero);position:absolute;right:14px;bottom:4px;
+  font:44px/1 "Archivo Black",sans-serif;color:var(--gold);opacity:.16;transition:opacity .2s}
+.case:hover{transform:translateY(-3px);border-left-color:var(--gold);box-shadow:0 12px 26px -16px rgba(40,30,10,.45)}
+.case:hover::after{opacity:.5}
+.case-go{display:inline-block;transition:transform .2s}
+.case:hover .case-go{transform:translateX(5px)}
+@media (max-width:760px){.is-home .card:has(> .case){grid-template-columns:1fr}}
+/* 彩蛋 */
+.egg-t{position:fixed;left:50%;bottom:calc(36px + env(safe-area-inset-bottom));transform:translate(-50%,12px);z-index:9999;
+  max-width:min(88vw,440px);padding:11px 18px;border-radius:12px;background:var(--night);color:var(--cream);
+  border:1px solid rgba(224,173,58,.55);font:13.5px/1.55 var(--mono);text-align:center;
+  box-shadow:0 10px 30px rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s}
+.egg-t.on{opacity:1;transform:translate(-50%,0)}
+html.egg-grow .chart .bar,html.egg-grow .chart .bar-dim,html.egg-grow .chart .bar-neg{transform-box:fill-box;
+  transform-origin:0 50%;animation:eggGrow .9s cubic-bezier(.2,.8,.2,1) both}
+@keyframes eggGrow{from{transform:scaleX(0)}}
+@media (prefers-reduced-motion:reduce){.nh-w i,.is-home .top h1,.nmq-t{animation:none}}
+@media (max-width:620px){.top{padding:30px 0 26px}.nmq{margin-bottom:18px}.nmq-t span{font-size:13px}}
 """

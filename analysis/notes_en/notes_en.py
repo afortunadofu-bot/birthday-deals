@@ -184,6 +184,8 @@ def build():
                 if el.name == "a" and re.fullmatch(r"[\w-]+\.html", path) and (WORK / path).exists():
                     continue
                 el[k] = "../" + v
+        for old in soup.select("a.lang-sw"):  # 中文頁上已經有一顆 English，英文頁不要帶過來
+            old.decompose()
         body = soup.body
         if body:
             body.insert(0, BeautifulSoup(SWITCH.format(page=page), "html.parser"))

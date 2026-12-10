@@ -45,5 +45,6 @@
 "App 裡的意見回饋表單和滿意度評分，資料存在 Firebase": "In-app feedback form and rating, stored in Firebase",
 "Kotlin、Jetpack Compose、Firebase、Google 日曆串接": "Kotlin, Jetpack Compose, Firebase, Google Calendar integration",
 "原始碼（公開快照）": "Source (public snapshot)",
-"Bandary 聽團曆的產品分析：為什麼不看下載數、該衡量什麼、資料從哪裡來。": "Product analysis of Bandary: why downloads don't matter, what to measure and where the data comes from."
+"Bandary 聽團曆的產品分析：為什麼不看下載數、該衡量什麼、資料從哪裡來。": "Product analysis of Bandary: why downloads don't matter, what to measure and where the data comes from.",
+"Google Play 已上架　·　版本 1.117.2　·　角色：企劃／開發／上架　·　更新 2026-12-10": "Live on Google Play · version 1.117.2 · role: planning, development, release · updated 2026-12-10"
 }

@@ -53,5 +53,6 @@
 "<b>它讀的是通知內容。</b>使用者要先信得過，才會開那兩個權限。\n      「沒有網路權限」是我唯一拿得出來的證據，隱私政策寫再多都比不上。": "<b>It reads notification content.</b> Users have to trust it before granting those two permissions. \"No network permission\" is the only proof I can offer, and it beats anything a privacy policy can say.",
 "<b>少掉的資料大多能從別處補。</b>當機率、評論、許願板都拿得到，\n      只是慢一點、粗一點。真正拿不到的，是使用者用了多久才放棄。": "<b>Most of the missing data can be found elsewhere.</b> Crash rates, reviews and the wish board are all available, just slower and coarser. What's truly lost is how long people use it before giving up.",
 "如果哪天要補回量測，只能讓使用者自己選擇送出去識別化的統計，而且預設關閉。\n    這要改三份文件，不會輕易做。": "If measurement ever comes back, it can only be opt-in de-identified stats, off by default. That means changing three documents, so it won't happen lightly.",
-"RelateStats 的產品分析：不要網路權限這個決策的代價，以及收不到遙測時怎麼衡量產品。": "Product analysis of RelateStats: the cost of going without network permission and how to measure a product with no telemetry."
+"RelateStats 的產品分析：不要網路權限這個決策的代價，以及收不到遙測時怎麼衡量產品。": "Product analysis of RelateStats: the cost of going without network permission and how to measure a product with no telemetry.",
+"Google Play 已上架　·　v2.1　·　角色：企劃／開發／上架　·　更新 2026-12-10": "Live on Google Play · v2.1 · role: planning, development, release · updated 2026-12-10"
 }

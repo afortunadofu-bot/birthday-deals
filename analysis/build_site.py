@@ -59,9 +59,8 @@ def one(con, sql):
 def home(f):
     # 第一次點進來的人要先知道：這是誰的、在分析什麼、怎麼讀
     intro = th.card("這裡是什麼", f"""
-  <p class="lede">傅聖嵐的分析筆記。我下班自己做了幾個產品（生日優惠網站「壽星日」、
-    聽團記錄 App「Bandary」、不連網的社交分析 App「RelateStats」），
-    這裡是拿它們的真實資料做的分析，另外兩份來自本業的工程案。</p>
+  <p class="lede">我下班做了三個產品：生日優惠網站「壽星日」、聽團記錄 App「Bandary」、
+    不連網的社交分析 App「RelateStats」。這裡用它們的真實資料做分析，另外兩份用的是工作上的工程案。</p>
   <p>每一份都從一個實際的問題開始，照同一個順序寫：<b>想知道什麼 → 資料從哪來 →
     怎麼算 → 算出什麼 → 因此改了什麼</b>。SQL 和程式都附上，沒做起來的部分也寫了。</p>
   <p class="note">只想看結論，每張卡片下面那三行就是。想看我做過的事和結果，
@@ -146,7 +145,7 @@ def home(f):
     return th.page(
         filename="index.html",
         title="分析筆記",
-        lead="拿自己做的產品和本業的工程案當資料，一份一份算給你看。",
+        lead="我拿自己的產品和工作上的工程案跑過的分析。SQL 和程式都附上。",
         desc="傅聖嵐的分析筆記：壽星日、Bandary、RelateStats、商圈分群、文字分類、"
              "請款預估的 SQL、模型與圖表。",
         meta=f"內容更新 {STAMP}",
@@ -989,7 +988,6 @@ def tools_card(page):
     body = "".join(
         f'<tr><th scope="row">{th.esc(k)}</th><td>{th.esc(v)}</td></tr>' for k, v in rows)
     return th.card("用到的技能",
-                   '<p class="answer">左邊是技能，右邊是在這份分析裡拿它做了什麼。</p>'
                    f'<table class="tools"><tbody>{body}</tbody></table>')
 
 

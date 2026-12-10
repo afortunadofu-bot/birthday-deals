@@ -576,12 +576,12 @@ def shell(*, title, desc, body, depth=0, now=None, cases=(), cur=None, title_en=
   }}
   document.addEventListener("contextmenu", noSave);
   document.addEventListener("dragstart", noSave);
-  document.querySelectorAll(".shots img, .dkx-s img").forEach(function (im) {{
+  document.querySelectorAll(".shots img, .dkx-s img, .pg-lead img").forEach(function (im) {{
     im.tabIndex = 0; im.setAttribute("role", "button");
     im.addEventListener("click", function () {{ lb.classList.toggle("lb-aq", !!im.closest(".dkx-s")); }});
     im.setAttribute("aria-label", "放大：" + (im.alt || "圖片"));
     function open() {{
-      grp = [].slice.call(im.closest(".shots, .dkx-s").querySelectorAll("img"));
+      grp = [].slice.call(im.closest(".pg") ? im.closest(".pg").querySelectorAll(".pg-ch img") : im.closest(".shots, .dkx-s").querySelectorAll("img"));
       lbP.hidden = lbF.hidden = grp.length < 2;
       show(grp.indexOf(im));
       lb.hidden = false; document.body.style.overflow = "hidden"; lbX.focus();
@@ -2231,7 +2231,16 @@ def rs_flow():
 
 
 # 攝影頁最上面、首頁預覽用的照片（依好看程度排）
-PHOTO_BEST = ["ph44", "ph19", "ph16", "ph49", "ph35", "ph13"]
+# 攝影頁只放挑過的 25 張，分四段，照看的人的順序排：
+# 先用舞台抓住注意力（最強的放第一張），再看人，接著安靜下來看光，最後停在天空。
+# 每段第一張放大，同一段裡直幅橫幅交錯，手機上滑起來不會連續好幾張長得一樣。
+PHOTO_CHAPTERS = [
+    ("stage", "舞台", "Stage", ["ph44", "ph42", "ph13", "ph16", "ph09", "ph49", "ph03", "ph45", "ph47"]),
+    ("people", "人", "People", ["ph26", "ph21", "ph48", "ph19", "ph31", "ph07", "ph32", "ph43"]),
+    ("light", "光", "Light", ["ph15", "ph27", "ph01", "ph40", "ph36"]),
+    ("sky", "天空", "Sky", ["ph05", "ph28", "ph08"]),
+]
+PHOTO_BEST = ["ph44", "ph26", "ph15"]  # 首頁預覽三張：舞台、人、光各一
 
 
 def dp_tabs(cur):
@@ -2270,9 +2279,9 @@ def design_page(d, now, featured_all=()):
   <div class="cx-in">
     <a class="back" href="index.html#design-teaser"><span class="zh">← 回首頁</span><span class="en">← Home</span></a>
     {dp_tabs("d")}
-    <h1 class="cx-h"><span class="zh">我也做畫面</span><span class="en">Besides spreadsheets, I make things look right</span></h1>
-    <p class="cx-l"><span class="zh">學生時期幫社團、課程和營隊做簡報、海報和貼文。現在我自己的 app 和網站，介面和上架圖也是自己做的。</span>
-      <span class="en">Decks, posters and social posts for clubs, courses and camps. Today I design the interfaces and store graphics for my own apps and sites.</span></p>
+    <h1 class="cx-h"><span class="zh">我做的畫面</span><span class="en">Things I designed</span></h1>
+    <p class="cx-l"><span class="zh">上半是大學時幫系學會、營隊和課堂做的簡報、海報和貼文，下半是我自己兩個 app 和幾個網站的畫面。</span>
+      <span class="en">First, decks, posters and posts I made at university for my department, a youth camp and classes. Then the screens of my two apps and a few websites.</span></p>
     <div class="skills"><span class="skills-h"><span class="zh">會的</span><span class="en">Skills</span></span>{chips}</div>
     <p class="dz-nav"><a href="#book"><span class="zh">平面設計</span><span class="en">Graphic design</span></a>{nav}<a href="#ui"><span class="zh">介面設計</span><span class="en">UI design</span></a></p>
   </div>
@@ -2286,7 +2295,7 @@ def design_page(d, now, featured_all=()):
     </div></section>
   {secs}
   <section class="blk dz-s" id="ui"><div class="bh"><h2><span class="zh">介面設計</span><span class="en">UI design</span></h2>
-    <p class="bn"><span class="zh">我自己的 app 和網站，畫面、程式和上架截圖都是自己做的。手機畫面可以左右滑。</span><span class="en">My own apps and sites, from information architecture to store screenshots. Swipe the phone screens; the sites open live.</span></p></div>
+    <p class="bn"><span class="zh">畫面、程式和商店截圖都是我做的。手機畫面可以左右滑，網站可以直接點開。</span><span class="en">I designed and built these, store screenshots included. Swipe the phone screens; the sites open live.</span></p></div>
     {apps}
     <h3 class="ua-web"><span class="zh">RelateStats 畫面怎麼連在一起</span><span class="en">How RelateStats screens connect</span></h3>
     {rs_flow()}
@@ -2368,49 +2377,67 @@ def design_page(d, now, featured_all=()):
 
 
 def photo_page(d, now, featured_all=()):
-    """攝影：從作品集 PDF 攝影頁取出的單張照片，固定順序打亂（不照活動分組），兩欄大圖。"""
-    ph = d.get("photos", [])
-    fig = lambda x, lazy=True: (f'<figure><img src="{IMG_UP}{esc(x["img"])}" alt="{esc(x["zh"])}"' + (' loading="lazy"' if lazy else "") + '>'
-                                f'<figcaption>{bi(x)}</figcaption></figure>')
-    best = [x for k in PHOTO_BEST for x in ph if x["img"].endswith(f"/{k}.jpg")]
-    tops = "".join(fig(x, False) for x in best)
-    figs = "".join(fig(x) for x in ph if x not in best)
-    kinds = []
-    for x in ph:
-        if x["zh"] not in kinds:
-            kinds.append(x["zh"])
+    """攝影：從作品集 PDF 攝影頁取出的照片，只放 PHOTO_CHAPTERS 挑過的，分段排。"""
+    ph = {x["img"].rsplit("/", 1)[-1][:-4]: x for x in d.get("photos", [])}
+    from PIL import Image
+    def ratio(x):
+        with Image.open(SITE / x["img"]) as im:
+            return im.width / im.height
+    def fig(x, lazy=True, row=False):
+        # 一列一列由左到右排（不用瀑布流，瀑布流是一欄一欄由上往下，排好的順序會亂掉）：
+        # 每張照片的寬度跟它的長寬比成正比，同一列自然等高，不裁圖。
+        r = ratio(x)
+        st = f' style="flex:{r:.3f} 1 {r * 210:.0f}px"' if row else ""
+        return (f'<figure{st}><img src="{IMG_UP}{esc(x["img"])}" alt="{esc(x["zh"])}" width="{round(r * 1000)}" height="1000"'
+                + (' loading="lazy"' if lazy else "") + f'><figcaption>{bi(x)}</figcaption></figure>')
+    secs, total = "", 0
+    for n, (cid, zh, en, keys) in enumerate(PHOTO_CHAPTERS):
+        xs = [ph[k] for k in keys if k in ph]
+        total += len(xs)
+        lead = fig(xs[0], lazy=n > 0)
+        rest = "".join(fig(x, row=True) for x in xs[1:])
+        secs += (f'<section class="pg-ch" id="{cid}"><p class="pg-h"><b>{n + 1:02d}</b>'
+                 f'<span class="zh">{zh}</span><span class="en">{en}</span><i>{len(xs)}</i></p>'
+                 f'<div class="pg-lead">{lead}</div><div class="shots pg-m">{rest}</div></section>')
+    toc = "".join(f'<a href="#{cid}"><span class="zh">{zh}</span><span class="en">{en}</span></a>'
+                  for cid, zh, en, _ in PHOTO_CHAPTERS)
     body = f"""
 <style>{HOME_CSS}{CASE_CSS}
-.dz.pg{{max-width:1180px}}
-.shots.pg-b{{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:40px}}
-.pg-b figure{{margin:0}}
-.pg-b img{{width:100%;aspect-ratio:4/5;object-fit:cover;border:0;border-radius:4px}}
-.pg-b figcaption,.pg-m figcaption{{font-size:12px;color:var(--muted);margin-top:6px}}
-.pg-h{{font-size:12px;letter-spacing:.16em;color:var(--gold-d);margin:0 0 14px;text-transform:uppercase}}
-.shots.pg-m{{display:block;columns:4;column-gap:14px}}
-.pg-m figure{{break-inside:avoid;margin:0 0 14px}}
-.pg-m img{{border:0;border-radius:4px}}
-@media (max-width:1000px){{.shots.pg-m{{columns:3}}}}
-@media (max-width:620px){{.shots.pg-m{{columns:2;column-gap:10px}}.pg-m figure{{margin-bottom:10px}}.shots.pg-b{{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}}}
+.dz.pg{{max-width:1120px}}
+.pg-toc{{display:flex;gap:18px;flex-wrap:wrap;margin:18px 0 0;font-size:14px}}
+.pg-toc a{{color:var(--gold);text-decoration:none;border-bottom:1px solid transparent}}.pg-toc a:hover{{border-bottom-color:var(--gold)}}
+.pg-ch{{margin:0 0 64px;scroll-margin-top:80px}}
+.pg-h{{display:flex;align-items:baseline;gap:12px;font-size:20px;font-family:var(--serif);font-weight:700;margin:0 0 16px;
+  padding-top:14px;border-top:2px solid var(--ink)}}
+.pg-h b{{font:15px/1 "Archivo Black",sans-serif;color:var(--gold-d)}}
+.pg-h i{{font:12px/1 "IBM Plex Mono",monospace;font-style:normal;color:var(--muted);margin-left:auto}}
+.pg-lead figure{{margin:0 0 14px}}
+.pg-lead figure{{display:flex;flex-direction:column;align-items:center}}
+.pg-lead img{{display:block;width:auto;height:auto;max-width:100%;max-height:76vh;object-fit:contain;border:0;border-radius:4px}}
+.pg-ch figcaption{{font-size:12px;color:var(--muted);margin-top:6px}}
+.shots.pg-m{{display:flex;flex-wrap:wrap;gap:14px}}
+.shots.pg-m::after{{content:"";flex:10 1 0}}
+.pg-m figure{{margin:0;min-width:0}}
+.pg-m img{{display:block;width:100%;height:auto;border:0;border-radius:4px}}
+.pg-ch img{{cursor:zoom-in}}
+@media (max-width:620px){{.shots.pg-m{{gap:8px}}.pg-ch{{margin-bottom:44px}}}}
 </style>
 <section class="cx">
   <div class="cx-in">
     <a class="back" href="index.html#design-teaser"><span class="zh">← 回首頁</span><span class="en">← Home</span></a>
     {dp_tabs("p")}
-    <h1 class="cx-h"><span class="zh">拍過的人和光</span><span class="en">People and light</span></h1>
-    <p class="cx-l"><span class="zh">大學四年拍的舞台、球賽、畢業照和 MV 側拍，還有隨手拍的天空。最上面是我最喜歡的 {len(best)} 張，其他打亂排，點了可以放大。</span>
-      <span class="en">{len(ph)} photos from university: stage shows, sports, portraits, a music video shoot and some landscapes. My favourite {len(best)} are at the top. Click to enlarge.</span></p>
+    <h1 class="cx-h"><span class="zh">照片</span><span class="en">Photographs</span></h1>
+    <p class="cx-l"><span class="zh">大學四年幫社團和活動拍的。挑了 {total} 張，先看舞台，再看人，最後是光跟天空。點了可以放大。</span>
+      <span class="en">Taken for clubs and events at university. {total} picks: the stage first, then people, then light and sky. Click to enlarge.</span></p>
+    <nav class="pg-toc" aria-label="段落">{toc}</nav>
   </div>
 </section>
 <main class="wrap case dz pg" id="main">
-  <p class="pg-h"><span class="zh">精選</span><span class="en">Highlights</span></p>
-  <div class="shots pg-b">{tops}</div>
-  <p class="pg-h"><span class="zh">全部</span><span class="en">Everything else</span></p>
-  <div class="shots pg-m">{figs}</div>
+  {secs}
   <p class="dz-f"><span class="zh">照片版權屬於作者，請勿轉載。</span><span class="en">All photographs © the author.</span></p>
 </main>
 <script>{HOME_JS}</script>"""
-    return shell(title="攝影｜傅聖嵐", title_en="Photography | Fu Sheng-Lan", desc="傅聖嵐的活動、舞台、人像與風景攝影。",
+    return shell(title="攝影｜傅聖嵐", title_en="Photography | Fu Sheng-Lan", desc="傅聖嵐的舞台、人像與風景攝影。",
                  body=body, depth=0, now=now, cases=featured_all)
 
 
