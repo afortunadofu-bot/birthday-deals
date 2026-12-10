@@ -436,7 +436,7 @@ def shell(*, title, desc, body, depth=0, now=None, cases=(), cur=None, title_en=
     <a href="{up}index.html"><span class="zh">首頁</span><span class="en">Home</span></a>　·
     <a href="{up}blog/"><span class="zh">分析筆記與文章</span><span class="en">Analysis and writing</span></a>　·
     <a href="{up}design.html"><span class="zh">設計與攝影</span><span class="en">Design and photography</span></a>　·
-    <a href="https://afortunadofu-bot.github.io/celinefubrandpage/"><span class="zh">小數據所</span><span class="en">Small Data Lab</span></a>
+    <a href="https://afortunadofu-bot.github.io/celinefubrandpage/"><span class="zh">小數據所</span><span class="en">Small Data Co.</span></a>
   </p>
   <p class="foot-soc">{"".join(f'<a href="{esc(x["href"])}"' + ("" if x["href"].startswith("mailto:") else ' target="_blank" rel="noopener"') + f' aria-label="{esc(x["zh"])}" title="{esc(x["zh"])}">{ICONS.get(x["k"], "")}</a>' for x in social() if x["sub"] != "@dayscount")}</p>
   <p class="foot-note"><span class="zh">內容由 <code>data/profile.json</code> 產生</span>
@@ -1070,7 +1070,10 @@ def home(d, orgs, caps, featured, rest, now):
         f'<li class="tl-i{" now" if o.get("current") else ""}">'
         f'<span class="tl-p">{esc(o["period"])}</span>'
         f'<span class="tl-o">{org_link(o)}</span>{bi(o["role"], cls="tl-r")}'
-        f'{bi(o["note"], cls="tl-n")}</li>' for o in d["orgs"])
+        f'{bi(o["note"], cls="tl-n")}'
+        + (('<p class="tl-pj"><span class="tl-pjk"><span class="zh">處理過的案子</span><span class="en">Projects I handled</span></span>'
+            + "".join(f'<span class="tl-pjc">{bi(x)}</span>' for x in o["projects"]) + "</p>") if o.get("projects") else "")
+        + '</li>' for o in d["orgs"])
 
     ap = "".join(f'<details class="ap2"><summary>{bi(a)}</summary><p>{bi(a["body"])}</p></details>'
                  for a in d["approach"])
@@ -1141,6 +1144,22 @@ def home(d, orgs, caps, featured, rest, now):
 
 <main class="wrap" id="main">
   <section class="nb rv">{nums}</section>
+
+  <section class="blk" id="help">
+    <div class="bh"><h2><span class="zh">我能幫你做什麼</span><span class="en">What I can do for you</span></h2>
+      <p class="bn"><span class="zh">不管你在哪一行，碰到這幾種事可以找我。每一條都有做過的案子可以看。</span>
+        <span class="en">Whatever your field, these are the problems I can take on. Each one links to work I've done.</span></p></div>
+    <div class="hp">{"".join(f'<a class="hp-c" href="{esc(x["href"])}"><p class="hp-k">{bi(x["k"])}</p><p class="hp-v">{bi(x["v"])}</p><span class="hp-go"><span class="zh">看做過的 →</span><span class="en">See the work →</span></span></a>' for x in d.get("help", []))}</div>
+  </section>
+<style>
+.hp{{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}}
+.hp-c{{display:flex;flex-direction:column;gap:8px;padding:20px 22px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:inherit;text-decoration:none;transition:border-color .18s}}
+.hp-c:hover{{border-color:var(--gold)}}
+.hp-k{{margin:0;font-family:var(--serif);font-weight:700;font-size:18px}}
+.hp-v{{margin:0;color:var(--ink-2);font-size:14.5px;line-height:1.7;flex:1}}
+.hp-go{{font-size:13px;color:var(--gold-d)}}
+@media (max-width:620px){{.hp{{grid-template-columns:1fr}}}}
+</style>
 
   <section class="blk" id="featured">
     <div class="bh"><h2><span class="zh">精選案例</span><span class="en">Selected cases</span></h2>
@@ -1563,6 +1582,9 @@ body:has(.hx,.cx) .prog{background:var(--gold)}
 .dk .tl-r{color:var(--dim)}.dk .tl-n{color:#8e887a}
 .dk .tl-a{border-bottom-color:#3a372f}
 .dk .tl li.now .tl-o::after{background:var(--gold)}
+.tl-pj{grid-column:2;display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0;align-items:center}
+.tl-pjk{font-size:11.5px;letter-spacing:.08em;color:var(--gold);margin-right:4px}
+.tl-pjc{font-size:12.5px;padding:3px 10px;border:1px solid #3a372f;border-radius:999px;color:var(--cream)}
 .dk+.wrap .blk:first-child{border-top:0;margin-top:0}
 @media (max-width:760px){.dk .tl li{grid-template-columns:1fr}.tlw{padding-left:38px}.dk .tl li::before{left:-38px}}
 @media (prefers-reduced-motion:reduce){
