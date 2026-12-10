@@ -436,7 +436,7 @@ def shell(*, title, desc, body, depth=0, now=None, cases=(), cur=None, title_en=
     <a href="{up}index.html"><span class="zh">首頁</span><span class="en">Home</span></a>　·
     <a href="{up}blog/"><span class="zh">分析筆記與文章</span><span class="en">Analysis and writing</span></a>　·
     <a href="{up}design.html"><span class="zh">設計與攝影</span><span class="en">Design and photography</span></a>　·
-    <a href="https://afortunadofu-bot.github.io/celinefubrandpage/"><span class="zh">小數據所</span><span class="en">Small Data Co.</span></a>
+    <a href="https://afortunadofu-bot.github.io/celinefubrandpage/"><span class="zh">小數據所</span><span class="en">Small Data Office</span></a>
   </p>
   <p class="foot-soc">{"".join(f'<a href="{esc(x["href"])}"' + ("" if x["href"].startswith("mailto:") else ' target="_blank" rel="noopener"') + f' aria-label="{esc(x["zh"])}" title="{esc(x["zh"])}">{ICONS.get(x["k"], "")}</a>' for x in social() if x["sub"] != "@dayscount")}</p>
   <p class="foot-note"><span class="zh">內容由 <code>data/profile.json</code> 產生</span>
