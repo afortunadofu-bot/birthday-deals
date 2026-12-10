@@ -2174,7 +2174,7 @@ details.row[open] .row-x::before,details.row[open] .row-x::after{background:#151
 """
 
 
-SKILL_GROUPS = [('資料與分析', 'Data & analytics', ['SQL', 'Python', 'scikit-learn', 'ETL', '資料分析', '資料庫設計', '資料視覺化', 'API 串接 (REST)', '指標設計 (KPI)', '機器學習', '自然語言處理 (NLP)', '特徵工程', '模型評估', '分群分析 (Clustering)', '空間資料分析', '演算法效能優化', '自動化流程', '資料去識別化', '商業分析 (BA)', 'PostgreSQL', '網路爬蟲', '地理編碼 (Geocoding)', 'Google Analytics (GA4)']),
+SKILL_GROUPS = [('資料與分析', 'Data & analytics', ['SQL', 'Python', 'scikit-learn', 'ETL', '資料分析', '資料庫設計', '資料視覺化', 'Power BI', 'Tableau', 'API 串接 (REST)', '指標設計 (KPI)', '機器學習', '自然語言處理 (NLP)', '特徵工程', '模型評估', '分群分析 (Clustering)', '空間資料分析', '演算法效能優化', '自動化流程', '資料去識別化', '商業分析 (BA)', 'PostgreSQL', '網路爬蟲', '地理編碼 (Geocoding)', 'Google Analytics (GA4)']),
                 ('AI 應用', 'AI applications', ['RAG', 'LLM 應用', 'Claude API', 'MCP', 'BM25', 'Embedding']),
                 ('專案與交付', 'Delivery', ['專案管理', '風險管理', '利害關係人管理', '跨部門協作', '系統整合', '時程管控', '人力資源規劃', '工時分析', '試算模型']),
                 ('採購、成本與財務', 'Sourcing & finance', ['採購發包', '供應商管理', '議價談判', '合約管理', '標單審查', '專案成本控管', '成本分析', '成本談判', '現金流管理', '財務分析', '財務模型', '管理報表', '情境模擬', 'Excel 建模']),
