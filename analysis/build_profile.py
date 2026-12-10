@@ -419,8 +419,8 @@ def shell(*, title, desc, body, depth=0, now=None, cases=(), cur=None, title_en=
 {body}
 <nav class="pill" aria-label="快速導覽">
   <a href="{up}index.html#featured" data-s="featured"><span class="zh">案例</span><span class="en">Cases</span></a>
-  <a href="{up}index.html#demos" data-s="demos"><span class="zh">作品</span><span class="en">Work</span></a>
   <a href="{up}index.html#about" data-s="about"><span class="zh">關於</span><span class="en">About</span></a>
+  <a href="{up}index.html#demos" data-s="demos"><span class="zh">作品</span><span class="en">Work</span></a>
   <a href="{up}index.html#contact" data-s="contact"><span class="zh">聯絡</span><span class="en">Contact</span></a>
 </nav>
 <div class="fab" aria-label="捲動">
@@ -1013,11 +1013,13 @@ def home(d, orgs, caps, featured, rest, now):
 
     demos = "".join(device(x, rv=True) for x in d.get("demos", []))
     teaser_imgs = [it for s in d.get("design", {}).get("sections", []) for it in s["items"]]
-    pick = [x for x in teaser_imgs if x["img"].rsplit("/", 1)[1] in ("p02.jpg", "p06.jpg")]
+    pick = [x for x in teaser_imgs if x["img"].rsplit("/", 1)[1] in ("p03.jpg", "p02.jpg")]
+    pick.sort(key=lambda x: x["img"].endswith("p02.jpg"))
     ph = d.get("photos", [])
     tz = lambda xs, href: "".join(f'<a href="{href}"><figure><img src="{IMG_UP}{esc(x["img"])}" alt="{esc(x["zh"])}" loading="lazy">'
                                   f'<figcaption>{bi(x)}</figcaption></figure></a>' for x in xs)
-    teaser = tz(pick, "design.html") + tz(ph[:3], "photo.html")
+    ph_best = [x for k in PHOTO_BEST[:3] for x in ph if x["img"].endswith(f"/{k}.jpg")]
+    teaser = tz(pick, "design.html") + tz(ph_best, "photo.html")
 
     cv = d.get("resume", {})
     ab = d.get("about", {"lede": {"zh": "", "en": ""}, "rows": []})
@@ -1085,8 +1087,8 @@ def home(d, orgs, caps, featured, rest, now):
         if not have:
             continue
         chips_sk = "".join(
-            f'<span class="sk2">{sk(s)}'
-            + (f'<i>{tally[s]}</i>' if tally[s] > 1 else "") + "</span>" for s in have)
+            f'<span class="sk2{" sk-x" if k >= 8 else ""}">{sk(s)}'
+            + (f'<i>{tally[s]}</i>' if tally[s] > 1 else "") + "</span>" for k, s in enumerate(have))
         rows_sk.append(f'<div class="skg"><h3><span class="zh">{zh}</span>'
                        f'<span class="en">{en}</span></h3>'
                        f'<div class="sks">{chips_sk}</div></div>')
@@ -1106,14 +1108,36 @@ def home(d, orgs, caps, featured, rest, now):
       <h1 class="hx-c"><span class="zh">{hl_title(d, "zh")}</span><span class="en">{hl_title(d, "en")}</span></h1>
       <p class="hx-s">{bi(d["sub"])}</p>
       <div class="btns hx-btns">
-        <a class="btn" href="work/"><span class="zh">分析筆記 →</span><span class="en">Analysis notes →</span></a>
-        <a class="btn ghost" href="https://afortunadofu-bot.github.io/celinefubrandpage/"><span class="zh">小數據所 →</span><span class="en">Small Data Lab →</span></a>
+        <a class="btn zh" href="{esc(cv.get("zh", ""))}" download>下載履歷 PDF</a>
+        <a class="btn en" href="{esc(cv.get("en", ""))}" download>Download résumé (PDF)</a>
+        <a class="btn ghost" href="#contact"><span class="zh">聯絡我</span><span class="en">Get in touch</span></a>
+        <a class="btn ghost" href="work/"><span class="zh">分析筆記 →</span><span class="en">Analysis notes →</span></a>
       </div>
     </div>
     <div class="hx-p" id="hxP"><img src="{IMG_UP}img/me-hero.jpg" alt="傅聖嵐" width="880" height="1100"></div>
   </div>
 </section>
 <div class="mq" aria-hidden="true"><div class="mq-t">{marquee}</div></div>
+<style>
+/* 電腦版收緊：字和留白縮小、精選案例兩欄、技能兩欄，一屏看得到更多 */
+@media (min-width:1000px){{
+  .hx-w{{font-size:clamp(68px,7.4vw,112px)}}
+  .hx-in{{padding:44px 24px 68px}}
+  .blk{{padding-top:44px;margin-top:44px}}
+  .nb{{margin-top:8px}}
+  .fcs{{grid-template-columns:1fr 1fr;gap:20px}}
+  .fc{{grid-template-columns:1fr;gap:14px;align-items:start;padding:20px}}
+  .fc-flip .fc-img{{order:0}}
+  .fc h3{{font-size:18.5px;margin-bottom:8px}}
+  .dk{{margin-top:64px;padding:60px 0 64px}}
+  .dk .tl li{{padding-bottom:26px}}
+  .exs-h{{margin-top:36px}}
+  #skills{{display:grid;grid-template-columns:1fr 1fr;column-gap:44px;align-items:start}}
+  #skills .bh{{grid-column:1/-1}}
+  #skills .skg{{grid-template-columns:1fr;gap:8px;padding:14px 0}}
+  #skills .skg:nth-of-type(2){{border-top:0;padding-top:4px}}
+}}
+</style>
 
 <main class="wrap" id="main">
   <section class="nb rv">{nums}</section>
@@ -1123,48 +1147,6 @@ def home(d, orgs, caps, featured, rest, now):
       <p class="bn"><span class="zh">挑 4 件寫最多的。點進去看當時卡在哪、我怎麼處理、最後的數字。</span>
         <span class="en">Four, written up in full: where it was stuck, what I did, how it ended.</span></p></div>
     <div class="fcs">{''.join(cards)}</div>
-  </section>
-
-  <section class="blk" id="demos">
-    <div class="bh"><h2><span class="zh">可以直接點開來用的</span><span class="en">Things you can open and use</span></h2>
-      <p class="bn"><span class="zh">都是還在線上的網站、試用版和上架的 app。框裡就能操作，要看大一點就開新分頁。</span>
-        <span class="en">Live sites, demos and published apps. Scroll and click right inside each frame, or open it in a new tab.</span></p></div>
-    <div class="dms">{demos}</div>
-  </section>
-
-
-  <section class="blk" id="design-teaser">
-    <div class="bh"><h2><span class="zh">設計與攝影</span><span class="en">Design and photography</span></h2>
-      <p class="bn"><span class="zh">簡報、海報、社群貼文，還有活動、舞台和人像攝影。</span>
-        <span class="en">Decks, posters and social posts, plus event, stage and portrait photography.</span></p></div>
-    <div class="dz-tz"><div class="dz-tz-g">{teaser}</div>
-      <p class="dz-tz-l"><a class="fc-go" href="design.html"><span class="zh">看設計 →</span><span class="en">Design →</span></a>
-      <a class="fc-go" href="photo.html"><span class="zh">看攝影 →</span><span class="en">Photography →</span></a></p></div>
-  </section>
-
-  <section class="blk duo" aria-label="兩個地方各看什麼">
-    <div class="duo-c duo-here">
-      <p class="duo-k"><span class="zh">這個網站</span><span class="en">This site</span></p>
-      <h2><span class="zh">做過的案子</span><span class="en">Cases</span></h2>
-      <p><span class="zh">每件寫當時卡在哪、我怎麼處理、最後的數字。</span>
-        <span class="en">Where each one was stuck, what I did, and the numbers at the end.</span></p>
-    </div>
-    <a class="duo-c duo-nb" href="work/">
-      <p class="duo-k"><span class="zh">分析筆記</span><span class="en">Analysis notes</span></p>
-      <h2><span class="zh">SQL、模型和圖表</span><span class="en">SQL, models, charts</span></h2>
-      <p><span class="zh">八份分析的查詢和程式都附上，沒做起來的部分也寫了。</span>
-        <span class="en">Queries and code for eight analyses, including the parts that didn't work.</span></p>
-      <span class="duo-go"><span class="zh">打開筆記 →</span><span class="en">Open the notes →</span></span>
-    </a>
-  </section>
-
-  <section class="blk" id="rest">
-    <div class="bh"><h2><span class="zh">其他案例與作品</span><span class="en">More work</span></h2>
-      <p class="bn"><span class="zh">還有 {len(pool)} 件，點開看細節。標題有 ↗ 的另外寫了完整一頁。</span>
-        <span class="en">{len(pool)} more. Open one for the details; a ↗ after the title means it has a full page.</span></p></div>
-    <div class="chips">{''.join(chips)}</div>
-    <div class="rows">{rows}</div>
-    <button type="button" class="rows-more"><span class="zh">顯示全部 {len(pool)} 件</span><span class="en">Show all {len(pool)}</span></button>
   </section>
 
   <section class="blk ab" id="about">
@@ -1194,6 +1176,49 @@ def home(d, orgs, caps, featured, rest, now):
       <p class="bn"><span class="zh">後面的數字是用在幾件作品裡。</span>
         <span class="en">The number is how many pieces each one appears in.</span></p></div>
     {skill_all}
+    <button type="button" class="rows-more sk-more" onclick="this.parentNode.classList.add('sk-all');this.remove()"><span class="zh">顯示全部技能</span><span class="en">Show all skills</span></button>
+  </section>
+<style>#skills:not(.sk-all) .sk-x{{display:none}}.sk-more{{grid-column:1/-1;justify-self:start}}</style>
+
+  <section class="blk" id="demos">
+    <div class="bh"><h2><span class="zh">可以直接點開來用的</span><span class="en">Things you can open and use</span></h2>
+      <p class="bn"><span class="zh">都是還在線上的網站、試用版和上架的 app。框裡就能操作，要看大一點就開新分頁。</span>
+        <span class="en">Live sites, demos and published apps. Scroll and click right inside each frame, or open it in a new tab.</span></p></div>
+    <div class="dms">{demos}</div>
+  </section>
+
+  <section class="blk duo" aria-label="兩個地方各看什麼">
+    <div class="duo-c duo-here">
+      <p class="duo-k"><span class="zh">這個網站</span><span class="en">This site</span></p>
+      <h2><span class="zh">做過的案子</span><span class="en">Cases</span></h2>
+      <p><span class="zh">每件寫當時卡在哪、我怎麼處理、最後的數字。</span>
+        <span class="en">Where each one was stuck, what I did, and the numbers at the end.</span></p>
+    </div>
+    <a class="duo-c duo-nb" href="work/">
+      <p class="duo-k"><span class="zh">分析筆記</span><span class="en">Analysis notes</span></p>
+      <h2><span class="zh">SQL、模型和圖表</span><span class="en">SQL, models, charts</span></h2>
+      <p><span class="zh">八份分析的查詢和程式都附上，沒做起來的部分也寫了。</span>
+        <span class="en">Queries and code for eight analyses, including the parts that didn't work.</span></p>
+      <span class="duo-go"><span class="zh">打開筆記 →</span><span class="en">Open the notes →</span></span>
+    </a>
+  </section>
+
+  <section class="blk" id="rest">
+    <div class="bh"><h2><span class="zh">其他案例與作品</span><span class="en">More work</span></h2>
+      <p class="bn"><span class="zh">還有 {len(pool)} 件，點開看細節。標題有 ↗ 的另外寫了完整一頁。</span>
+        <span class="en">{len(pool)} more. Open one for the details; a ↗ after the title means it has a full page.</span></p></div>
+    <div class="chips">{''.join(chips)}</div>
+    <div class="rows">{rows}</div>
+    <button type="button" class="rows-more"><span class="zh">顯示全部 {len(pool)} 件</span><span class="en">Show all {len(pool)}</span></button>
+  </section>
+
+  <section class="blk" id="design-teaser">
+    <div class="bh"><h2><span class="zh">設計與攝影</span><span class="en">Design and photography</span></h2>
+      <p class="bn"><span class="zh">簡報、海報、社群貼文，還有活動、舞台和人像攝影。</span>
+        <span class="en">Decks, posters and social posts, plus event, stage and portrait photography.</span></p></div>
+    <div class="dz-tz"><div class="dz-tz-g">{teaser}</div>
+      <p class="dz-tz-l"><a class="fc-go" href="design.html"><span class="zh">看設計 →</span><span class="en">Design →</span></a>
+      <a class="fc-go" href="photo.html"><span class="zh">看攝影 →</span><span class="en">Photography →</span></a></p></div>
   </section>
 
   <section class="blk ct" id="contact">
@@ -2176,6 +2201,10 @@ def rs_flow():
 <figcaption><span class="zh">照 app 原始碼裡的跳轉畫的。底部有總覽、排行、洞察、聯絡人、設定 5 個分頁。圖表都能點，點了會列出那一塊裡的人。</span><span class="en">How screens connect, drawn from the app's actual navigation code. Every chart is tappable and opens the people behind that slice.</span></figcaption></figure>"""
 
 
+# 攝影頁最上面、首頁預覽用的照片（依好看程度排）
+PHOTO_BEST = ["ph44", "ph19", "ph16", "ph49", "ph35", "ph13"]
+
+
 def dp_tabs(cur):
     """設計與攝影共用一個入口：頁首兩個分頁切換。"""
     def a(href, zh, en, k):
@@ -2312,31 +2341,42 @@ def design_page(d, now, featured_all=()):
 def photo_page(d, now, featured_all=()):
     """攝影：從作品集 PDF 攝影頁取出的單張照片，固定順序打亂（不照活動分組），兩欄大圖。"""
     ph = d.get("photos", [])
-    figs = "".join(f'<figure><img src="{IMG_UP}{esc(x["img"])}" alt="{esc(x["zh"])}" loading="lazy">'
-                   f'<figcaption>{bi(x)}</figcaption></figure>' for x in ph)
+    fig = lambda x, lazy=True: (f'<figure><img src="{IMG_UP}{esc(x["img"])}" alt="{esc(x["zh"])}"' + (' loading="lazy"' if lazy else "") + '>'
+                                f'<figcaption>{bi(x)}</figcaption></figure>')
+    best = [x for k in PHOTO_BEST for x in ph if x["img"].endswith(f"/{k}.jpg")]
+    tops = "".join(fig(x, False) for x in best)
+    figs = "".join(fig(x) for x in ph if x not in best)
     kinds = []
     for x in ph:
         if x["zh"] not in kinds:
             kinds.append(x["zh"])
     body = f"""
 <style>{HOME_CSS}{CASE_CSS}
-.dz.pg{{max-width:1240px}}
-.shots.pg-m{{display:block;columns:2;column-gap:18px}}
-.pg-m figure{{break-inside:avoid;margin:0 0 18px}}
+.dz.pg{{max-width:1180px}}
+.shots.pg-b{{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:40px}}
+.pg-b figure{{margin:0}}
+.pg-b img{{width:100%;aspect-ratio:4/5;object-fit:cover;border:0;border-radius:4px}}
+.pg-b figcaption,.pg-m figcaption{{font-size:12px;color:var(--muted);margin-top:6px}}
+.pg-h{{font-size:12px;letter-spacing:.16em;color:var(--gold-d);margin:0 0 14px;text-transform:uppercase}}
+.shots.pg-m{{display:block;columns:4;column-gap:14px}}
+.pg-m figure{{break-inside:avoid;margin:0 0 14px}}
 .pg-m img{{border:0;border-radius:4px}}
-.pg-m figcaption{{font-size:12px;color:var(--muted);margin-top:6px}}
-@media (max-width:620px){{.shots.pg-m{{columns:1}}}}
+@media (max-width:1000px){{.shots.pg-m{{columns:3}}}}
+@media (max-width:620px){{.shots.pg-m{{columns:2;column-gap:10px}}.pg-m figure{{margin-bottom:10px}}.shots.pg-b{{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}}}
 </style>
 <section class="cx">
   <div class="cx-in">
     <a class="back" href="index.html#design-teaser"><span class="zh">← 回首頁</span><span class="en">← Home</span></a>
     {dp_tabs("p")}
     <h1 class="cx-h"><span class="zh">拍過的人和光</span><span class="en">People and light</span></h1>
-    <p class="cx-l"><span class="zh">大學四年拍的舞台、球賽、畢業照和 MV 側拍，還有隨手拍的天空。{len(ph)} 張故意打亂排，點了可以放大。</span>
-      <span class="en">{len(ph)} photos from university: stage shows, sports, portraits, a music video shoot and some landscapes. Shuffled on purpose. Click to enlarge.</span></p>
+    <p class="cx-l"><span class="zh">大學四年拍的舞台、球賽、畢業照和 MV 側拍，還有隨手拍的天空。最上面是我最喜歡的 {len(best)} 張，其他打亂排，點了可以放大。</span>
+      <span class="en">{len(ph)} photos from university: stage shows, sports, portraits, a music video shoot and some landscapes. My favourite {len(best)} are at the top. Click to enlarge.</span></p>
   </div>
 </section>
 <main class="wrap case dz pg" id="main">
+  <p class="pg-h"><span class="zh">精選</span><span class="en">Highlights</span></p>
+  <div class="shots pg-b">{tops}</div>
+  <p class="pg-h"><span class="zh">全部</span><span class="en">Everything else</span></p>
   <div class="shots pg-m">{figs}</div>
   <p class="dz-f"><span class="zh">照片版權屬於作者，請勿轉載。</span><span class="en">All photographs © the author.</span></p>
 </main>
