@@ -487,6 +487,13 @@ def shell(*, title, desc, body, depth=0, now=None, cases=(), cur=None, title_en=
     }});
   }}
   try {{ setLang(localStorage.getItem("fsl-lang2") || "en"); }} catch (e) {{ setLang("en"); }}
+  // 英文模式下，點到分析筆記的連結改去 work/en/ 的英文版
+  document.addEventListener("click", function (e) {{
+    var a = e.target.closest && e.target.closest("a[href]");
+    if (!a || root.dataset.lang !== "en") return;
+    var m = a.getAttribute("href").match(/^(.*work\\/)(?!en\\/)([\\w-]*\\.html)?(#.*)?$/);
+    if (m) a.setAttribute("href", m[1] + "en/" + (m[2] || "") + (m[3] || ""));
+  }}, true);
   document.querySelectorAll(".lang").forEach(function (b) {{
     b.addEventListener("click", function () {{ setLang(b.dataset.set, true); }});
   }});

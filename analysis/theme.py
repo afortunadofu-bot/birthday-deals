@@ -69,6 +69,7 @@ BACK = {
     "birthday-deals.html": "../case/s-birthday.html",
     "sql-report.html": "../case/s-birthday.html",
     "venue-clusters.html": "../case/s-venues.html",
+    "bi-dashboards.html": "../case/s-birthday.html",
     "ml-autofill.html": "../index.html#r-s-ml",
     "bandary.html": "../index.html#r-s-apps",
     "relatestats.html": "../index.html#r-s-apps",
@@ -386,6 +387,9 @@ pre{
   background:var(--page); border:1px solid var(--border); border-radius:8px;
   padding:14px; overflow-x:auto; margin:8px 0 0;
 }
+figure.shot{margin:14px 0 18px}
+figure.shot img{display:block; width:100%; height:auto; border:1px solid var(--border); border-radius:6px}
+figure.shot figcaption{margin-top:6px; font-size:13px; color:var(--muted)}
 pre code,code{font:12.5px/1.65 ui-monospace,SFMono-Regular,Consolas,"Noto Sans Mono",monospace}
 code{color:var(--ink-2)}
 ul.links{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px 22px}

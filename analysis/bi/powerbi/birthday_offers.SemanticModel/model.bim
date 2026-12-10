@@ -1,0 +1,307 @@
+{
+  "compatibilityLevel": 1606,
+  "model": {
+    "annotations": [
+      {
+        "name": "PBI_QueryOrder",
+        "value": "[\"offers\", \"offer_county\", \"counties\"]"
+      },
+      {
+        "name": "PBI_ProTooling",
+        "value": "[\"DevMode\"]"
+      }
+    ],
+    "culture": "zh-TW",
+    "dataAccessOptions": {
+      "legacyRedirects": true,
+      "returnErrorValuesAsNull": true
+    },
+    "defaultPowerBIDataSourceVersion": "powerBI_V3",
+    "relationships": [
+      {
+        "name": "oc_offer",
+        "crossFilteringBehavior": "bothDirections",
+        "fromColumn": "offer_id",
+        "fromTable": "offer_county",
+        "toColumn": "offer_id",
+        "toTable": "offers"
+      },
+      {
+        "name": "oc_county",
+        "fromColumn": "縣市",
+        "fromTable": "offer_county",
+        "toColumn": "縣市",
+        "toTable": "counties"
+      }
+    ],
+    "sourceQueryCulture": "zh-TW",
+    "tables": [
+      {
+        "name": "offers",
+        "columns": [
+          {
+            "name": "offer_id",
+            "dataType": "string",
+            "lineageTag": "fc2f3183-62bc-4d3a-9ad4-fd5c4acba87c",
+            "sourceColumn": "offer_id",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "品牌",
+            "dataType": "string",
+            "lineageTag": "cfdc6f57-41af-4478-bbe3-3080f6183935",
+            "sourceColumn": "品牌",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "類別",
+            "dataType": "string",
+            "lineageTag": "41d6d992-5ce7-45d1-b274-a3c794f39d30",
+            "sourceColumn": "類別",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "入會方式",
+            "dataType": "string",
+            "lineageTag": "240a3b36-3cd0-430d-a1f1-a60d4633bb96",
+            "sourceColumn": "入會方式",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "入會費用",
+            "dataType": "string",
+            "lineageTag": "49f800f8-b6ad-4ea0-9e89-afc7fdaae9e9",
+            "sourceColumn": "入會費用",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "需提前天數",
+            "dataType": "int64",
+            "lineageTag": "30d80edc-bddc-45a4-874e-ace07fdb39cb",
+            "sourceColumn": "需提前天數",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "當天可辦",
+            "dataType": "string",
+            "lineageTag": "4522225c-b298-4502-961c-8fc46f6b7197",
+            "sourceColumn": "當天可辦",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "優惠型態",
+            "dataType": "string",
+            "lineageTag": "2bc28687-5774-403f-9625-e30831898e63",
+            "sourceColumn": "優惠型態",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "面額",
+            "dataType": "double",
+            "lineageTag": "f3c92584-d530-4578-bee6-eff5eae840f1",
+            "sourceColumn": "面額",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "全台連鎖",
+            "dataType": "string",
+            "lineageTag": "7aae0047-eab6-4d84-865c-28fffd476741",
+            "sourceColumn": "全台連鎖",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "來源等級",
+            "dataType": "string",
+            "lineageTag": "b85771ea-944e-437d-ba64-9312658ae7ae",
+            "sourceColumn": "來源等級",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "期限類型",
+            "dataType": "string",
+            "lineageTag": "bb6fd10f-caaa-4cc5-bf68-0d7204bbac0d",
+            "sourceColumn": "期限類型",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "回報次數",
+            "dataType": "int64",
+            "lineageTag": "02c99f2d-27e1-4b80-b3ff-a233f3f9e5cf",
+            "sourceColumn": "回報次數",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "成功率",
+            "dataType": "double",
+            "lineageTag": "2e3b13cc-d7ce-4105-b4a3-36f6c1fb02ef",
+            "sourceColumn": "成功率",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "收藏次數",
+            "dataType": "int64",
+            "lineageTag": "c3eb8891-af34-4552-9259-18812b60aa49",
+            "sourceColumn": "收藏次數",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "留言數",
+            "dataType": "int64",
+            "lineageTag": "c6bf4054-9cc1-4adc-97eb-4015ed68ca8a",
+            "sourceColumn": "留言數",
+            "summarizeBy": "none"
+          }
+        ],
+        "lineageTag": "753daaac-ac58-45ed-8b25-fdd1ad0338ad",
+        "measures": [
+          {
+            "name": "優惠數",
+            "expression": "COUNTROWS ( offers )",
+            "formatString": "#,0",
+            "lineageTag": "3650cb2d-1d0d-40a8-9392-4ef2bb5b2f39"
+          },
+          {
+            "name": "免費占比",
+            "expression": "DIVIDE ( CALCULATE ( [優惠數], offers[優惠型態] IN { \"免費（有低消）\", \"免費（無低消）\" } ), [優惠數] )",
+            "formatString": "0.0%",
+            "lineageTag": "483bf36f-f25c-4b8d-978c-fcc44072fc37"
+          },
+          {
+            "name": "當天可辦占比",
+            "expression": "DIVIDE ( CALCULATE ( [優惠數], offers[當天可辦] = \"是\" ), CALCULATE ( [優惠數], offers[當天可辦] <> \"未知\" ) )",
+            "formatString": "0.0%",
+            "lineageTag": "4234de70-8a52-4368-8284-51114b951759"
+          },
+          {
+            "name": "平均成功率",
+            "expression": "DIVIDE ( AVERAGE ( offers[成功率] ), 100 )",
+            "formatString": "0.0%",
+            "lineageTag": "e912176c-6c6d-445d-9a94-4e0f352d596d"
+          },
+          {
+            "name": "回報次數合計",
+            "expression": "SUM ( offers[回報次數] )",
+            "formatString": "#,0",
+            "lineageTag": "b7c405b1-a1c5-47cc-95f6-a7ac42631f33"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "offers",
+            "mode": "import",
+            "source": {
+              "expression": [
+                "let",
+                "    Source = Csv.Document(File.Contents(\"C:\\Users\\user\\Desktop\\工作\\9私\\birthday deals\\claude\\analysis\\bi\\data\\offers.csv\"), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),",
+                "    Names = Table.TransformColumnNames(Headers, each Text.Trim(Text.Replace(_, Character.FromNumber(65279), \"\"))),",
+                "    Nulls = Table.ReplaceValue(Names, \"\", null, Replacer.ReplaceValue, Table.ColumnNames(Names)),",
+                "    Typed = Table.TransformColumnTypes(Nulls, {{\"offer_id\", type text}, {\"品牌\", type text}, {\"類別\", type text}, {\"入會方式\", type text}, {\"入會費用\", type text}, {\"需提前天數\", Int64.Type}, {\"當天可辦\", type text}, {\"優惠型態\", type text}, {\"面額\", type number}, {\"全台連鎖\", type text}, {\"來源等級\", type text}, {\"期限類型\", type text}, {\"回報次數\", Int64.Type}, {\"成功率\", type number}, {\"收藏次數\", Int64.Type}, {\"留言數\", Int64.Type}}, \"en-US\"),",
+                "    Clean = Table.SelectRows(Typed, each [offer_id] <> null)",
+                "in",
+                "    Clean"
+              ],
+              "type": "m"
+            }
+          }
+        ]
+      },
+      {
+        "name": "offer_county",
+        "columns": [
+          {
+            "name": "offer_id",
+            "dataType": "string",
+            "lineageTag": "08ffd258-fd0e-4b6c-b82a-9cfe12565b41",
+            "sourceColumn": "offer_id",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "縣市",
+            "dataType": "string",
+            "lineageTag": "e236b1a0-24e5-42bb-9cab-bd618dfadcd9",
+            "sourceColumn": "縣市",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "涵蓋方式",
+            "dataType": "string",
+            "lineageTag": "2eb9c251-b693-4eaa-91d0-2fc5c89c3c3f",
+            "sourceColumn": "涵蓋方式",
+            "summarizeBy": "none"
+          }
+        ],
+        "lineageTag": "2ccba6b9-c188-4a91-ab81-ea6cea6473e5",
+        "partitions": [
+          {
+            "name": "offer_county",
+            "mode": "import",
+            "source": {
+              "expression": [
+                "let",
+                "    Source = Csv.Document(File.Contents(\"C:\\Users\\user\\Desktop\\工作\\9私\\birthday deals\\claude\\analysis\\bi\\data\\offer_county.csv\"), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),",
+                "    Names = Table.TransformColumnNames(Headers, each Text.Trim(Text.Replace(_, Character.FromNumber(65279), \"\"))),",
+                "    Nulls = Table.ReplaceValue(Names, \"\", null, Replacer.ReplaceValue, Table.ColumnNames(Names)),",
+                "    Typed = Table.TransformColumnTypes(Nulls, {{\"offer_id\", type text}, {\"縣市\", type text}, {\"涵蓋方式\", type text}}, \"en-US\"),",
+                "    Clean = Table.SelectRows(Typed, each [offer_id] <> null)",
+                "in",
+                "    Clean"
+              ],
+              "type": "m"
+            }
+          }
+        ]
+      },
+      {
+        "name": "counties",
+        "columns": [
+          {
+            "name": "縣市",
+            "dataType": "string",
+            "lineageTag": "edf2b608-ef5e-453f-a372-e801ab110fb6",
+            "sortByColumn": "排序",
+            "sourceColumn": "縣市",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "區域",
+            "dataType": "string",
+            "lineageTag": "ea542a82-51f6-42c8-abc5-8bed2fc58fd2",
+            "sourceColumn": "區域",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "排序",
+            "dataType": "int64",
+            "isHidden": true,
+            "lineageTag": "fd922057-4a16-4bdb-9976-22c2ba83841f",
+            "sourceColumn": "排序",
+            "summarizeBy": "none"
+          }
+        ],
+        "lineageTag": "d82372cc-3757-43f1-b90e-cc0b012d80ba",
+        "partitions": [
+          {
+            "name": "counties",
+            "mode": "import",
+            "source": {
+              "expression": [
+                "let",
+                "    Source = Csv.Document(File.Contents(\"C:\\Users\\user\\Desktop\\工作\\9私\\birthday deals\\claude\\analysis\\bi\\data\\counties.csv\"), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),",
+                "    Names = Table.TransformColumnNames(Headers, each Text.Trim(Text.Replace(_, Character.FromNumber(65279), \"\"))),",
+                "    Nulls = Table.ReplaceValue(Names, \"\", null, Replacer.ReplaceValue, Table.ColumnNames(Names)),",
+                "    Typed = Table.TransformColumnTypes(Nulls, {{\"縣市\", type text}, {\"區域\", type text}, {\"排序\", Int64.Type}}, \"en-US\"),",
+                "    Clean = Table.SelectRows(Typed, each [縣市] <> null)",
+                "in",
+                "    Clean"
+              ],
+              "type": "m"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

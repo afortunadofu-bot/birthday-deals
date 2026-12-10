@@ -84,6 +84,13 @@ def home(f):
              "資料本身有多可信：只有 12% 有品牌官方來源"],
             "SQL"),
         th.case_card(
+            "bi-dashboards.html", "Power BI 與 Tableau 儀表板",
+            "想知道：同一份優惠資料，換成公司常用的報表工具做得出來嗎？",
+            ["Power BI：多對多關聯、雙向篩選，量值用 DAX 寫",
+             "Tableau：一張攤平的表，用不重複計數避免重複算",
+             "兩邊的數字對得起來：581 筆、免費 57.0%、當天可辦 65.8%"],
+            "儀表板"),
+        th.case_card(
             "bandary.html", "Bandary 聽團曆",
             "想知道：一個不定期才會打開的聽團記錄 App，該看哪些數字才知道它有沒有用？",
             ["已上架 Google Play，版本 1.117.2",
@@ -446,7 +453,7 @@ def relatestats():
     因為「資料傳不出手機」是隱私權政策、資料安全性表單、無障礙服務聲明三份文件的共同前提，
     加了就要三份一起重寫。連雲端備份都因此繞開 Google 登入＋Drive API，
     改走系統檔案選擇器，讓使用者自己決定要不要把檔案丟上雲端。</p>
-  <p>這是一個有代價的產品決策，而且代價正好落在我這一行：
+  <p>這個決定有代價，而且剛好落在我最在意的地方：
     <b>產品端一筆遙測都收不到。</b>沒有事件、沒有漏斗、沒有留存曲線，
     連「有多少人真的開了通知存取」都不知道。</p>
 """
@@ -465,15 +472,15 @@ def relatestats():
         ("口碑", "評分與評論的主題分布", th.pending("Play 商店評論")),
     ])
     tradeoff = """
-  <p>這個取捨值不值得，本身就是一個可以分析的問題。我的看法是值得，理由有兩個：</p>
+  <p>我覺得值得，原因有兩個。</p>
   <ul class="plain">
-    <li><b>這類 App 的信任門檻特別高。</b>它讀的是通知內容，使用者要先相信資料不會出去，
-      才會開那兩個權限。「沒有網路權限」是這件事唯一能給的硬證據，比任何隱私政策的文字都有用。</li>
-    <li><b>代價是可以用別的東西補的。</b>當機率、評論、許願板都拿得到，
-      只是比較慢、比較糙。真正拿不到的是「用了多久才放棄」這種細節。</li>
+    <li><b>它讀的是通知內容。</b>使用者要先信得過，才會開那兩個權限。
+      「沒有網路權限」是我唯一拿得出來的證據，隱私政策寫再多都比不上。</li>
+    <li><b>少掉的資料大多能從別處補。</b>當機率、評論、許願板都拿得到，
+      只是慢一點、粗一點。真正拿不到的，是使用者用了多久才放棄。</li>
   </ul>
-  <p>要是哪天想補回量測，能走的路只有一條：讓使用者自己把去識別化的統計<b>主動</b>送出來，
-    而且預設關閉。那會是一個要重新寫三份文件的決定，所以得先確定值得。</p>
+  <p>如果哪天要補回量測，只能讓使用者自己選擇送出去識別化的統計，而且預設關閉。
+    這要改三份文件，不會輕易做。</p>
 """
     body = (th.card("", intro)
             + th.card("已經做出來的東西", work)
@@ -481,7 +488,7 @@ def relatestats():
             + th.card("那要怎麼知道做得好不好", howto + frame)
             + tools_card("relatestats.html")
             + links_card("relatestats.html")
-            + th.card("這個取捨值不值得", tradeoff))
+            + th.card("值得嗎", tradeoff))
     return th.page(
         filename="relatestats.html",
         title="RelateStats",
@@ -829,6 +836,89 @@ background:#f9f9f7;color:#0b0b0b;font:15px/1.8 system-ui,-apple-system,
     print(f"舊網址留了 {len(names)} 個轉址頁 → {OLD_DOCS.name}/")
 
 
+# ─────────────────── Power BI 與 Tableau ───────────────────
+
+def bi_dashboards():
+    import csv
+    bi = HERE / "bi" / "data"
+    if not (bi / "offers.csv").exists():
+        return None
+    with open(bi / "offers.csv", encoding="utf-8-sig") as fh:
+        n = sum(1 for _ in csv.DictReader(fh))
+    with open(bi / "offer_county.csv", encoding="utf-8-sig") as fh:
+        n_oc = sum(1 for _ in csv.DictReader(fh))
+    with open(bi / "offers_flat.csv", encoding="utf-8-sig") as fh:
+        n_flat = sum(1 for _ in csv.DictReader(fh))
+
+    intro = f"""
+  <p class="lede">前面幾頁的圖都是我用 Python 自己畫的。但大部分公司看報表用的是
+    Power BI 或 Tableau，所以我拿壽星日同一份資料，兩邊各做一個儀表板。</p>
+  <p>兩個版本都有：總共幾筆優惠、免費的占幾成、生日當天就能辦會員的有幾成、
+    使用者回報成功率，再加上各類別、各縣市、優惠型態的分布。
+    Power BI 版多了入會方式和區域篩選。</p>
+"""
+
+    data = f"""
+  <p>從分析資料庫匯出三張表（<code>bi/export_bi.py</code>），兩個工具都讀同一批 CSV：</p>
+  <table class="metrics"><thead><tr><th>表</th><th>一列是什麼</th><th>筆數</th></tr></thead><tbody>
+    <tr><th scope="row">offers</th><td>一筆優惠，含類別、入會方式、優惠型態、回報次數、成功率</td><td>{n:,}</td></tr>
+    <tr><th scope="row">offer_county</th><td>一筆優惠在一個縣市可用。全台連鎖的會展開成 22 列</td><td>{n_oc:,}</td></tr>
+    <tr><th scope="row">counties</th><td>縣市、所屬區域、排列順序</td><td>22</td></tr>
+  </tbody></table>
+  <p>Tableau 另外多一張 offers_flat（{n_flat:,} 列），是 offers 和 offer_county 先合併好的版本，原因寫在下面。</p>
+  <p>資料庫裡存的是英文代碼（<code>free_min</code>、<code>ocard</code>），匯出時就換成中文
+    （免費（有低消）、OCard），看報表的人不用再查代碼。</p>
+"""
+
+    pbi = """
+  <figure class="shot"><img src="img/bi/powerbi.jpg" alt="Power BI 儀表板：壽星日優惠總覽" loading="lazy">
+    <figcaption>Power BI Desktop 畫面。右上角可以依區域篩選，所有圖一起連動。</figcaption></figure>
+  <p><b>資料模型</b>：一筆優惠可以在很多縣市用，一個縣市也有很多優惠，是多對多。
+    中間放 offer_county 當橋接表，接到 offers 的那條關聯設成雙向篩選，
+    選「北部」時，類別、優惠型態那幾張圖才會跟著變。</p>
+  <p><b>量值</b>用 DAX 寫，例如免費占比：</p>
+  <pre><code>免費占比 =
+DIVIDE (
+    CALCULATE ( [優惠數], offers[優惠型態] IN { "免費（有低消）", "免費（無低消）" } ),
+    [優惠數]
+)</code></pre>
+  <p>「當天可辦占比」的分母只算有填提前天數的優惠，沒填的不算進去，
+    不然沒資料的會被當成「不能當天辦」。</p>
+  <p>整個專案存成 PBIP，模型和每張圖都是純文字檔，用 Python 產生（<code>bi/build_pbip.py</code>），
+    可以進版本控制，改了什麼看 diff 就知道。</p>
+"""
+
+    tab = """
+  <figure class="shot"><img src="img/bi/tableau.jpg" alt="Tableau 儀表板：壽星日優惠總覽" loading="lazy">
+    <figcaption>Tableau Public 畫面，讀的是 offers_flat。</figcaption></figure>
+  <p>Tableau 讀的是攤平後的 offers_flat：一筆優惠在幾個縣市可用，就重複幾列。
+    這樣做縣市那張圖最簡單，代價是其他數字都不能直接加總，全台連鎖會被算 22 次。
+    所以優惠數一律用不重複計數：</p>
+  <pre><code>優惠數 = COUNTD([Offer Id])
+免費占比 = COUNTD(IF CONTAINS([優惠型態], "免費") THEN [Offer Id] END) / COUNTD([Offer Id])</code></pre>
+  <p>平均成功率比較麻煩，成功率每列都有一份，要先除以這筆優惠重複了幾列再加總：</p>
+  <pre><code>SUM([成功率] / {FIXED [Offer Id] : COUNT([Offer Id])})
+  / COUNTD(IF NOT ISNULL([成功率]) THEN [Offer Id] END) / 100</code></pre>
+  <p>算出來四個數字跟 Power BI 版一樣，兩邊互相對帳。活頁簿是在 Tableau Public 介面上拉的，
+    沒有上傳到 Tableau Public 雲端。</p>
+"""
+
+    body = (th.card("", intro)
+            + th.card("資料怎麼準備", data)
+            + th.card("Power BI 版", pbi)
+            + th.card("Tableau 版", tab)
+            + tools_card("bi-dashboards.html")
+            + links_card("bi-dashboards.html"))
+    return th.page(
+        filename="bi-dashboards.html",
+        title="Power BI 與 Tableau 儀表板",
+        lead=f"壽星日 {n:,} 筆生日優惠，同一份資料在兩個工具各做一版。",
+        desc="用壽星日的生日優惠資料，在 Power BI 和 Tableau 各做一個儀表板：資料準備、"
+             "多對多關聯、DAX 量值與 Tableau 計算欄位。",
+        meta=f"資料：壽星日 {n:,} 筆優惠　·　更新 {STAMP}",
+        body=body,
+    )
+
 # ───────────────── 用到的技能與工具 ─────────────────
 # 用人主管掃一頁的時間大概五秒，所以每一頁都要有這一塊：
 # 這份分析實際動用了什麼能力、什麼軟體。寫實際用到的，沒用到的不要列。
@@ -876,12 +966,18 @@ TOOLS = {
         ("上架法遵", "資料安全申報、無障礙權限說明、隱私權政策三份文件要說法一致"),
         ("App 開發", "Kotlin、Jetpack Compose，所有資料只存在手機裡"),
     ],
+    "bi-dashboards.html": [
+        ("Power BI", "建資料模型與關聯、用 DAX 寫量值、做可以篩選連動的儀表板"),
+        ("Tableau", "接 CSV、寫計算欄位、組儀表板"),
+        ("資料整理", "從資料庫匯出成兩個工具都好讀的表，代碼先換成中文"),
+    ],
     "index.html": [
         ("SQL", "從資料庫問問題、算統計"),
         ("Python", "整理資料、訓練模型、自動產生這個網站"),
         ("機器學習", "文字分類、地理位置分群，都跟「什麼都不做」的基準比過"),
         ("指標設計", "先決定看哪些數字，數字要能導向一個決定"),
         ("財務分析", "工程案的請款、現金流和毛利"),
+        ("報表工具", "Power BI、Tableau 各做過一個儀表板"),
     ],
 }
 
@@ -927,6 +1023,11 @@ LINKS = {
         ("好康地圖（店家資料來源）", "https://tw-deals.pages.dev/"),
         ("分群與效能對照的程式", GH + "/birthday-deals/tree/main/geo"),
         ("說明與授權（OpenStreetMap ODbL）", GH + "/birthday-deals/blob/main/geo/README.md"),
+    ],
+    "bi-dashboards.html": [
+        ("匯出資料與產生專案檔的程式", GH + "/birthday-deals/tree/main/analysis/bi"),
+        ("同一份資料的 SQL 分析", "sql-report.html"),
+        ("壽星日（線上站）", "https://birthdaydeals.celine-fu-work.workers.dev/"),
     ],
     "bandary.html": [
         ("Google Play", "https://play.google.com/store/apps/details?id=com.bandary.app"),
@@ -999,7 +1100,8 @@ def main():
         "relatestats.html": relatestats(),
     }
     for name, page in (("ml-autofill.html", ml_autofill()),
-                       ("venue-clusters.html", venue_clusters())):
+                       ("venue-clusters.html", venue_clusters()),
+                       ("bi-dashboards.html", bi_dashboards())):
         if page:
             pages[name] = page
     for name, doc in pages.items():
