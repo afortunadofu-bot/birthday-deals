@@ -1968,6 +1968,11 @@ setTimeout(function(){var s=document.getElementById('splash');if(s){s.classList.
       <div class="filt-row hidden" id="districtRow"><span class="filt-label">區域</span>
         <div class="dist-box"><div class="row chipgrp" id="districtChips"></div>
           <div class="dist-note">依 Google 地圖上的分店地址，沒有分店資料的優惠不會出現在這裡。找捷運站附近：用「📍 附近」輸入站名。</div></div></div>
+      <!-- v214 問卷（Sandy 12/07）：「希望篩選可以增加分類，如：只看餐廳」——本來就有，只是排在營業時間後面，
+           打開篩選看不到。搬到地區下面第一個。 -->
+      <div class="filt-row"><span class="filt-label">分類</span><div class="row chipgrp" id="cats"></div></div>
+      <!-- v180 林彥華：「增加負向篩選，可以排除不想要哪種類型的」 -->
+      <div class="filt-row"><span class="filt-label">不看</span><div class="row chipgrp" id="catsEx"></div></div>
       <div class="filt-row"><span class="filt-label">會員</span><div class="row chipgrp" id="memChips"></div></div>
       <div class="filt-row"><span class="filt-label">期間</span><div class="row chipgrp" id="timingChips"></div></div>
       <!-- v209 藏起來的店家：清單、地圖都不出現；點 ✕ 放回來。沒有藏任何一家時整列不出現 -->
@@ -1999,9 +2004,6 @@ setTimeout(function(){var s=document.getElementById('splash');if(s){s.classList.
           </div>
           <div class="filt-hint" id="hoursHint">只看「那個時間至少有一家分店開著」的；照 Google 上的平常營業時間，國定假日、臨時公休不算。</div>
         </div></div>
-      <div class="filt-row"><span class="filt-label">分類</span><div class="row chipgrp" id="cats"></div></div>
-      <!-- v180 林彥華：「增加負向篩選，可以排除不想要哪種類型的」 -->
-      <div class="filt-row"><span class="filt-label">不看</span><div class="row chipgrp" id="catsEx"></div></div>
       <div class="row">
         <label class="toggle"><input type="checkbox" id="fVerified"> 已查證</label>
         <label class="toggle"><input type="checkbox" id="fLive" checked> 隱藏過期</label>
@@ -2491,7 +2493,7 @@ setTimeout(function(){var s=document.getElementById('splash');if(s){s.classList.
           <div class="field"><label>優惠價值（元）</label><input type="number" name="value_twd" min="0" max="100000">
             <div class="hint">用來統計省下多少，不確定就留空</div></div>
           <div class="field"><label>會員取得方式</label>
-            <input name="membership" maxlength="200" placeholder="例如：Ocard APP 會員" list="membershipPresets">
+            <input name="membership" maxlength="200" placeholder="例如：Ocard APP 會員（可以貼加入會員的連結）" list="membershipPresets">
             <datalist id="membershipPresets">
               <option value="Ocard APP 會員"><option value="品牌官方 APP 會員">
               <option value="LINE 官方帳號好友"><option value="官網會員"><option value="門市登記會員">
