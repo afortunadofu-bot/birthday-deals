@@ -1,0 +1,30 @@
+[
+ [
+  "乙\\.壹\\.三\\.",
+  "B.1.3."
+ ],
+ [
+  "乙\\.壹\\.四\\.",
+  "B.1.4."
+ ],
+ [
+  "乙\\.壹\\.",
+  "B.1."
+ ],
+ [
+  "(?<![\\u4e00-\\u9fff])三\\.(?=\\d)",
+  "3."
+ ],
+ [
+  "(?<![\\u4e00-\\u9fff])四\\.(?=\\d)",
+  "4."
+ ],
+ [
+  "(\\d+)期",
+  "P\\1"
+ ],
+ [
+  "const wan=n=>\\(n/10000\\)\\.toLocaleString\\('en-US',\\{maximumFractionDigits:n<1e6\\?1:0\\}\\);",
+  "const wan=n=>(n/1e6).toLocaleString('en-US',{maximumFractionDigits:n<1e6?2:1});"
+ ]
+]

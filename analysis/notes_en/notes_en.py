@@ -71,6 +71,11 @@ def load(page):
     return out
 
 
+def jload(name, default):
+    f = HERE / name
+    return json.loads(f.read_text(encoding="utf-8")) if f.exists() else default
+
+
 def glossary():
     f = HERE / "glossary.json"
     return json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
@@ -78,9 +83,9 @@ def glossary():
 
 def lookup(tr, g, zh):
     """先查對照表；沒有的話，「縣市名」「縣市名：數字」這種用詞表自動翻。"""
-    if tr.get(zh):
-        return tr[zh]
     k = zh.strip()
+    if tr.get(zh) and not (CJK.search(tr[zh]) and k in g):  # 舊對照表留著中文原名的，改用詞表的英文名
+        return tr[zh]
     if k in g:
         return g[k]
     m = re.fullmatch(r"(.+?)：(.+)", k)
@@ -89,7 +94,7 @@ def lookup(tr, g, zh):
     # 圖表上重複的格式：品牌散佈點、類別（筆數）、金額
     m = re.fullmatch(r"(.+)：([\d,]+) 家店、面額 ([\d,]+) 元", k)
     if m:
-        return f"{m.group(1)}: {m.group(2)} stores, NT${m.group(3)}"
+        return f"{g.get(m.group(1), m.group(1))}: {m.group(2)} {'store' if m.group(2) == '1' else 'stores'}, NT${m.group(3)}"
     m = re.fullmatch(r"(.+?)（(\d+)）(?:：([\d,]+) 元)?", k)
     if m and m.group(1) in g:
         return f"{g[m.group(1)]} ({m.group(2)})" + (f": NT${m.group(3)}" if m.group(3) else "")
@@ -155,12 +160,7 @@ SWITCH = ('<a class="lang-sw" href="../{page}.html" lang="zh-Hant" '
           'padding:8px 12px;border-radius:999px;background:#15140f;color:#f0ede5;text-decoration:none">中文</a>')
 
 
-NOTE = {
-    "billing-forecast": '<p class="en-note" style="margin:14px auto;max-width:860px;padding:10px 14px;border-left:3px solid #c9a24d;'
-                        'background:rgba(201,162,77,.08);font-size:14px;line-height:1.6">The interactive charts and tables on this page '
-                        'are generated from the original Chinese bid and billing data, so their labels and line items stay in Chinese. '
-                        'The explanations around them are translated.</p>',
-}
+NOTE = {}  # 請款預估的互動資料也已翻成英文（billing-forecast.js.json），不用再加說明
 
 
 def build():
@@ -181,17 +181,42 @@ def build():
             en = lookup(tr, g, v)
             if en:
                 el[a] = en
-        # 圖表與試算是 JS 畫的：<page>.js.json 逐一換掉含中文的字串常值（整個引號內容要完全相同才換）
-        jf = HERE / f"{page}.js.json"
-        if jf.exists():
-            jt = json.loads(jf.read_text(encoding="utf-8"))
-            for sc in soup.find_all("script"):
-                if sc.get("src") or not sc.string or not CJK.search(sc.string):
-                    continue
-                def rep(m):
-                    q, body = m.group(1), m.group(2)
-                    return q + jt[body].replace(q, "\\" + q) + q if body in jt else m.group(0)
-                sc.string = re.sub(r"(['\"])((?:(?!\1)[^\\\n]|\\.)*?)\1", rep, sc.string)
+        # 圖表與試算是 JS 畫的，程式碼區塊（SQL、DAX）也是中文註解：
+        #   <page>.re.json   [[規則, 換成]]：項次編號這類有規律的先換（乙.壹.三.14 → B.1.3.14）
+        #   <page>.js.json   字串常值整段相同才換
+        #   <page>.runs.json 模板字串和程式碼註解裡的中文片段，長的先換
+        rx = jload(f"{page}.re.json", [])
+        jt = jload(f"{page}.js.json", {})
+        runs = sorted(jload(f"{page}.runs.json", {}).items(), key=lambda kv: -len(kv[0]))
+        def sub_all(text):
+            for pat, rp in rx:
+                text = re.sub(pat, rp, text)
+            return text
+        def sub_runs(text):
+            for k, v in runs:
+                if v is not None:
+                    text = text.replace(k, v)
+            return text
+        for sc in soup.find_all("script"):
+            if sc.get("src") or not sc.string or not CJK.search(sc.string):
+                continue
+            def rep(m):
+                q, body = m.group(1), m.group(2)
+                return q + jt[body].replace(q, "\\" + q) + q if jt.get(body) else m.group(0)
+            t_ = sub_all(sc.string)
+            t_ = re.sub(r"(['\"])((?:(?!\1)[^\\\n]|\\.)*?)\1", rep, t_)
+            # 模板字串裡的 HTML 屬性用雙引號，上面那一輪會把裡面的單引號常值吃掉；單引號再掃一次
+            t_ = re.sub(r"'([^'\\\n]*)'", lambda m: "'" + jt[m.group(1)].replace("'", "\\'") + "'" if jt.get(m.group(1)) else m.group(0), t_)
+            sc.string = sub_runs(t_)
+        for el in soup.find_all(["pre", "code"]):
+            if el.find_parent(["pre"]) and el.name == "code":
+                continue
+            txt = el.decode_contents()
+            if CJK.search(txt):
+                new = sub_runs(sub_all(txt))
+                if new != txt:
+                    el.clear()
+                    el.append(BeautifulSoup(new, "html.parser"))
         note = NOTE.get(page)
         if note and soup.body:
             first = soup.find("header") or soup.find("h1")

@@ -769,9 +769,12 @@ def case_page(w, d, orgs, caps, prev_next, now, featured_all=()):
     table = ""
     if w.get("table"):
         tb = w["table"]
-        head = "".join(f"<th>{esc(h)}</th>" for h in tb["head"])
-        body = "".join("<tr>" + "".join(f"<td>{esc(c)}</td>" for c in row) + "</tr>"
-                       for row in tb["rows"])
+        he = tb.get("head_en", tb["head"])
+        head = "".join(f'<th><span class="zh">{esc(h)}</span><span class="en">{esc(e)}</span></th>' for h, e in zip(tb["head"], he))
+        re_ = tb.get("rows_en", tb["rows"])
+        body = "".join("<tr>" + "".join(f'<td><span class="zh">{esc(c)}</span><span class="en">{esc(e)}</span></td>' if c != e
+                                         else f"<td>{esc(c)}</td>" for c, e in zip(row, rowe)) + "</tr>"
+                       for row, rowe in zip(tb["rows"], re_))
         table = (f'<figure class="doc"><table class="doc-t"><thead><tr>{head}</tr></thead>'
                  f'<tbody>{body}</tbody></table>'
                  f'<figcaption>{bi(tb["caption"])}</figcaption></figure>')
@@ -2681,8 +2684,26 @@ def blog_pages(now, featured_all=(), d_all=None):
 </article></main>
 <script>{HOME_JS}</script>"""
         out[f"{slug}.html"] = shell(title=f"{_re.sub('<[^>]+>', '', title)}｜傅聖嵐", title_en=f"{_re.sub('<[^>]+>', '', title)} (in Chinese) | Fu Sheng-Lan", desc=desc, body=body, depth=1, now=now, cases=featured_all)
+    POST_EN = {  # 文章本身是中文，列表上給英文標題和一句說明
+        "cash-flow-forecast": ("Cash-flow forecasting for a one-person business: a 13-week sheet with examples",
+                               "Freelance income is uneven and clients pay late. A 13-week cash forecast shows which week runs short, with a free tool to try."),
+        "construction-cash-flow": ("Construction cash-flow sheets: see the short week three months ahead",
+                                   "Contractors pay for materials and labour before valuations come in. How to find the week you run short, and the usual fixes."),
+        "material-submittal": ("Material and equipment submittals: process, document checklist, and why they get rejected",
+                               "From spec comparison and submittal books to supervisor review, with a document list and eight common reasons for rejection."),
+        "progress-billing": ("Progress billing: cumulative, this period and retention, with a worked example",
+                             "A NT$10M example of cumulative valuation, retention deductions and what you actually receive, plus five common mistakes."),
+        "quotation-template": ("Writing a quote that gets you paid: payment, scope and schedule risks",
+                               "Unpaid balances often start with the quote. Seven fields every studio quote needs, with a checklist."),
+        "reorder-point": ("When should a small brand reorder? Reorder point and order quantity, simply",
+                          "A handmade-soap example of reorder points and order quantities, using nothing beyond basic arithmetic."),
+    }
+    def pe(sl, i):
+        return esc(POST_EN.get(sl, ("", ""))[i])
     lis = "".join(f'<li><a href="{s}.html"><span class="bl-k">{KIND_BI.get(k, esc(k))}<br>{esc(d.replace("-", "."))}</span>'
-                  f'<span><h3>{t}</h3><p>{esc(ds)}</p></span></a></li>' for s, k, t, ds, d in posts)
+                  f'<span><h3><span class="zh">{t}</span><span class="en">{pe(s, 0) or t}</span></h3>'
+                  f'<p><span class="zh">{esc(ds)}</span><span class="en">{pe(s, 1) or esc(ds)} (Article in Chinese.)</span></p></span></a></li>'
+                  for s, k, t, ds, d in posts)
     # 每份筆記一張卡：縮圖＋最重要的那個數字＋一句結果，一眼看得出做了什麼
     NC = {
         "work/birthday-deals.html": ("img/bd-dash.jpg", "30 萬+", "300k+", "累計瀏覽", "page views"),
