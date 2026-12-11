@@ -9,7 +9,7 @@ def mascot(base):
 img.msc-peek,img.msc-sleep,img.msc-hug,img.msc-flat{width:auto!important;max-width:none!important;border:0!important;box-shadow:none!important;background:none!important;border-radius:0!important;padding:0!important;flex:none!important;align-self:auto!important;object-fit:contain}
 .msc-peek,.msc-sleep,.msc-hug,.msc-flat{display:block;pointer-events:auto;cursor:pointer;user-select:none;-webkit-user-drag:none}
 .msc-box{position:relative}
-.msc-peek{position:absolute;left:10%;bottom:100%;height:58px;margin-bottom:-3px;transform-origin:50% 100%}
+.msc-peek{position:absolute;left:10%;bottom:100%;height:64px;margin-bottom:-4px;transform-origin:50% 100%}
 .msc-end{display:flex!important;flex-direction:row!important;align-items:flex-end!important;justify-content:flex-end!important;padding-top:20px}.msc-sleep{height:84px;margin:0 4px -4px 0}
 .msc-hug,.msc-flat{height:74px;margin:18px 6px -14px auto;transform-origin:50% 100%}
 .msc-flat{height:60px}
@@ -23,7 +23,7 @@ img.msc-peek,img.msc-sleep,img.msc-hug,img.msc-flat{width:auto!important;max-wid
 @media print{[class^="msc-"]{display:none!important}}
 @media (prefers-reduced-motion:reduce){.msc-on,.msc-peek:hover,.msc-hug:hover{animation:none}}
 </style>
-<div id="mscBank" hidden>""" + img("peek", "peek") + img("sleep", "sleep") + img("hug", "hug") + img("flat", "flat") + """</div>
+<div id="mscBank" hidden>""" + img("hug", "peek") + img("sleep", "sleep") + img("flat", "flat") + """</div>
 <script>
 (function () {
   var bank = document.getElementById("mscBank"); if (!bank) return;
@@ -43,8 +43,7 @@ img.msc-peek,img.msc-sleep,img.msc-hug,img.msc-flat{width:auto!important;max-wid
       !h.closest("details:not([open]),figure,table,.dv,.bw");
   });
   function before(h, c) { var im = take(c); h.parentNode.insertBefore(im, h); }
-  if (hs.length >= 2) before(hs[Math.floor(hs.length / 3)], "hug");
-  if (hs.length >= 5) before(hs[Math.floor(hs.length * 2 / 3)], "flat");
+  if (hs.length >= 2) before(hs[Math.floor(hs.length / 2)], "flat");
   bank.remove();
   // 放好以後檢查：疊到文字或表格的就拿掉（版面特殊的頁面寧可少一隻）
   function clash() {
