@@ -65,6 +65,9 @@ def main():
     html = re.sub(r"(<body[^>]*>)", lambda m: m.group(1) + "\n" + patch, html, count=1)
     html = notebook.wrap(html, BANNER)
 
+    sys.path.insert(0, str(HERE.parent / "analysis"))
+    from mascot import mascot  # 每頁都有的熊貓
+    html = html.replace("</body></html>", mascot("../img/mascot/") + "</body></html>", 1)
     leaks = {s: html.count(s) for s in pairs if s in html}
     if leaks:
         sys.exit(f"還有沒換乾淨的：{leaks}")

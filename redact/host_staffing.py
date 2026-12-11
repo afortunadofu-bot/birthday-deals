@@ -51,6 +51,9 @@ def main():
     if "筆記目錄" not in html:
         sys.exit("banner 沒插進去，檢查 <body> 標籤")
 
+    sys.path.insert(0, str(HERE.parent / "analysis"))
+    from mascot import mascot  # 每頁都有的熊貓
+    html = html.replace("</body></html>", mascot("../img/mascot/") + "</body></html>", 1)
     OUT.write_text(html, encoding="utf-8")
     print(f"寫好 {OUT.parent.name}/{OUT.name}（{len(html):,} 字元）")
     print(f"  手機版：{n_sel} 條小字級拉到 12.5px，寬圖表可橫向捲動")

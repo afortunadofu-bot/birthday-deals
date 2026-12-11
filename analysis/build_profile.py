@@ -19,6 +19,7 @@ import sys as _sys, pathlib as _pl
 _sys.path.insert(0, str(_pl.Path(__file__).resolve().parent))
 from theme import BACK_JS  # noqa: E402
 from eggs import EGG  # noqa: E402
+from mascot import mascot  # noqa: E402
 from skill_en import SKILL_EN  # noqa: E402
 import argparse
 import json
@@ -726,6 +727,7 @@ def shell(*, title, desc, body, depth=0, now=None, cases=(), cur=None, title_en=
 }})();
 </script>
 {EGG}
+{mascot(up + IMG_UP + "img/mascot/")}
 {BACK_JS}
 </body></html>"""
 

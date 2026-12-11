@@ -217,6 +217,7 @@ def page(*, filename, title, lead, meta, body, desc=""):
 </script>
 {BACK_JS}
 {NOTES_EGG}
+{MASCOT}
 </body></html>"""
 
 
@@ -225,6 +226,9 @@ _TOOLS = ["SQL", "PYTHON", "POWER BI", "TABLEAU", "DAX", "SCIKIT-LEARN", "BALLTR
 MARQUEE = "".join(f"<span>{t}</span>" for t in _TOOLS) * 2
 
 # 分析筆記專用的彩蛋。英文頁（work/en/）是把中文頁翻過去的，script 不會被翻，所以這裡自己判斷語言。
+from mascot import mascot as _m
+MASCOT = _m("../img/mascot/")
+
 NOTES_EGG = r"""<div class="egg-t" id="eggT" role="status" aria-live="polite"></div>
 <script>
 (function () {
