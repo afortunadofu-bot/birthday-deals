@@ -7611,7 +7611,7 @@ $('#btnFbSubmit').onclick=async()=>{
   const message=$('#fbMsg').value.trim();
   if(!message){ note($('#fbMsgBox'),'alert','請簡單描述一下內容。'); return; }
   // v214：重複回報只有帶進來的那一句、沒補跟哪一筆，不送（管理員認不出來要併哪兩筆）
-  if($('#fbType').value==='duplicate' && FB_PREFILL && message===FB_PREFILL.trim()){
+  if($('#fbType').value==='duplicate' && /重複[：:]\s*$/.test(message)){   // 「重複：」後面什麼都沒寫
     note($('#fbMsgBox'),'alert','還沒寫跟哪一筆重複喔。只是不想看到這家的話，在優惠詳情按「🙈 不想看到這家」。');
     return;
   }
