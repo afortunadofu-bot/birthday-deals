@@ -63,6 +63,8 @@ const { boot, tick, makeAsserts } = require('./harness');
   const inserts = [];
   win.__sb = { from: () => ({ insert: (row) => { inserts.push(row); return Promise.resolve({ error: null }); } }) };
   win.eval('sb = window.__sb; LIVE = true;');
+  // v214 起只有預填那一句（沒寫跟哪一筆）不送，先補上
+  $('#fbMsg').value += '跟 #391 一樣';
   $('#btnFbSubmit').click();
   await tick(win, 3);
   t.eq('送出的類型是 duplicate', inserts[0].type, 'duplicate');
