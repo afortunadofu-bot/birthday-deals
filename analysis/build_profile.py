@@ -1054,8 +1054,18 @@ def home(d, orgs, caps, featured, rest, now):
     tz = lambda xs, href: "".join(f'<a href="{href}"><figure><img src="{IMG_UP}{esc(x["img"])}" alt="{esc(x["zh"])}" loading="lazy">'
                                   f'<figcaption>{bi(x)}</figcaption></figure></a>' for x in xs)
     ph_best = [x for k in PHOTO_BEST[:3] for x in ph if x["img"].endswith(f"/{k}.jpg")]
+    from PIL import Image as _Im
+    def tzp(xs):
+        # 照片照原比例並排：寬度跟長寬比成正比，同一列等高，不裁到人
+        out = ""
+        for x in xs:
+            with _Im.open(SITE / x["img"]) as im:
+                r = im.width / im.height
+            out += (f'<a href="photo.html" style="flex:{r:.3f} 1 0"><figure><img src="{IMG_UP}{esc(x["img"])}" alt="{esc(x["zh"])}" '
+                    f'width="{round(r * 1000)}" height="1000" loading="lazy"><figcaption>{bi(x)}</figcaption></figure></a>')
+        return out
     teaser = (f'<div class="tz-d">{tz(pick, "design.html")}</div>'
-              f'<div class="tz-p">{tz(ph_best, "photo.html")}</div>')
+              f'<div class="tz-p">{tzp(ph_best)}</div>')
 
     cv = d.get("resume", {})
     ab = d.get("about", {"lede": {"zh": "", "en": ""}, "rows": []})
@@ -1535,13 +1545,13 @@ details.row>summary{padding:14px 44px 14px 0}
 .dz-tz-g{display:grid;grid-template-columns:1.25fr 1fr;gap:10px;margin-bottom:14px;align-items:start}
 .tz-d,.tz-p{display:grid;gap:10px}
 .tz-d{grid-template-columns:1fr;}
-.tz-p{grid-template-columns:repeat(3,1fr)}
+.tz-p{display:flex;align-items:flex-start}
 .dz-tz-g a{display:block;overflow:hidden;border-radius:4px;background:#111}
 .dz-tz-g figure{margin:0}
 .dz-tz-g img{width:100%;display:block;transition:transform .4s}
 .tz-d a:first-child img{aspect-ratio:16/10;object-fit:cover;object-position:top}
 .tz-d a:nth-child(n+2){display:none}
-.tz-p img{aspect-ratio:3/4;object-fit:cover;object-position:50% 22%}
+.tz-p img{height:auto}
 .dz-tz-g a:hover img{transform:scale(1.03)}
 @media (max-width:820px){.dz-tz-g{grid-template-columns:1fr}}
 .dz-tz-l{display:flex;gap:28px;flex-wrap:wrap;margin:0}
