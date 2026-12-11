@@ -72,6 +72,7 @@ def main():
     if leaks:
         sys.exit(f"還有沒換乾淨的：{leaks}")
 
+    html = html.replace("——", "，")  # 破折號讀起來像 AI 稿，改逗號
     OUT.write_text(html, encoding="utf-8")
     print(f"寫好 {OUT.parent.name}/{OUT.name}（{len(html):,} 字元）")
     print(f"  手機版：{n_sel} 條小字級拉到 12.5px，寬圖表可橫向捲動")

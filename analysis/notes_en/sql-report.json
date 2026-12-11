@@ -83,7 +83,7 @@
 "平均來源數": "Avg sources",
 "幾天沒查": "Days since check",
 "住在哪裡，生日優惠差多少？": "How much does where you live matter?",
-"<b>住台北市的壽星有 388 個優惠可選，連江縣只有 67 個，差 5.8 倍。</b>而且那 67 個全部是全台連鎖，也就是說這些縣市的壽星完全沒有「本地品牌」的生日優惠可拿。金門縣、連江縣連一家對得上的門市都沒有。": "<b>Someone in Taipei City has 388 offers to choose from; in Lienchiang County, 67. That's 5.8×.</b> All 67 are nationwide chains, so people in those counties get no local-brand birthday offers at all. Kinmen and Lienchiang don't have a single matching store.",
+"<b>住台北市的壽星有 388 個優惠可選，連江縣只有 67 個，差 5.8 倍。</b>而且那 67 個全部是全台連鎖，這些縣市的壽星完全沒有「本地品牌」的生日優惠可拿。金門縣、連江縣連一家對得上的門市都沒有。": "<b>Someone in Taipei City has 388 offers to choose from; in Lienchiang County, 67. That's 5.8×.</b> All 67 are nationwide chains, so people in those counties get no local-brand birthday offers at all. Kinmen and Lienchiang don't have a single matching store.",
 "各縣市可用的優惠筆數（含全台連鎖）": "Offers available by city/county (incl. nationwide chains)",
 "全台連鎖 66 筆＝地板": "66 nationwide chains = the floor",
 "看這一題的 SQL<code>queries/06_county_coverage.sql</code>": "SQL for this question<code>queries/06_county_coverage.sql</code>",

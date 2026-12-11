@@ -129,166 +129,7 @@ def bi(node, tag="span", cls=""):
 #   * 寧可少畫。能用一行字講完的不要畫成流程圖
 #   * 對齊到 8 的倍數，字級只有兩種：13px 標籤、11.5px 附註
 
-def figure_flow():
-    """20 幾份長短不一的報價，收斂成一份。長度直接代表報價範圍。"""
-    bids = [196, 150, 232, 118, 174, 204, 136]
-    rows = []
-    y = 56
-    for i, w in enumerate(bids):
-        x = 24 + (i % 3) * 18          # 錯開，表示範圍互相重疊、對不齊
-        rows.append(f'<rect x="{x}" y="{y}" width="{w}" height="7" rx="1.5" class="f-bar"/>')
-        y += 14
-    return f"""<svg viewBox="0 0 720 230" class="fig" role="img"
-  aria-label="二十多份長短不一、互相重疊的報價，收斂成一份範圍清楚的契約">
-  <text x="24" y="32" class="f-h">20+ 份報價</text>
-  <text x="24" y="48" class="f-n">長度＝各自認定的範圍。彼此重疊，也彼此漏接</text>
-  {''.join(rows)}
-  <line x1="340" y1="40" x2="340" y2="170" class="f-rule"/>
-  <text x="364" y="96" class="f-h">成本 × 範圍</text>
-  <text x="364" y="114" class="f-n">每個工項逐一對照：誰有報、含不含</text>
-  <text x="364" y="130" class="f-n">輔料與測試、介面由誰負責</text>
-  <text x="24" y="196" class="f-h f-on">1 份執行契約</text>
-  <rect x="24" y="204" width="356" height="10" rx="2" class="f-bar-on"/>
-  <text x="396" y="213" class="f-n">範圍不重疊、責任有歸屬</text>
-  <text x="24" y="{230 - 2}" class="f-n"></text>
-</svg>"""
-
-
-def figure_timeline():
-    """四個月對一個月，寬度就照 4:1 畫。"""
-    return """<svg viewBox="0 0 720 180" class="fig" role="img"
-  aria-label="送審卡了四個月，接手後一個月核准">
-  <text x="24" y="34" class="f-h">修改四個月，沒有通過</text>
-  <rect x="24" y="48" width="432" height="18" rx="2" class="f-bar"/>
-  <text x="24" y="86" class="f-n">退件 → 改 → 再送 → 再退。沒有人去問到底是哪一條不過</text>
-  <line x1="472" y1="40" x2="472" y2="140" class="f-rule"/>
-  <text x="472" y="34" class="f-h" text-anchor="middle">接手</text>
-  <text x="496" y="116" class="f-h f-on">一個月內核准</text>
-  <rect x="496" y="126" width="108" height="18" rx="2" class="f-bar-on"/>
-  <text x="24" y="166" class="f-n">同一份文件、同一批規格。改的是比較表的排法，
-    讓審查委員一眼對得上規範與型錄</text>
-</svg>"""
-
-
-def figure_tiers():
-    """一份文件，三層讀者。用縮排表示深度，不是三個並排的框。"""
-    rows = [("C-level", "三分鐘看完結論", 0, True),
-            ("投資經理", "標準化財務指標", 1, False),
-            ("技術盡職調查", "模型細節與附錄", 2, False)]
-    out = ['<text x="24" y="32" class="f-h">一份白皮書，分三層寫</text>']
-    for name, note, i, on in rows:
-        y = 52 + i * 38
-        x = 24 + i * 20
-        cls = "f-bar-on" if on else "f-bar"
-        out.append(f'<rect x="{x}" y="{y}" width="8" height="24" rx="1.5" class="{cls}"/>')
-        out.append(f'<text x="{x + 20}" y="{y + 11}" class="f-h{" f-on" if on else ""}">{name}</text>')
-        out.append(f'<text x="{x + 20}" y="{y + 28}" class="f-n">{note}</text>')
-    out.append('<line x1="400" y1="52" x2="400" y2="152" class="f-rule"/>')
-    out.append('<text x="424" y="96" class="f-n">改一次，三種讀者同時更新；</text>')
-    out.append('<text x="424" y="113" class="f-n">不用維護三個版本，也不會互相矛盾</text>')
-    return ('<svg viewBox="0 0 720 176" class="fig" role="img" '
-            'aria-label="一份白皮書分三層，服務三種讀者">' + "".join(out) + "</svg>")
-
-
-def figure_cash():
-    """一條錢的路徑切成三段，卡在哪一段決定要找誰。"""
-    seg = [("已發包", "採購", 0), ("已計價", "我們自己", 1), ("已收款", "業主", 2)]
-    out = ['<text x="24" y="32" class="f-h">同一筆錢，三個狀態</text>']
-    w = 212
-    for name, who, i in seg:
-        x = 24 + i * (w + 12)
-        on = i == 2
-        out.append(f'<rect x="{x}" y="50" width="{w}" height="28" rx="2" '
-                   f'class="{"f-bar-on" if on else "f-bar"}"/>')
-        out.append(f'<text x="{x}" y="100" class="f-h{" f-on" if on else ""}">{name}</text>')
-        out.append(f'<text x="{x}" y="118" class="f-n">卡住 → 找{who}</text>')
-    out.append('<text x="24" y="156" class="f-n">分開記之後，每一筆延遲都有歸屬；'
-               '20+ 個專案共用一組專案編號，</text>')
-    out.append('<text x="24" y="173" class="f-n">內部期限固定壓在契約里程碑前一週</text>')
-    return ('<svg viewBox="0 0 720 186" class="fig" role="img" '
-            'aria-label="金流拆成已發包、已計價、已收款三段">' + "".join(out) + "</svg>")
-
-
-def figure_risk():
-    """20 件案子的節點分兩類：自己排得動的，跟等別人決定的。"""
-    out = ['<text x="24" y="30" class="f-h">20+ 件案子</text>',
-           '<text x="24" y="47" class="f-n">每件 5–20 家下包，加上公家審查單位</text>']
-    for i in range(21):
-        x = 24 + (i % 7) * 26
-        y = 62 + (i // 7) * 26
-        out.append(f'<rect x="{x}" y="{y}" width="18" height="18" rx="2" class="f-bar"/>')
-    out.append('<line x1="236" y1="56" x2="236" y2="196" class="f-rule"/>')
-    out.append('<text x="262" y="78" class="f-h">我方可控</text>')
-    out.append('<text x="262" y="95" class="f-n">自己排進度：設計、採購、施工、驗收</text>')
-    out.append('<text x="262" y="126" class="f-h f-on">他方決定</text>')
-    out.append('<text x="262" y="143" class="f-n">送審核准、業主決標、廠商交期</text>')
-    out.append('<text x="262" y="160" class="f-n">排不動，只能盯</text>')
-    out.append('<line x1="520" y1="56" x2="520" y2="196" class="f-rule"/>')
-    out.append('<text x="546" y="78" class="f-h f-on">十幾個風險點</text>')
-    for i in range(12):
-        y = 92 + i * 9
-        out.append(f'<rect x="546" y="{y}" width="{104 - (i % 4) * 14}" height="4" rx="1" '
-                   f'class="f-bar-on"/>')
-    out.append('<text x="546" y="212" class="f-n">二十件案子的「他方決定」加起來就這些，</text>')
-    out.append('<text x="546" y="229" class="f-n">要盯的就是這幾個</text>')
-    return ('<svg viewBox="0 0 720 244" class="fig" role="img" '
-            'aria-label="二十多件案子的節點分成我方可控與他方決定，他方決定的收斂成十幾個風險點">'
-            + "".join(out) + "</svg>")
-
-
-def figure_score():
-    """同一套工項、不同廠商有沒有報。空格比數字更會說話。"""
-    items = ["配電盤", "管線與配線", "弱電整合", "測試與試車", "輔料", "介面施工",
-             "保固與教育訓練"]
-    have = [[1, 1, 1], [1, 1, 1], [1, 0, 1], [1, 1, 0], [0, 1, 0], [0, 0, 1], [1, 0, 0]]
-    out = ['<text x="24" y="30" class="f-h">同一套工項，逐欄對照誰有報</text>',
-           '<text x="24" y="47" class="f-n">拆完才看得出來，價差大部分來自範圍認定，不是單價</text>']
-    for j, name in enumerate(["廠商 A", "廠商 B", "廠商 C"]):
-        out.append(f'<text x="{272 + j * 96}" y="78" class="f-n">{name}</text>')
-    for i, label in enumerate(items):
-        y = 98 + i * 22
-        out.append(f'<text x="24" y="{y}" class="f-n">{label}</text>')
-        for j in range(3):
-            x = 272 + j * 96
-            if have[i][j]:
-                out.append(f'<rect x="{x}" y="{y - 10}" width="56" height="12" rx="2" '
-                           f'class="f-bar"/>')
-            else:
-                out.append(f'<line x1="{x}" y1="{y - 4}" x2="{x + 56}" y2="{y - 4}" '
-                           f'class="f-rule"/>')
-    out.append('<text x="24" y="276" class="f-n f-on">橫線＝這家沒報。</text>')
-    out.append('<text x="128" y="276" class="f-n">最低價那家常常是漏得最多那家，'
-               '所以評分要先把範圍補齊再比</text>')
-    return ('<svg viewBox="0 0 720 290" class="fig" role="img" '
-            'aria-label="同一套工項對照三家廠商有沒有報價，空缺用橫線表示">'
-            + "".join(out) + "</svg>")
-
-
-def figure_funnel():
-    """投資人名單從 3,303 筆篩到先打的人。寬度是示意，不按比例。"""
-    rows = [("全部資料", "四個資料庫合併，共 3,303 筆", 640),
-            ("Tier 1", "投種子輪、開得出 100 萬美元：364 位", 330),
-            ("第一波聯繫", "依分數排出 300 位", 280),
-            ("進入追蹤", "10 位以上，記下階段和成交機率", 90)]
-    out = ['<text x="24" y="30" class="f-h">3,303 筆，一路篩到先找誰</text>',
-           '<text x="24" y="47" class="f-n">寬度是示意，不按比例</text>']
-    y = 72
-    for i, (name, note, w) in enumerate(rows):
-        on = i == len(rows) - 1
-        out.append(f'<rect x="24" y="{y}" width="{w}" height="26" rx="2" '
-                   f'class="{"f-bar-on" if on else "f-bar"}"/>')
-        out.append(f'<text x="24" y="{y + 46}" class="f-h{" f-on" if on else ""}">{name}</text>')
-        out.append(f'<text x="{24 + 110}" y="{y + 46}" class="f-n">{note}</text>')
-        y += 66
-    out.append(f'<text x="24" y="{y + 8}" class="f-n">被拒絕也記下理由和卡在哪個階段，下一輪才知道先補哪一塊</text>')
-    return (f'<svg viewBox="0 0 720 {y + 22}" class="fig" role="img" '
-            'aria-label="投資人名單從 3,303 筆篩到第一波 300 位，再到 10 位以上進入追蹤">'
-            + "".join(out) + "</svg>")
-
-
-FIGURES = {"flow": figure_flow, "timeline": figure_timeline,
-           "tiers": figure_tiers, "cash": figure_cash,
-           "risk": figure_risk, "score": figure_score, "funnel": figure_funnel}
+from case_figs import FIGURES, FX_CSS  # noqa: E402  圖改成 HTML，見 case_figs.py
 
 
 def _fig_bi(fn):
@@ -403,7 +244,7 @@ def shell(*, title, desc, body, depth=0, now=None, cases=(), cur=None, title_en=
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="{FONTS}">
-<style>{CSS}</style>
+<style>{CSS}{FX_CSS}</style>
 <script>try{{if(!sessionStorage.getItem("fsl-ld")&&!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("ld-on")}}catch(e){{}}</script>
 {GA_SNIPPET if LIVE else ""}
 </head>
@@ -751,8 +592,7 @@ def case_page(w, d, orgs, caps, prev_next, now, featured_all=()):
                 f'<figcaption>{bi(im)}</figcaption></figure>')
 
     def one_fig(i):
-        hint = ('<p class="swipe"><span class="zh">圖可以左右滑動</span>'
-                '<span class="en">Swipe the diagram sideways</span></p>')
+        hint = ""
         cap = caps_f[i]
         return (f'<div class="figwrap">{hint}{FIGURES[kinds[i]]()}'
                 + (f'<p class="figcap"><span class="zh">{esc(cap[0])}</span><span class="en">{esc(cap[1])}</span></p>' if cap else "") + "</div>")
@@ -2717,6 +2557,12 @@ BLOG_CSS = """
 """
 
 
+POST_FIX = [
+    ("但真正讓接案者吃虧的，從來不是欄位漏了，而是<b>", "但接案者最常吃虧的，是<b>"),
+    ("但真正會讓公司倒下的，是<b>", "但會讓公司倒下的，是<b>"),
+]
+
+
 def blog_pages(now, featured_all=(), d_all=None):
     """產出 blog/index.html 與每篇 blog/<slug>.html；回傳 {檔名: html}。"""
     import re as _re
@@ -2727,6 +2573,8 @@ def blog_pages(now, featured_all=(), d_all=None):
             continue
         raw = f.read_text(encoding="utf-8")
         art = _re.search(r"<article>(.*?)</article>", raw, _re.S).group(1)
+        for a, b in POST_FIX:  # 作品集這份去掉幾句太像 AI 的句子，原站文章不動
+            art = art.replace(a, b)
         title = _re.search(r"<h1>(.*?)</h1>", art, _re.S).group(1).strip()
         desc = _re.search(r'name="description" content="([^"]*)"', raw).group(1)
         date = (_re.search(r'datePublished"\s*:\s*"([^"]+)"', raw) or [None, ""])[1]

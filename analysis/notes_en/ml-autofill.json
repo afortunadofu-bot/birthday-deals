@@ -22,7 +22,7 @@
 "入會方式：25 pp": "Membership type: 25 pp",
 "類別：17 pp": "Category: 17 pp",
 "模型本身是字元 n-gram TF-IDF ＋ 羅吉斯迴歸（平衡類別）。\n    比過 ComplementNB 跟校準過的線性 SVM，三個任務都是這組 macro-F1 最高。\n    不斷詞是有理由的：中文斷詞器對「大麥克或勁辣雞腿堡＋小薯$89」這種混了品名、\n    數字、符號的句子常切壞，字元 2–4 gram 反而穩。": "The model is character n-gram TF-IDF + logistic regression with balanced classes. Compared with ComplementNB and a calibrated linear SVM, it had the best macro-F1 on all three tasks. Skipping word segmentation is deliberate: Chinese segmenters often mangle text that mixes product names, numbers and symbols (like a burger combo \"+ small fries $89\"), while character 2–4 grams hold up.",
-"真正要挑的是門檻": "The real choice is the threshold",
+"要挑的是門檻": "The real choice is the threshold",
 "模型不需要每一筆都答。只要「有把握的那些」夠準，就可以自動預填，\n    其餘留白給人。所以要挑的是<b>門檻</b>：信心超過多少才敢填。": "The model doesn't need to answer every record. If the confident ones are accurate enough, they can be prefilled and the rest left for a person. So the choice is the <b>threshold</b>: how confident it must be before filling a field.",
 "優惠型態：每一點是一個信心門檻，橫軸是會自動填的比例，\n    縱軸是這些自動填的準確率": "Offer type: each point is a confidence threshold. X is the share autofilled, Y is the accuracy of those autofills",
 "門檻 0.0：100 家店、面額 81 元": "Threshold 0.0: 100% coverage, 81% accuracy",

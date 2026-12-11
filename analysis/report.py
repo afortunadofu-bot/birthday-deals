@@ -232,7 +232,7 @@ def build():
               f'{"、".join(esc(r["county"]) for r in floor_rows)}只有 {floor} 個，'
               f'差 {round(best["n_offers"] / floor, 1)} 倍。</b>'
               f'而且那 {floor} 個全部是全台連鎖，'
-              f'也就是說這些縣市的壽星完全沒有「本地品牌」的生日優惠可拿。'
+              f'這些縣市的壽星完全沒有「本地品牌」的生日優惠可拿。'
               + (f'{"、".join(esc(c) for c in no_store)}連一家對得上的門市都沒有。'
                  if no_store else ''))
     q6_body = ('<p class="caption">各縣市可用的優惠筆數（含全台連鎖）</p>'

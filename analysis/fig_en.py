@@ -55,6 +55,15 @@ FIG_EN = [
  ("跟這個人的互動時間、訊息數、在哪些 App；改了分類標籤，關係分布的圓餅跟著變", "Time spent, message count and apps used with this person; change their label and the relationship pie updates"),
  ("RelateStats 功能連動：從總覽、關係分布、趨勢分析的圖表點下去，會打開篩選過的互動對象排行，再點人進到聯絡人詳情；排行和聯絡人頁也能直接點人進詳情。", "RelateStats navigation: tapping charts on Overview, Relationships or Trends opens a filtered ranking; tapping a person opens their details. Rankings and Contacts also open details directly."),
  ("被拒絕也記下理由和卡在哪個階段，下一輪才知道先補哪一塊", "Rejections logged with reason and stage, so the next round knows what to fix first"),
+ ("四個資料庫合併", "Four databases merged"), ("投種子輪、開得出 100 萬美元", "Seed investors writing US$1M tickets"),
+ ("依分數排序", "Ranked by score"), ("記下階段和成交機率", "Stage and likelihood tracked"),
+ ("留下 11%", "11% kept"), ("留下 82%", "82% kept"), ("數字＝第幾個月", "Numbers = month"),
+ ("同一份文件、同一批規格。改的是比較表的排法，讓審查委員一眼對得上規範與型錄", "Same documents, same specs. Only the comparison table changed, so reviewers could match spec and catalogue at a glance"),
+ ("改一次，三種讀者同時更新；不用維護三個版本，也不會互相矛盾", "Edit once and all three readers get the update. One version, so nothing contradicts."),
+ ("分開記之後，每一筆延遲都有歸屬；20+ 個專案共用一組專案編號，內部期限固定壓在契約里程碑前一週", "Tracked separately, every delay has an owner. 20+ projects share one numbering, and internal deadlines sit one week before contract milestones."),
+ ("二十件案子的「他方決定」加起來就這些，要盯的就是這幾個", "Across all 20 projects, these are what I chase"),
+ ("同一套工項對照三家廠商有沒有報價，空缺標成沒報", "One set of line items checked against three vendors; gaps marked not quoted"),
+ ("沒報", "None"), ("有報", "Quoted"),
 ]
 
 
