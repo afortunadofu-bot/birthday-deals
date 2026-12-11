@@ -2616,11 +2616,14 @@ def photo_page(d, now, featured_all=()):
     for n, (cid, zh, en, keys) in enumerate(PHOTO_CHAPTERS):
         xs = [ph[k] for k in keys if k in ph]
         total += len(xs)
-        lead = fig(xs[0], lazy=n > 0)
-        rest = "".join(fig(x, row=True) for x in xs[1:])
+        # 第一張是直的就不單獨放大（直圖放大會變成一大條，後面的小圖擠在旁邊），全部排成一列
+        solo = xs[1:] if ratio(xs[0]) >= 1 else xs
+        lead = fig(xs[0], lazy=n > 0) if solo is not xs else ""
+        rest = "".join(fig(x, row=True) for x in solo)
+        few = " pg-few" if len(solo) <= 3 else ""
         secs += (f'<section class="pg-ch" id="{cid}"><p class="pg-h"><b>{n + 1:02d}</b>'
                  f'<span class="zh">{zh}</span><span class="en">{en}</span><i>{len(xs)}</i></p>'
-                 f'<div class="pg-lead">{lead}</div><div class="shots pg-m">{rest}</div></section>')
+                 f'<div class="pg-lead">{lead}</div><div class="shots pg-m{few}">{rest}</div></section>')
     toc = "".join(f'<a href="#{cid}"><span class="zh">{zh}</span><span class="en">{en}</span></a>'
                   for cid, zh, en, _ in PHOTO_CHAPTERS)
     body = f"""
@@ -2639,6 +2642,7 @@ def photo_page(d, now, featured_all=()):
 .pg-ch figcaption{{font-size:12px;color:var(--muted);margin-top:6px}}
 .shots.pg-m{{display:flex;flex-wrap:wrap;gap:14px}}
 .shots.pg-m::after{{content:"";flex:10 1 0}}
+.shots.pg-m.pg-few::after{{display:none}}
 .pg-m figure{{margin:0;min-width:0}}
 .pg-m img{{display:block;width:100%;height:auto;border:0;border-radius:4px}}
 .pg-ch img{{cursor:zoom-in}}
