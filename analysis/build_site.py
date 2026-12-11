@@ -25,6 +25,7 @@ from pathlib import Path
 
 import charts as ch
 import theme as th
+import diagrams as dg
 
 HERE = Path(__file__).resolve().parent
 # 作品集的產出位置＝個人網頁 repo 的 work/。
@@ -393,10 +394,19 @@ def bandary():
   <p>它有 Firebase（Firestore ＋ Functions），所以跟 RelateStats 不一樣，
     行為資料是拿得到的，只是還沒有把它接成一套固定在看的指標。</p>
 """
+    loop = dg.flow([
+        ("App 內意見回饋", "我的 → 支持與回饋"),
+        ("寫進 Firestore", "分類、內容、1–5 星滿意度、選填聯絡方式"),
+        ("固定口徑統計", "USER_FEEDBACK.md：平均滿意度、NPS 近似值", "hi"),
+        ("迭代表", "使用者說了什麼 → 哪一版改了什麼 → 之後反應"),
+    ], caption="回饋從 App 一路走到下一版的路徑。滿意度那一欄讓回饋可以算，不只是讀。")
+    rhythm = dg.dots([("常跑的人", [1, 5, 9, 14, 18, 22]), ("偶爾看的人", [3, 20])], 24,
+                     ["第 1 月", "第 2 月", "第 3 月", "第 4 月", "第 5 月", "第 6 月"],
+                     caption="示意：每一點是一場演出。用日活、次日留存看，第二個人幾乎每天都算流失，但他只是半年才看兩次團。")
     body = (th.card("", intro)
-            + th.card("已經做出來的東西", work)
+            + th.card("已經做出來的東西", work + loop)
             + th.card("要衡量什麼", frame)
-            + th.card("為什麼不看下載數", why)
+            + th.card("為什麼不看下載數", why + rhythm)
             + tools_card("bandary.html")
             + links_card("bandary.html"))
     return th.page(
@@ -483,8 +493,16 @@ def relatestats():
 """
     body = (th.card("", intro)
             + th.card("已經做出來的東西", work)
-            + th.card("核心產品決策：不要網路權限", decision)
-            + th.card("那要怎麼知道做得好不好", howto + frame)
+            + th.card("核心產品決策：不要網路權限", decision + dg.flow([
+                ("一句承諾", "資料傳不出這支手機", "hi"),
+                ("五份文件", "隱私權政策、Data safety、無障礙聲明、商店說明、權限對話框"),
+                ("一條規則", "不加 INTERNET 權限"),
+                ("一個繞道", "許願板做成外部網頁，App 只丟 ACTION_VIEW"),
+            ], caption="一個約束一路往下傳：改任何一格，前面幾格都要跟著重寫。"))
+            + th.card("那要怎麼知道做得好不好", howto + dg.compare(
+                ("拿得到（慢一點、粗一點）", ["安裝數與解除安裝數", "當機率、ANR", "商店評分與評論", "許願板的投票與留言"], "ok"),
+                ("拿不到", ["App 內事件與漏斗", "留存曲線", "權限實際開通率", "用了多久才放棄"], "no"),
+                caption="沒有遙測時，資料來源換成 Play Console、評論和許願板。") + frame)
             + tools_card("relatestats.html")
             + links_card("relatestats.html")
             + th.card("值得嗎", tradeoff))
@@ -552,6 +570,13 @@ def ml_autofill():
     數字、符號的句子常切壞，字元 2–4 gram 反而穩。</p>
 """
 
+    intro += dg.flow([
+        ("使用者投稿", "品牌名、優惠內容、條件"),
+        ("字元 2–4 gram", "TF-IDF，不斷詞"),
+        ("羅吉斯迴歸", "平衡類別，三個欄位各一個模型"),
+        ("信心夠高嗎？", "超過門檻才填", "hi"),
+    ], end=[("自動預填", "有把握的那幾欄"), ("留白給人", "沒把握的照舊人工判斷", "mute")],
+       caption="模型只負責有把握的部分，其餘照原本的人工流程。")
     op = ft["operating_point"]
     pts = [{"cov": c["coverage"], "acc": c["accuracy"], "th": f'門檻 {c["threshold"]}'}
            for c in ft["coverage"] if c["accuracy"] is not None]
@@ -678,6 +703,12 @@ def venue_clusters():
     沒有用 silhouette 挑參數，它只看分得乾不乾淨，不管分出來的是不是商圈。</p>
 """
 
+    method = dg.flow([
+        (f"{g['n_stores']:,} 家店", "經緯度座標"),
+        ("DBSCAN", "haversine 球面距離，BallTree 加速"),
+        (f"至少 {g['min_brands']} 個品牌", "同一品牌連開幾家不算商圈", "hi"),
+        (f"對照 {g['n_manual']} 個人工商圈", "對得上的比例最高的參數勝出"),
+    ], caption="非監督學習沒有標準答案，所以拿手工圈好的商圈當驗收標準。") + method
     tiles = th.stats([
         th.stat("自動找到的商圈", f'{g["n_clusters"]:,} 個', f'人工有 {g["n_manual"]} 個'),
         th.stat("對上人工商圈", f'{g["manual_recall"]}%',
@@ -903,7 +934,14 @@ DIVIDE (
 """
 
     body = (th.card("", intro)
-            + th.card("資料怎麼準備", data)
+            + th.card("資料怎麼準備", data + dg.flow([
+                ("分析資料庫", "SQLite"), ("bi/export_bi.py", "代碼換成中文"),
+                ("offers ／ offer_county ／ counties", "三張 CSV", "hi"),
+            ], end=[("Power BI", "offer_county 當橋接表，雙向篩選"), ("Tableau", "先合併成 offers_flat，用 COUNTD 去重")],
+               caption="同一批 CSV 餵兩個工具，最後四個數字互相對帳。")
+            + dg.flow([("offers", "一筆優惠一列"), ("offer_county", "優惠 × 縣市，橋接表", "hi"), ("counties", "22 個縣市")],
+                      arrows=["雙向篩選", "單向"],
+                      caption="Power BI 的多對多模型：選「北部」時，類別和優惠型態的圖才會跟著變。"))
             + th.card("Power BI 版", pbi)
             + th.card("Tableau 版", tab)
             + tools_card("bi-dashboards.html")

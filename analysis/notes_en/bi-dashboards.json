@@ -33,5 +33,17 @@
 "用壽星日的生日優惠資料，在 Power BI 和 Tableau 各做一個儀表板：資料準備、多對多關聯、DAX 量值與 Tableau 計算欄位。": "One dashboard each in Power BI and Tableau from Birthday Deals data: data prep, a many-to-many model, DAX measures and Tableau calculated fields.",
 "Power BI 儀表板：壽星日優惠總覽": "Power BI dashboard: Birthday Deals overview",
 "Tableau 儀表板：壽星日優惠總覽": "Tableau dashboard: Birthday Deals overview",
-"資料：壽星日 581 筆優惠　·　更新 2026-12-10": "Data: 581 Birthday Deals offers · updated 2026-12-10"
+"資料：壽星日 581 筆優惠　·　更新 2026-12-10": "Data: 581 Birthday Deals offers · updated 2026-12-10",
+"分析資料庫": "Analysis database",
+"代碼換成中文": "Codes turned into readable labels",
+"三張 CSV": "Three CSV files",
+"offer_county 當橋接表，雙向篩選": "offer_county as a bridge table, two-way filtering",
+"先合併成 offers_flat，用 COUNTD 去重": "Pre-joined into offers_flat, de-duplicated with COUNTD",
+"同一批 CSV 餵兩個工具，最後四個數字互相對帳。": "The same CSVs feed both tools, and the four headline numbers are reconciled against each other.",
+"一筆優惠一列": "One row per offer",
+"雙向篩選": "Two-way",
+"優惠 × 縣市，橋接表": "Offer × county, bridge table",
+"單向": "One-way",
+"22 個縣市": "22 counties",
+"Power BI 的多對多模型：選「北部」時，類別和優惠型態的圖才會跟著變。": "The many-to-many model in Power BI: picking “North” is what makes the category and offer-type charts update."
 }

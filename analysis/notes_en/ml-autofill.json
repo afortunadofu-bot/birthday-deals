@@ -63,5 +63,18 @@
 "用 581 筆已標註的生日優惠訓練文字分類器，做投稿審核的欄位預填；含 baseline 對照、信心門檻與覆蓋率取捨、兩個消融實驗。": "A text classifier trained on 581 labelled birthday offers to prefill fields for submission review, with a baseline, the confidence-threshold vs coverage trade-off and two ablation experiments.",
 "三個任務比 baseline 進步多少": "How much each task beats the baseline",
 "覆蓋率與準確率的取捨": "Coverage vs accuracy trade-off",
-"資料 575 筆　·　scikit-learn ＋ 五折交叉驗證　·　更新 2026-12-10": "575 records · scikit-learn + 5-fold cross-validation · updated 2026-12-10"
+"資料 575 筆　·　scikit-learn ＋ 五折交叉驗證　·　更新 2026-12-10": "575 records · scikit-learn + 5-fold cross-validation · updated 2026-12-10",
+"使用者投稿": "User submission",
+"品牌名、優惠內容、條件": "Brand, offer text, conditions",
+"字元 2–4 gram": "Character 2–4 grams",
+"TF-IDF，不斷詞": "TF-IDF, no word segmentation",
+"羅吉斯迴歸": "Logistic regression",
+"平衡類別，三個欄位各一個模型": "Balanced classes, one model per field",
+"信心夠高嗎？": "Confident enough?",
+"超過門檻才填": "Fill only above the threshold",
+"自動預填": "Pre-filled",
+"有把握的那幾欄": "The fields it is sure about",
+"留白給人": "Left for a person",
+"沒把握的照舊人工判斷": "Uncertain ones are judged by hand as before",
+"模型只負責有把握的部分，其餘照原本的人工流程。": "The model handles only what it is sure about; the rest follows the existing manual process."
 }

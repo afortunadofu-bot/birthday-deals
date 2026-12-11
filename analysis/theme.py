@@ -163,7 +163,7 @@ def page(*, filename, title, lead, meta, body, desc=""):
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;700;900&family=Noto+Sans+TC:wght@400;500;700&family=Archivo+Black&family=IBM+Plex+Mono:wght@500&display=swap">
-<style>{CSS}</style>
+<style>{CSS}{DG_CSS}</style>
 {GA_SNIPPET}
 </head>
 <body class="{"is-home" if filename == "index.html" else "is-note"}">
@@ -226,6 +226,7 @@ _TOOLS = ["SQL", "PYTHON", "POWER BI", "TABLEAU", "DAX", "SCIKIT-LEARN", "BALLTR
 MARQUEE = "".join(f"<span>{t}</span>" for t in _TOOLS) * 2
 
 # 分析筆記專用的彩蛋。英文頁（work/en/）是把中文頁翻過去的，script 不會被翻，所以這裡自己判斷語言。
+from diagrams import DG_CSS  # noqa: E402
 from mascot import mascot as _m
 MASCOT = _m("../img/mascot/")
 

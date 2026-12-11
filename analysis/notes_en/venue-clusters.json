@@ -66,5 +66,13 @@
 "店家資料來自 OpenStreetMap（© OpenStreetMap contributors，ODbL），\n    由好康地圖的 <code>crawler/osm_stores.py</code> 抓取；這一頁只放彙總與群中心，\n    不重新散布原始資料。程式在 <code>geo/</code>。": "Store data is from OpenStreetMap (© OpenStreetMap contributors, ODbL), fetched by Deals Map's <code>crawler/osm_stores.py</code>. This page shows only summaries and cluster centres and doesn't redistribute the raw data. Code is in <code>geo/</code>.",
 "用 DBSCAN 在 21,209 家店的座標上自動長出商圈，以 148 個人工商圈驗收，並比較 BallTree 與暴力法的效能。": "Finding shopping districts with DBSCAN on 21,209 store coordinates, validated against 148 hand-drawn districts, with a BallTree vs brute-force benchmark.",
 "自動比人工多找到幾個商圈": "How many more districts automation found than manual work",
-"資料：OpenStreetMap 店家 21,209 家（ODbL）＋壽星日人工商圈 148 個　·　更新 2026-12-10": "Data: 21,209 OpenStreetMap shops (ODbL) + 148 hand-drawn Birthday Deals districts · updated 2026-12-10"
+"資料：OpenStreetMap 店家 21,209 家（ODbL）＋壽星日人工商圈 148 個　·　更新 2026-12-10": "Data: 21,209 OpenStreetMap shops (ODbL) + 148 hand-drawn Birthday Deals districts · updated 2026-12-10",
+"經緯度座標": "Latitude and longitude",
+"haversine 球面距離，BallTree 加速": "Haversine distance, sped up with BallTree",
+"同一品牌連開幾家不算商圈": "Several branches of one brand are not a district",
+"對得上的比例最高的參數勝出": "The settings with the best match win",
+"非監督學習沒有標準答案，所以拿手工圈好的商圈當驗收標準。": "Unsupervised learning has no ground truth, so the hand-drawn districts serve as the acceptance test.",
+"21,209 家店": "21,209 stores",
+"至少 3 個品牌": "At least 3 brands",
+"對照 148 個人工商圈": "Checked against 148 hand-drawn districts"
 }
