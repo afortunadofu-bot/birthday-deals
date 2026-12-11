@@ -614,7 +614,7 @@ html,body{overflow-x:clip}
 .jump a:hover{color:var(--gold);border-color:var(--gold)}
 .jump a.on{background:var(--gold);color:var(--night);border-color:var(--gold);font-weight:700}
 .theme{top:0;right:16px;background:transparent;border-color:#4d4840;color:var(--cream)}
-.nmq{background:transparent;color:var(--dim);margin:-16px 0 26px;position:relative;
+.nmq{background:var(--night);color:#a39c8c;margin:0 0 26px;position:relative;
   z-index:2;padding:10px 0;overflow:hidden;border-block:1px solid #2f2c25;cursor:pointer}
 .nmq-t{display:flex;width:max-content;animation:nmq 40s linear infinite}
 .nmq.stop .nmq-t{animation-play-state:paused}
