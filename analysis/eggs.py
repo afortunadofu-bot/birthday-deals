@@ -17,11 +17,11 @@ html.egg-disco body{animation:eggDisco .25s linear 8}
 @keyframes eggFlash{from{opacity:.95}to{opacity:0}}
 html.egg-gray body{filter:grayscale(1) contrast(.9);transition:filter .4s}
 .egg-run{position:fixed;left:0;bottom:calc(14px + env(safe-area-inset-bottom));z-index:9997;pointer-events:none;display:flex;align-items:flex-end;gap:8px;
-  animation:eggRun 7s linear forwards;color:#d6b158}
+  animation:eggRun 14s linear forwards;color:#d6b158}
 .egg-run svg{width:34px;height:34px;overflow:visible}
-.egg-run .lg1{animation:eggLeg .28s ease-in-out infinite alternate;transform-origin:17px 22px}
-.egg-run .lg2{animation:eggLeg .28s ease-in-out infinite alternate-reverse;transform-origin:17px 22px}
-.egg-run .bd{animation:eggBob .28s ease-in-out infinite alternate}
+.egg-run .lg1{animation:eggLeg .42s ease-in-out infinite alternate;transform-origin:17px 22px}
+.egg-run .lg2{animation:eggLeg .42s ease-in-out infinite alternate-reverse;transform-origin:17px 22px}
+.egg-run .bd{animation:eggBob .42s ease-in-out infinite alternate}
 .egg-run i{font-style:normal;font-size:12px;background:#15140f;color:#f4efe4;border:1px solid rgba(214,177,88,.55);border-radius:10px;padding:4px 9px;
   white-space:nowrap;margin-bottom:22px}
 @keyframes eggRun{from{transform:translateX(-260px)}to{transform:translateX(calc(100vw + 40px))}}
@@ -205,7 +205,7 @@ html.egg-gray body{filter:grayscale(1) contrast(.9);transition:filter .4s}
       + '<path d="M17 13l8 3"/><rect x="24" y="9" width="9" height="9" rx="1" stroke-width="1.6"/>'
       + '<path d="M26.5 16v-2M28.5 16v-4M30.5 16v-5" stroke-width="1.4"/></g>'
       + '<path class="lg1" d="M17 22l-4 9"/><path class="lg2" d="M17 22l4 9"/></svg><i>' + (en() ? r[1] : r[0]) + '</i>';
-    document.body.appendChild(d); setTimeout(function () { d.remove(); }, 7200);
+    document.body.appendChild(d); setTimeout(function () { d.remove(); }, 14300);
   }
   addEventListener("scroll", function () {
     var h = document.documentElement.scrollHeight - innerHeight;
