@@ -2377,17 +2377,25 @@ GAL_ORGS = [  # (中文, 英文, 關係中文, 關係英文)
     ("國立清華大學", "National Tsing Hua University", "經濟學系", "B.A. Economics"),
     ("梅竹工作會", "NTHU Meichu Games Committee", "總召", "Lead organiser"),
     ("Google Play", "Google Play", "上架兩支 app", "Two apps published"),
-]
-GAL_ORGS_PRIVATE = [
     ("新竹市政府勞工局", "Hsinchu City Labor Affairs Dept.", "專案", "Project"),
     ("新竹市政府", "Hsinchu City Government", "黑客松題目", "Hackathon brief"),
-    ("永豐金控", "SinoPac Holdings", "校園競賽", "Campus competition"),
     ("玉山銀行", "E.SUN Bank", "校園競賽", "Campus competition"),
     ("科學月刊", "Science Monthly", "個案競賽", "Case competition"),
-    ("美國伊利諾大學", "University of Illinois", "合辦研討會", "Joint conference"),
-    ("白晝之夜", "Nuit Blanche Taipei", "志工", "Volunteer"),
     ("風神祭", "Fengshen Festival", "志工", "Volunteer"),
 ]
+GAL_ORGS_PRIVATE = [
+    ("永豐金控", "SinoPac Holdings", "校園競賽", "Campus competition"),
+    ("美國伊利諾大學", "University of Illinois", "合辦研討會", "Joint conference"),
+    ("白晝之夜", "Nuit Blanche Taipei", "志工", "Volunteer"),
+]
+
+
+GAL_LOGO = {  # 單位中文名 → img/logo/ 檔名；沒有的就只放文字
+    "集星資通": "justxtar.svg", "AirQuant": "airquant.png", "燦通國際資產管理": "cryptodam.png", "小數據所": "smalldata.svg",
+    "國立清華大學": "nthu.png", "梅竹工作會": "meichu.png", "Google Play": "googleplay.png",
+    "新竹市政府勞工局": "hccg.svg", "新竹市政府": "hccg.svg", "玉山銀行": "esun.png", "科學月刊": "scimonth.png",
+    "美國伊利諾大學": "illinois.png", "風神祭": "windtop.png",
+}
 
 
 def gallery_covers(d):
@@ -2415,10 +2423,14 @@ def gallery_covers(d):
 GAL_CSS = """
 .gl-orgs{list-style:none;margin:0 0 64px;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:0;
   border-top:1px solid var(--line);border-left:1px solid var(--line)}
-.gl-orgs li{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:26px 20px 20px;min-height:116px;display:flex;flex-direction:column;justify-content:space-between}
-.gl-orgs b{font-family:var(--serif);font-size:20px;line-height:1.3;font-weight:900;letter-spacing:.01em}
+.gl-orgs li{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:26px 20px 20px;min-height:116px;display:flex;flex-direction:column;justify-content:flex-start}
+.gl-lg{height:64px;display:flex;align-items:center;margin-bottom:16px}
+.gl-lg img{max-height:64px;max-width:150px;width:auto;height:auto;object-fit:contain;display:block;border-radius:6px}
+.gl-lg.nl{display:none}
+:root[data-theme="dark"] .gl-lg img{background:#fff;padding:4px}
+.gl-orgs b{font-family:var(--serif);font-size:18px;line-height:1.3;font-weight:900;letter-spacing:.01em}
 .gl-orgs b .en{font-family:"Archivo Black",sans-serif;font-weight:400;font-size:17px;letter-spacing:0}
-.gl-orgs small{font-size:12px;letter-spacing:.08em;color:var(--muted);margin-top:14px}
+.gl-orgs small{font-size:12px;letter-spacing:.08em;color:var(--muted);margin-top:auto;padding-top:12px}
 .gl-orgs li:hover b{color:var(--gold-d,var(--gold))}
 .gl-wall{columns:4 220px;column-gap:14px}
 .gl-wall a{display:block;break-inside:avoid;margin:0 0 14px;color:inherit;text-decoration:none}
@@ -2431,7 +2443,12 @@ GAL_CSS = """
 
 def gallery_block(d, up="", private=False):
     orgs = GAL_ORGS + (GAL_ORGS_PRIVATE if private else [])
-    lis = "".join(f'<li><b><span class="zh">{zh}</span><span class="en">{en}</span></b>'
+    pre = up + (IMG_UP if not up else "")
+    def logo(zh):
+        f = GAL_LOGO.get(zh)
+        return (f'<span class="gl-lg"><img src="{pre}img/logo/{f}" alt="{esc(zh)} logo" loading="lazy"></span>' if f
+                else '<span class="gl-lg nl"></span>')
+    lis = "".join(f'<li>{logo(zh)}<b><span class="zh">{zh}</span><span class="en">{en}</span></b>'
                   f'<small><span class="zh">{rz}</span><span class="en">{re_}</span></small></li>' for zh, en, rz, re_ in orgs)
     def href(h):
         return h if h.startswith("http") else up + h
