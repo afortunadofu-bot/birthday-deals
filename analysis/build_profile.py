@@ -329,7 +329,12 @@ def device(x, rv=False):
     if frame == "phone":
         shots = "".join(f'<img src="{IMG_UP}{esc(u)}" alt="{esc(x["zh"])} 畫面 {i + 1}" loading="lazy">'
                         for i, u in enumerate(x.get("shots", [])))
-        stage = (f'<div class="ph"><div class="ph-strip" tabindex="0" aria-label="{esc(x["zh"])} 畫面，可以左右滑">{shots}</div></div>'
+        n = len(x.get("shots", []))
+        dots = "".join(f'<i{" class=on" if i == 0 else ""}></i>' for i in range(n))
+        stage = (f'<button class="ph-nav ph-prev" type="button" aria-label="上一張">‹</button>'
+                 f'<div class="ph"><div class="ph-strip" tabindex="0" aria-label="{esc(x["zh"])} 畫面，可以左右滑">{shots}</div></div>'
+                 f'<button class="ph-nav ph-next" type="button" aria-label="下一張">›</button>'
+                 f'<span class="ph-dots" aria-hidden="true">{dots}</span>'
                  '<span class="dv-hint"><span class="zh">左右滑</span><span class="en">Swipe</span></span>')
     else:
         host = urlparse(x["href"]).netloc.replace("www.", "")
@@ -480,6 +485,26 @@ def shell(*, title, desc, body, depth=0, now=None, cases=(), cur=None, title_en=
     }};
     addEventListener("load", done); setTimeout(done, 1200);
   }}
+  // 手機框：箭頭、圓點、滑鼠拖曳（桌機滑鼠沒辦法橫向捲）
+  document.querySelectorAll(".ph-strip").forEach(function (st) {{
+    var stg = st.closest(".dv-stage"), dots = stg.querySelectorAll(".ph-dots i");
+    function go(d) {{ var w = st.clientWidth, n = Math.round(st.scrollLeft / w) + d, m = Math.round(st.scrollWidth / w) - 1;
+      st.scrollTo({{ left: Math.max(0, Math.min(m, n < 0 ? m : n > m ? 0 : n)) * w, behavior: "smooth" }}); }}
+    var p = stg.querySelector(".ph-prev"), nx = stg.querySelector(".ph-next");
+    if (p) p.addEventListener("click", function () {{ go(-1); }});
+    if (nx) nx.addEventListener("click", function () {{ go(1); }});
+    st.addEventListener("scroll", function () {{ var i = Math.round(st.scrollLeft / st.clientWidth);
+      dots.forEach(function (d, j) {{ d.classList.toggle("on", i === j); }}); }}, {{ passive: true }});
+    st.addEventListener("keydown", function (e) {{ if (e.key === "ArrowRight") {{ go(1); e.preventDefault(); }} if (e.key === "ArrowLeft") {{ go(-1); e.preventDefault(); }} }});
+    var x0 = null, s0 = 0, moved = 0;
+    st.addEventListener("pointerdown", function (e) {{ if (e.pointerType !== "mouse") return; x0 = e.clientX; s0 = st.scrollLeft; moved = 0; st.classList.add("drag"); st.setPointerCapture(e.pointerId); }});
+    st.addEventListener("pointermove", function (e) {{ if (x0 === null) return; moved = e.clientX - x0; st.scrollLeft = s0 - moved; }});
+    function up() {{ if (x0 === null) return; x0 = null;
+      var w = st.clientWidth, i = Math.round(s0 / w) + (moved < -30 ? 1 : moved > 30 ? -1 : 0);
+      st.scrollTo({{ left: Math.max(0, Math.min(st.scrollWidth - w, i * w)), behavior: "smooth" }});
+      setTimeout(function () {{ st.classList.remove("drag"); }}, 450); }}
+    st.addEventListener("pointerup", up); st.addEventListener("pointercancel", up);
+  }});
   // 手機框：每 3 秒換下一張畫面
   if (!matchMedia("(prefers-reduced-motion: reduce)").matches && "IntersectionObserver" in window) {{
     document.querySelectorAll(".ph-strip").forEach(function (st) {{
@@ -1529,6 +1554,13 @@ details.row>summary{padding:14px 44px 14px 0}
 .ph{width:162px;height:306px;border-radius:28px;background:#15140f;padding:7px;box-shadow:0 16px 36px rgba(40,30,10,.28),inset 0 0 0 1px #3a372f}
 .ph-strip{width:100%;height:100%;border-radius:21px;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
 .ph-strip::-webkit-scrollbar{display:none}
+.ph-strip{cursor:grab}.ph-strip.drag{cursor:grabbing;scroll-snap-type:none}.ph-strip.drag img{pointer-events:none}
+.ph-nav{position:absolute;top:50%;transform:translateY(-50%);width:34px;height:34px;border:1px solid var(--line);border-radius:50%;
+  background:var(--card,#fff);color:var(--ink,#15140f);font-size:22px;line-height:1;cursor:pointer;display:grid;place-items:center;padding:0 0 3px;z-index:2}
+.ph-nav:hover{border-color:var(--gold-d,#b58a00)}
+.ph-prev{left:max(4px,calc(50% - 132px))}.ph-next{right:max(4px,calc(50% - 132px))}
+.ph-dots{position:absolute;bottom:4px;left:0;right:0;display:flex;justify-content:center;gap:5px}
+.ph-dots i{width:6px;height:6px;border-radius:50%;background:var(--line,#ccc)}.ph-dots i.on{background:var(--gold-d,#b58a00)}
 .ph-strip img{flex:0 0 100%;width:100%;height:100%;object-fit:cover;object-position:top;scroll-snap-align:start;display:block}
 .dv-hint{position:absolute;top:8px;right:12px;font-size:11px;letter-spacing:.06em;color:var(--muted);opacity:.85}
 .dv-browser .dv-hint{top:2px}
