@@ -101,5 +101,6 @@
 "<b>縣市覆蓋沒有按人口標準化。</b>手上沒有可引用的人口資料，所以先不換算。": "<b>City coverage isn't normalised by population.</b> I don't have citable population data, so it's left as raw counts.",
 "壽星日的產品分析案例：指標框架、供給面分析、資料治理、成本分析與決策紀錄。": "Product analysis of Birthday Deals: metric framework, supply analysis, data governance, cost analysis and a decision log.",
 "<a class=\"live-btn\" href=\"https://birthdaydeals.celine-fu-work.workers.dev/\">開啟線上產品 ↗</a>　2026-08 開站，154 個版本　·　角色：企劃／開發／分析　·　更新 2026-12-10": "<a class=\"live-btn\" href=\"https://birthdaydeals.celine-fu-work.workers.dev/\">Open the live product ↗</a> Launched 2026-08, 154 releases · role: planning, development, analysis · updated 2026-12-10",
-"18 天": "18 days"
+"18 天": "18 days",
+"19 天": "19 days"
 }

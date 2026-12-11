@@ -16,6 +16,24 @@ html.egg-disco body{animation:eggDisco .25s linear 8}
 .egg-flash{position:fixed;inset:0;background:#fff;z-index:9998;pointer-events:none;animation:eggFlash .6s ease-out forwards}
 @keyframes eggFlash{from{opacity:.95}to{opacity:0}}
 html.egg-gray body{filter:grayscale(1) contrast(.9);transition:filter .4s}
+.egg-run{position:fixed;left:0;bottom:calc(14px + env(safe-area-inset-bottom));z-index:9997;pointer-events:none;display:flex;align-items:flex-end;gap:8px;
+  animation:eggRun 7s linear forwards;color:#d6b158}
+.egg-run svg{width:34px;height:34px;overflow:visible}
+.egg-run .lg1{animation:eggLeg .28s ease-in-out infinite alternate;transform-origin:17px 22px}
+.egg-run .lg2{animation:eggLeg .28s ease-in-out infinite alternate-reverse;transform-origin:17px 22px}
+.egg-run .bd{animation:eggBob .28s ease-in-out infinite alternate}
+.egg-run i{font-style:normal;font-size:12px;background:#15140f;color:#f4efe4;border:1px solid rgba(214,177,88,.55);border-radius:10px;padding:4px 9px;
+  white-space:nowrap;margin-bottom:22px}
+@keyframes eggRun{from{transform:translateX(-260px)}to{transform:translateX(calc(100vw + 40px))}}
+@keyframes eggLeg{from{transform:rotate(-28deg)}to{transform:rotate(28deg)}}
+@keyframes eggBob{to{transform:translateY(-2px)}}
+.egg-end{display:block;text-align:center;font-size:13px;color:var(--muted,#8a8478);margin:28px auto 8px;opacity:0;transform:translateY(8px);
+  transition:opacity .5s,transform .5s}
+.egg-end.on{opacity:1;transform:none}
+.egg-end b{display:inline-block;font-weight:400}
+.egg-end.on b{animation:eggWave 1.2s ease-in-out 2}
+@keyframes eggWave{0%,100%{transform:rotate(0)}25%{transform:rotate(-14deg)}75%{transform:rotate(14deg)}}
+@media (prefers-reduced-motion:reduce){.egg-run{display:none}.egg-end{transition:none}.egg-end.on b{animation:none}}
 @media (prefers-reduced-motion:reduce){html.egg-flip body,html.egg-unflip body{transition:none}html.egg-disco body{animation:none}.egg-cake,.egg-flash{display:none}}
 </style>
 <script>
@@ -172,6 +190,57 @@ html.egg-gray body{filter:grayscale(1) contrast(.9);transition:filter .4s}
 
   // 14. 要列印
   addEventListener("beforeprint", function () { say("要印的話，最下面有履歷 PDF，比較省紙。", "Printing? The résumé PDF at the bottom uses less paper."); });
+
+  // 16. 往下滑過一半：一個小人搬著長條圖跑過去（每頁一次）
+  var RUN = [["搬資料中，借過。", "Moving data, excuse me."], ["這張圖要送去校對。", "Taking this chart to proofreading."],
+             ["你繼續看，我只是路過。", "Keep reading. Just passing through."], ["案子又多一件，先跑了。", "Another project came in. Gotta run."],
+             ["數字是真的，我去對帳。", "The numbers are real. Off to reconcile."]];
+  var ran = false;
+  function runner() {
+    if (still || ran) return; ran = true;
+    var r = RUN[Math.floor(Math.random() * RUN.length)];
+    var d = document.createElement("div"); d.className = "egg-run"; d.setAttribute("aria-hidden", "true");
+    d.innerHTML = '<svg viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">'
+      + '<g class="bd"><circle cx="17" cy="6" r="3.6" fill="currentColor" stroke="none"/><path d="M17 10v12"/>'
+      + '<path d="M17 13l8 3"/><rect x="24" y="9" width="9" height="9" rx="1" stroke-width="1.6"/>'
+      + '<path d="M26.5 16v-2M28.5 16v-4M30.5 16v-5" stroke-width="1.4"/></g>'
+      + '<path class="lg1" d="M17 22l-4 9"/><path class="lg2" d="M17 22l4 9"/></svg><i>' + (en() ? r[1] : r[0]) + '</i>';
+    document.body.appendChild(d); setTimeout(function () { d.remove(); }, 7200);
+  }
+  addEventListener("scroll", function () {
+    var h = document.documentElement.scrollHeight - innerHeight;
+    if (h > 1200 && scrollY / h > .45) runner();
+  }, { passive: true });
+
+  // 17. 滑到最底：頁尾上面冒出一句小廢話
+  var END = [["到底了。獎勵是：沒有獎勵，但謝謝你看完。", "You made it to the end. The prize is: no prize, but thank you."],
+             ["看到這裡的人，十個有九個會往上滑。另一個會寄信給我。", "Nine in ten scroll back up from here. The tenth sends me an email."],
+             ["底部到了。這裡風景普通，作品在上面。", "Bottom reached. The view is average. The work is up there."],
+             ["恭喜解鎖成就：看完一整頁。", "Achievement unlocked: read an entire page."]];
+  var foot = document.querySelector("footer");
+  if (foot && "IntersectionObserver" in window) {
+    var e2 = END[Math.floor(Math.random() * END.length)];
+    var p = document.createElement("p"); p.className = "egg-end";
+    p.innerHTML = '<b>✋</b> <span class="zh">' + e2[0] + '</span><span class="en">' + e2[1] + '</span>';
+    foot.parentNode.insertBefore(p, foot);
+    new IntersectionObserver(function (es, ob) { if (es[0].isIntersecting) { p.classList.add("on"); ob.disconnect(); } }, { threshold: 1 }).observe(p);
+  }
+
+  // 18. 換頁：從站內別頁點過來，右下角打個招呼（同一個分頁每頁一次）
+  try {
+    var ref = document.referrer && new URL(document.referrer);
+    var key = "egg-hi-" + location.pathname;
+    if (ref && ref.host === location.host && ref.pathname !== location.pathname && !sessionStorage.getItem(key)) {
+      sessionStorage.setItem(key, "1");
+      var HI = /photo/.test(location.pathname) ? ["這頁照片多，網路慢的話請等它一下。", "Lots of photos here. Give it a second on slow Wi-Fi."]
+        : /design/.test(location.pathname) ? ["這裡是我拿滑鼠的那一面。", "This is the side of me that holds a mouse."]
+        : /case\//.test(location.pathname) ? ["這件我講得比較長，可以先看最上面的數字。", "This one is long. The numbers at the top are the short version."]
+        : /blog\//.test(location.pathname) ? ["文字比較多，配杯飲料剛好。", "Text-heavy page. Good with a drink."]
+        : /vault|archive/.test(location.pathname) ? ["歡迎來到後台。這裡什麼都有。", "Welcome backstage. Everything is here."]
+        : ["又見面了。", "Hello again."];
+      setTimeout(function () { say(HI[0], HI[1]); }, 900);
+    }
+  } catch (x) {}
 
   // 15. 連續一直往下捲很快（一次就好）
   var fastY = scrollY, fastT = Date.now(), fasted = false;

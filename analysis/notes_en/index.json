@@ -73,5 +73,7 @@
 "我拿自己的產品和工作上的工程案跑過的分析。SQL 和程式都附上。": "Analyses I ran on my own products and on construction projects from work. The SQL and code are included.",
 "內容更新 2026-12-10": "Updated 2026-12-10",
 "這裡只放計算。每個案子的來龍去脈在<a href=\"../\">個人網頁</a>。": "This is just the working. The story behind each project is on my <a href=\"../\">portfolio</a>.",
-"我下班做了三個產品：生日優惠網站「壽星日」、聽團記錄 App「Bandary」、\n    不連網的社交分析 App「RelateStats」。這裡用它們的真實資料做分析，另外兩份用的是工作上的工程案。": "After work I built three products: Birthday Deals (a birthday-offer site), Bandary (a gig-logging app) and RelateStats (an offline social-stats app). The notes here use their real data. Two more use construction projects from my job."
+"我下班做了三個產品：生日優惠網站「壽星日」、聽團記錄 App「Bandary」、\n    不連網的社交分析 App「RelateStats」。這裡用它們的真實資料做分析，另外兩份用的是工作上的工程案。": "After work I built three products: Birthday Deals (a birthday-offer site), Bandary (a gig-logging app) and RelateStats (an offline social-stats app). The notes here use their real data. Two more use construction projects from my job.",
+"三個自己做的產品、兩個本業工程案，用真實資料做的分析。每一份都附 SQL 和程式。": "Analyses on real data from three products I built and two engineering projects from my day job. Each one comes with the SQL and code.",
+"背景和成果寫在<a href=\"../\">個人網頁</a>，這裡放計算過程。": "The background and results are on the <a href=\"../\">portfolio</a>. This is where the calculations live."
 }

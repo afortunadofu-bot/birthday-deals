@@ -108,7 +108,9 @@ CSS = """
 .ar-how a{color:#f4efe4}
 @media (max-width:980px){.ar-how{grid-template-columns:1fr 1fr}}@media (max-width:600px){.ar-how{grid-template-columns:1fr}}
 .ar-th{margin-top:72px}
-.ar-chips{display:flex;flex-wrap:wrap;gap:4px 26px;margin:30px 0 0;border-bottom:1px solid #3a372f}
+.ar-bar{position:sticky;top:var(--barh,51px);z-index:12;background:var(--night,#15140f);border-bottom:1px solid #3a372f}
+.ar-bar .cx-in{padding-top:14px;padding-bottom:0}
+.ar-chips{display:flex;flex-wrap:wrap;gap:4px 26px;margin:0}
 .ar-chips button{font:inherit;font-size:14px;letter-spacing:.04em;padding:0 0 12px;margin-bottom:-1px;border:0;border-bottom:2px solid transparent;
   border-radius:0;background:none;color:rgba(244,239,228,.62);cursor:pointer;transition:color .2s,border-color .2s}
 .ar-chips button:hover{color:var(--cream)}
@@ -139,7 +141,8 @@ JS = """
 (function(){var bs=document.querySelectorAll('.ar-chips button');bs.forEach(function(b){b.addEventListener('click',function(){
 bs.forEach(function(x){x.classList.toggle('on',x===b)});var k=b.dataset.k;
 document.querySelectorAll('.ar-i').forEach(function(li){li.hidden=!(k==='all'||li.dataset.k===k)});
-document.querySelectorAll('.ar-p').forEach(function(s){s.hidden=!s.querySelector('.ar-i:not([hidden])')});});});})();
+document.querySelectorAll('.ar-p').forEach(function(s){s.hidden=!s.querySelector('.ar-i:not([hidden])')});
+var m=document.getElementById('main'),bar=document.querySelector('.ar-bar');if(m&&m.getBoundingClientRect().top<0){window.scrollTo({top:m.getBoundingClientRect().top+scrollY-(bar?bar.offsetHeight:0)-60,behavior:'smooth'});}});});})();
 """
 
 
@@ -147,6 +150,8 @@ def main():
     sys.stdout.reconfigure(encoding="utf-8")
     global ORGS
     d = json.loads(bp.DATA.read_text(encoding="utf-8"))
+    bp.CASE_HREF.update({w["id"]: (f'case/{w["id"]}.html' if w.get("featured") and w.get("s") else f'index.html#r-{w["id"]}')
+                         for w in d["work"]})
     ORGS = {o["id"]: o for o in d["orgs"]}
     works = {w["id"]: w for w in d["work"]}
     featured = sorted((w for w in d["work"] if w.get("featured")), key=lambda w: w["featured"])
@@ -165,28 +170,45 @@ def main():
             secs += (f'<section class="ar-p"><h2>{p}</h2><p class="ar-en">{PERIOD_EN[p].upper()}</p>'
                      f'<ol class="ar-list">{"".join(card(x, works, fids) for x in items)}</ol></section>')
     count = {g: sum(1 for x in xs if GROUP_OF.get(x["類別"], "作品") == g) for g in GROUPS}
-    chips = (f'<button class="on" data-k="all">全部<i>{len(xs)}</i></button>'
-             + "".join(f'<button data-k="{k}">{k}<i>{n}</i></button>' for k, n in count.items() if n))
+    GEN = {"工作": "Work", "作品": "Projects", "獲獎與學業": "Awards & school", "社團與志工": "Clubs & volunteering"}
+    chips = (f'<button class="on" data-k="all"><span class="zh">全部</span><span class="en">All</span><i>{len(xs)}</i></button>'
+             + "".join(f'<button data-k="{k}"><span class="zh">{k}</span><span class="en">{GEN.get(k, k)}</span><i>{n}</i></button>'
+                       for k, n in count.items() if n))
     now = datetime.now(bp.TPE)
+    st = json.loads((bp.SITE / "work" / "stats.json").read_text(encoding="utf-8"))
+    import re as _r
+    cs = (bp.SITE / "case" / "s-birthday.html").read_text(encoding="utf-8")
+    num = lambda k: int((_r.search(rf'data-live="{k}"><span data-n="(\d+)"', cs) or [0, 0])[1])
+    LV = {"pv": num("pageviews"), "vi": num("visitors"), "wi": st.get("wishes", 0), "re": st.get("reports", 0)}
     body = f"""
-<style>{bp.HOME_CSS}{bp.CASE_CSS}{CSS}</style>
+<style>{bp.HOME_CSS}{bp.CASE_CSS}{CSS}{bp.GAL_CSS}
+.ar-live-w{{padding-top:40px}}.ar-gal{{padding:8px 24px 30px}}.ar-gal summary{{cursor:pointer;font-size:15px;font-weight:600;padding:14px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}}
+.ar-gal details[open] summary{{margin-bottom:24px}}</style>
 <section class="cx">
   <div class="cx-in">
     <a class="back" href="{MAIN}"><span class="zh">← 回作品集</span><span class="en">← Portfolio</span></a>
-    <p class="cx-k">ARCHIVE · 全部紀錄</p>
-    <h1 class="cx-h">做過的每一件事</h1>
-    <p class="cx-l">高中到現在做過的事都在這裡，共 {len(xs)} 件。<a href="{MAIN}">作品集</a>只挑了幾件寫，這邊是全部。</p>
-    <p class="ar-sub">分工作、自己做的、大學、高中四段，新的在前面。最後面是 Threads 的流量。</p>
-    <div class="ar-chips">{chips}</div>
+    <p class="cx-k">ARCHIVE</p>
+    <h1 class="cx-h"><span class="zh">完整經歷</span><span class="en">Full record</span></h1>
+    <p class="cx-l"><span class="zh">工作、作品、比賽和社團，從高中到現在共 {len(xs)} 件，新的在前面。</span>
+      <span class="en">Work, projects, awards and clubs from high school to now. {len(xs)} entries, newest first.</span></p>
   </div>
 </section>
+<section class="wrap ar-live-w"><p class="gl-h"><span class="zh">即時數字 · 壽星日</span><span class="en">Live numbers · Birthday Deals</span></p>
+<div class="nb ar-live">
+  <div class="nb-c"><span class="nb-v" data-live="pageviews"><span>{LV["pv"]:,}</span></span><span class="nb-l"><span class="zh">累計瀏覽</span><span class="en">page views</span></span></div>
+  <div class="nb-c"><span class="nb-v" data-live="visitors"><span>{LV["vi"]:,}</span></span><span class="nb-l"><span class="zh">不重複裝置</span><span class="en">unique devices</span></span></div>
+  <div class="nb-c"><span class="nb-v" data-live="wishes"><span>{LV["wi"]:,}</span></span><span class="nb-l"><span class="zh">次收藏</span><span class="en">saves</span></span></div>
+  <div class="nb-c"><span class="nb-v" data-live="reports"><span>{LV["re"]:,}</span></span><span class="nb-l"><span class="zh">次回報</span><span class="en">reports</span></span></div>
+</div></section>
+<section class="wrap ar-gal"><details><summary><span class="zh">單位與作品牆</span><span class="en">Gallery</span></summary>{bp.gallery_block(d, MAIN, private=True)}</details></section>
+<div class="ar-bar"><div class="cx-in"><div class="ar-chips">{chips}</div></div></div>
 <main class="wrap case" id="main">
   {secs}
   {bp.threads_block(json.loads(THREADS.read_text(encoding="utf-8")), "../")}
   <p class="ar-foot">更新於 {now:%Y-%m-%d}。這一頁不會被搜尋引擎收錄。</p>
 </main>
 <script>{bp.HOME_JS}{JS}</script>"""
-    html = bp.shell(title="做過的每一件事｜傅聖嵐", desc="傅聖嵐的完整經歷紀錄。", body=body,
+    html = bp.shell(title="完整經歷｜傅聖嵐", title_en="Full record | Fu Sheng-Lan", desc="傅聖嵐的完整經歷紀錄。", body=body,
                     depth=1, now=now, cases=featured)
     html = html.replace("<head>", '<head>\n<meta name="robots" content="noindex, nofollow">', 1)
     assert 'content="noindex' in html

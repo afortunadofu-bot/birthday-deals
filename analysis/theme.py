@@ -141,7 +141,7 @@ def page(*, filename, title, lead, meta, body, desc=""):
     big = ('<p class="nh-w" aria-hidden="true"><span><i>ANALYSIS</i></span>'
            '<span><i>NOTES<b class="nh-dot">.</b></i></span></p>') if filename == "index.html" else ""
     if filename == "index.html":
-        ctx = '<p class="ctx">這裡只放計算。每個案子的來龍去脈在<a href="../">個人網頁</a>。</p>'
+        ctx = '<p class="ctx">背景和成果寫在<a href="../">個人網頁</a>，這裡放計算過程。</p>'
     elif filename in BACK:
         ctx = (f'<p class="ctx">這頁是計算過程。<a href="{BACK[filename]}">'
                '這個案子的背景與結果 →</a></p>')
@@ -153,6 +153,10 @@ def page(*, filename, title, lead, meta, body, desc=""):
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{"分析筆記｜傅聖嵐" if filename == "index.html" else "分析筆記｜" + esc(title)}</title>
 <meta name="description" content="{esc(desc or lead)}">
+<meta name="robots" content="index, follow, noimageindex, max-image-preview:none">
+<link rel="alternate" hreflang="zh-Hant" href="https://afortunadofu-bot.github.io/celine.fu/work/{"" if filename == "index.html" else filename}">
+<link rel="alternate" hreflang="en" href="https://afortunadofu-bot.github.io/celine.fu/work/en/{"" if filename == "index.html" else filename}">
+<link rel="alternate" hreflang="x-default" href="https://afortunadofu-bot.github.io/celine.fu/work/en/{"" if filename == "index.html" else filename}">
 <link rel="icon" href="../img/icon-work.svg" type="image/svg+xml">
 <link rel="alternate icon" href="../img/icon-work-32.png" sizes="32x32">
 <meta name="theme-color" content="#15140f">
@@ -601,18 +605,18 @@ html,body{overflow-x:clip}
 .top .ctx{background:rgba(255,255,255,.03);border:1px dashed #4d4840;color:var(--dim)}
 .top .ctx a{color:var(--gold)}
 .jump{border-top:1px solid #2f2c25;gap:8px;padding-top:18px}
-.jump a{color:var(--dim);border:1px solid #3a372f;border-radius:999px;padding:5px 13px;
+.jump a{color:var(--dim);border:1px solid #3a372f;border-radius:3px;padding:5px 13px;
   transition:border-color .2s,color .2s,background .2s}
 .jump a:hover{color:var(--gold);border-color:var(--gold)}
 .jump a.on{background:var(--gold);color:var(--night);border-color:var(--gold);font-weight:700}
 .theme{top:0;right:16px;background:transparent;border-color:#4d4840;color:var(--cream)}
-.nmq{background:var(--gold);color:var(--night);transform:rotate(-1.4deg);margin:-16px -24px 26px;position:relative;
-  z-index:2;padding:11px 0;overflow:hidden;border-block:2px solid var(--night);cursor:pointer}
+.nmq{background:transparent;color:var(--dim);margin:-16px 0 26px;position:relative;
+  z-index:2;padding:10px 0;overflow:hidden;border-block:1px solid #2f2c25;cursor:pointer}
 .nmq-t{display:flex;width:max-content;animation:nmq 40s linear infinite}
 .nmq.stop .nmq-t{animation-play-state:paused}
-.nmq-t span{font:15px/1 "Archivo Black",sans-serif;letter-spacing:.05em;white-space:nowrap;
+.nmq-t span{font:12px/1 "IBM Plex Mono",monospace;letter-spacing:.12em;white-space:nowrap;
   display:flex;align-items:center;gap:22px;padding-right:22px}
-.nmq-t span::after{content:"";width:7px;height:7px;background:var(--night);transform:rotate(45deg)}
+.nmq-t span::after{content:"";width:4px;height:4px;background:var(--gold);border-radius:50%}
 @keyframes nmq{to{transform:translateX(-50%)}}
 /* 目錄頁的筆記卡：兩欄、大編號、滑過去會浮起來 */
 .is-home .card .case{margin:0}

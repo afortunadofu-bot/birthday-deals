@@ -145,7 +145,7 @@ def home(f):
     return th.page(
         filename="index.html",
         title="分析筆記",
-        lead="我拿自己的產品和工作上的工程案跑過的分析。SQL 和程式都附上。",
+        lead="三個自己做的產品、兩個本業工程案，用真實資料做的分析。每一份都附 SQL 和程式。",
         desc="傅聖嵐的分析筆記：壽星日、Bandary、RelateStats、商圈分群、文字分類、"
              "請款預估的 SQL、模型與圖表。",
         meta=f"內容更新 {STAMP}",

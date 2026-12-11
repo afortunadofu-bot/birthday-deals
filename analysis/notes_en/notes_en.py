@@ -102,6 +102,31 @@ def lookup(tr, g, zh):
     m = re.fullmatch(r"([\d,]+)–([\d,]+) 家", k)
     if m:
         return f"{m.group(1)}–{m.group(2)} stores"
+    # 只差數字（每次重建都會換「更新 YYYY-MM-DD」、天數、筆數）：找數字以外都一樣的舊翻譯，
+    # 舊數字照順序在英文裡找到、換成新的；有任何一個找不到就不用這筆
+    N = r"\d+"
+    nums = re.findall(N, zh)
+    if nums:
+        pat = re.sub(N, "#", zh)
+        for key, en in reversed(list(tr.items())):
+            if not en or re.sub(N, "#", key) != pat:
+                continue
+            old, out, pos, ok = re.findall(N, key), "", 0, True
+            for o, n in zip(old, nums):
+                m = re.compile(rf"(?<!\d){o}(?!\d)").search(en, pos)
+                if not m:
+                    ok = False
+                    break
+                out += en[pos:m.start()] + n
+                pos = m.end()
+            if ok:
+                return out + en[pos:]
+            # 英文語序不同：只換有變的數字，而且每個舊數字在英文裡只出現一次才換
+            ch = {o: n for o, n in zip(old, nums) if o != n}
+            if ch and all(len(re.findall(rf"(?<!\d){o}(?!\d)", en)) == 1 for o in ch):
+                for o, n in ch.items():
+                    en = re.sub(rf"(?<!\d){o}(?!\d)", n, en)
+                return en
     return None
 
 

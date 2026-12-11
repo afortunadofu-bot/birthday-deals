@@ -68,6 +68,17 @@ def drop_work_links(w):
     """有筆記連結的就不要在連結列再放一次「完整分析」。"""
     return [k for k in w.get("links", []) if "work/" not in k["href"]]
 LIVE = False   # 只有正式版掛 GA，草稿不算進流量
+BASE_URL = "https://afortunadofu-bot.github.io/celine.fu/"
+PERSON_LD = """<script type="application/ld+json">{"@context":"https://schema.org","@type":"Person",
+"name":"Fu Sheng-Lan","alternateName":["Celine Fu","傅聖嵐","Sheng-Lan Fu"],
+"url":"https://afortunadofu-bot.github.io/celine.fu/","jobTitle":"Project Manager and Product Analyst",
+"worksFor":{"@type":"Organization","name":"Justxtar"},
+"alumniOf":{"@type":"CollegeOrUniversity","name":"National Tsing Hua University"},
+"address":{"@type":"PostalAddress","addressCountry":"TW"},
+"knowsAbout":["Project management","MEP engineering","Procurement","Cash flow","SQL","Python","Power BI","Product analytics"],
+"sameAs":["https://www.linkedin.com/in/sheng-lan-fu","https://www.threads.net/@lavender_0806","https://afortunadofu-bot.github.io/celinefubrandpage/"]}</script>"""
+# 可以被搜尋到，但不收錄任何圖片、搜尋結果也不顯示圖片預覽（她不希望照片出現在 Google）
+ROBOTS = "index, follow, noimageindex, max-image-preview:none"
 # Google Analytics 4：資源「celine.fu 個人網站」，串流 https://afortunadofu-bot.github.io/celine.fu
 GA_SNIPPET = r"""<script async src="https://www.googletagmanager.com/gtag/js?id=G-SM2LCBCC5P"></script>
 <script>
@@ -337,8 +348,14 @@ def device(x, rv=False):
                  f'<div class="bw-view">{view}</div></div>{hint}')
     return (f'<div class="dv{" rv" if rv else ""}"><div class="dv-stage dv-{frame}">{stage}</div>'
             f'<div class="dm-t"><h3>{bi(x)}</h3><p>{bi(x["note"])}</p>'
-            f'<a class="fc-go" href="{esc(x["href"])}" target="_blank" rel="noopener">'
-            '<span class="zh">開新分頁 ↗</span><span class="en">Open in a new tab ↗</span></a></div></div>')
+            f'<p class="dm-go"><a class="fc-go" href="{esc(x["href"])}" target="_blank" rel="noopener">'
+            '<span class="zh">開新分頁 ↗</span><span class="en">Open in a new tab ↗</span></a>'
+            + (f'<a class="fc-go" href="{CASE_HREF.get(x["case"], "")}"><span class="zh">看案例分析 →</span>'
+               '<span class="en">Read the case →</span></a>' if x.get("case") else "")
+            + '</p></div></div>')
+
+
+CASE_HREF = {}  # main() 填：作品 id → 案例頁或首頁 #r-id
 
 
 def link_cards(cls="lk"):
@@ -348,14 +365,15 @@ def link_cards(cls="lk"):
         '<span class="lk-go" aria-hidden="true">↗</span></a></li>' for x in social() if x["k"] != "mail") + "</ul>"
 
 
-def shell(*, title, desc, body, depth=0, now=None, cases=(), cur=None, title_en=None):
+def shell(*, title, desc, body, depth=0, now=None, cases=(), cur=None, title_en=None, desc_en=None, ld=""):
     up = "../" * depth
     title_en = title_en or title
+    desc_en = desc_en or desc
     case_links = "".join(
         f'<li><a href="{up}case/{c["id"]}.html"'
         + (' aria-current="page"' if c["id"] == cur else "") + '>'
-        f'<span class="zh">{esc(t(c["title"], "zh"))}</span>'
-        f'<span class="en">{esc(t(c["title"], "en"))}</span></a></li>' for c in list(cases)[:4])
+        f'<span class="zh">{esc(t(c.get("short", c["title"]), "zh"))}</span>'
+        f'<span class="en">{esc(t(c.get("short", c["title"]), "en"))}</span></a></li>' for c in list(cases)[:4])
     if len(cases) > 4:
         case_links += (f'<li><a href="{up}index.html#rest"><span class="zh">其他案例與作品 →</span>'
                        f'<span class="en">More work →</span></a></li>')
@@ -365,7 +383,13 @@ def shell(*, title, desc, body, depth=0, now=None, cases=(), cur=None, title_en=
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{esc(title_en)}</title>
-<meta name="description" content="{esc(desc)}">
+<meta name="description" content="{esc(desc_en)}">
+<meta name="robots" content="{ROBOTS if LIVE else 'noindex, nofollow'}">
+<meta name="author" content="Fu Sheng-Lan (Celine Fu, 傅聖嵐)">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Fu Sheng-Lan">
+<meta property="og:title" content="{esc(title_en)}"><meta property="og:description" content="{esc(desc_en)}">
+<meta name="twitter:card" content="summary">
+<!--canonical-->{ld}
 <link rel="icon" href="{up}img/icon.svg" type="image/svg+xml">
 <link rel="alternate icon" href="{up}img/icon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="{up}img/icon-180.png">
@@ -410,6 +434,7 @@ def shell(*, title, desc, body, depth=0, now=None, cases=(), cur=None, title_en=
         <li><a href="{up}index.html#demos"><span class="zh">可以點開的作品</span><span class="en">Live demos</span></a></li>
         <li><a href="{up}blog/"><span class="zh">分析筆記與文章</span><span class="en">Analysis and writing</span></a></li>
         <li><a href="{up}design.html"><span class="zh">設計與攝影</span><span class="en">Design and photography</span></a></li>
+        <li><a href="{up}gallery.html"><span class="zh">單位與作品牆</span><span class="en">Gallery</span></a></li>
         <li><a href="{up}index.html#about"><span class="zh">關於我</span><span class="en">About</span></a></li>
         <li><a href="{up}index.html#contact"><span class="zh">聯絡與履歷</span><span class="en">Contact and résumé</span></a></li>
       </ul>
@@ -879,7 +904,7 @@ def case_page(w, d, orgs, caps, prev_next, now, featured_all=()):
 <nav class="cx-pn"><div class="cx-pn-in">{''.join(nav)}</div></nav>
 <script>{HOME_JS}</script>"""
     return shell(title=f'案例｜{t(w["title"], "zh")}', title_en=f'{t(w["title"], "en")} | Fu Sheng-Lan',
-                 desc=t(w["result"], "zh"), body=body, depth=1, now=now, cases=featured_all,
+                 desc=t(w["result"], "zh"), desc_en=t(w["result"], "en"), body=body, depth=1, now=now, cases=featured_all,
                  cur=w["id"])
 
 
@@ -1026,7 +1051,8 @@ def home(d, orgs, caps, featured, rest, now):
     tz = lambda xs, href: "".join(f'<a href="{href}"><figure><img src="{IMG_UP}{esc(x["img"])}" alt="{esc(x["zh"])}" loading="lazy">'
                                   f'<figcaption>{bi(x)}</figcaption></figure></a>' for x in xs)
     ph_best = [x for k in PHOTO_BEST[:3] for x in ph if x["img"].endswith(f"/{k}.jpg")]
-    teaser = tz(pick, "design.html") + tz(ph_best, "photo.html")
+    teaser = (f'<div class="tz-d">{tz(pick, "design.html")}</div>'
+              f'<div class="tz-p">{tz(ph_best, "photo.html")}</div>')
 
     cv = d.get("resume", {})
     ab = d.get("about", {"lede": {"zh": "", "en": ""}, "rows": []})
@@ -1097,12 +1123,21 @@ def home(d, orgs, caps, featured, rest, now):
         if not have:
             continue
         chips_sk = "".join(
-            f'<span class="sk2{" sk-x" if k >= 8 else ""}">{sk(s)}'
-            + (f'<i>{tally[s]}</i>' if tally[s] > 1 else "") + "</span>" for k, s in enumerate(have))
+            f'<button type="button" class="sk2{" sk-x" if k >= 8 else ""}" data-sk="{esc(s)}" aria-expanded="false">{sk(s)}'
+            + (f'<i>{tally[s]}</i>' if tally[s] > 1 else "") + "</button>" for k, s in enumerate(have))
         rows_sk.append(f'<div class="skg"><h3><span class="zh">{zh}</span>'
                        f'<span class="en">{en}</span></h3>'
                        f'<div class="sks">{chips_sk}</div></div>')
     skill_all = "".join(rows_sk)
+    # 點技能 → 下面跳出「用在哪幾件」，每件連到案例頁或首頁那一列
+    sk_use = {}
+    for w in d["work"]:
+        for s_ in w.get("skills", []):
+            nm = w.get("short") or w.get("name") or w["title"]
+            sk_use.setdefault(s_, []).append({"zh": t(nm, "zh"), "en": t(nm, "en"),
+                                              "r": t(w["result"], "zh")[:70], "re": t(w["result"], "en")[:90],
+                                              "h": CASE_HREF.get(w["id"], "#")})
+    sk_json = json.dumps(sk_use, ensure_ascii=False).replace("</", "<\\/")
     missing = sorted(set(tally) - {s for _, _, xs in SKILL_GROUPS for s in xs})
     assert not missing, f"技能沒分組：{missing}"
     c = d["contact"]
@@ -1199,12 +1234,37 @@ def home(d, orgs, caps, featured, rest, now):
 
   <section class="blk" id="skills">
     <div class="bh"><h2><span class="zh">技能</span><span class="en">Skills</span></h2>
-      <p class="bn"><span class="zh">後面的數字是用在幾件作品裡。</span>
-        <span class="en">The number is how many pieces each one appears in.</span></p></div>
+      <p class="bn"><span class="zh">後面的數字是用在幾件作品裡。點技能可以看用在哪裡。</span>
+        <span class="en">The number is how many pieces use it. Tap a skill to see where.</span></p></div>
     {skill_all}
+    <div class="sku" id="sku" hidden></div>
     <button type="button" class="rows-more sk-more" onclick="this.parentNode.classList.add('sk-all');this.remove()"><span class="zh">顯示全部技能</span><span class="en">Show all skills</span></button>
   </section>
-<style>#skills:not(.sk-all) .sk-x{{display:none}}.sk-more{{grid-column:1/-1;justify-self:start}}</style>
+<style>#skills:not(.sk-all) .sk-x{{display:none}}.sk-more{{grid-column:1/-1;justify-self:start}}
+button.sk2{{font:inherit;font-size:13px;background:var(--card,transparent);color:var(--ink);cursor:pointer}}
+button.sk2:hover,button.sk2[aria-expanded=true]{{border-color:var(--gold);color:var(--gold-d,var(--gold))}}
+.sku{{grid-column:1/-1;margin:6px 0 4px;padding:16px 18px;border:1px solid var(--gold);border-radius:4px;background:var(--card,transparent)}}
+.sku h4{{margin:0 0 10px;font-size:14px}}.sku ul{{list-style:none;margin:0;padding:0;display:grid;gap:10px}}
+.sku a{{color:var(--ink);text-decoration:none;font-weight:600}}.sku a:hover{{color:var(--gold-d,var(--gold))}}
+.sku small{{display:block;color:var(--muted);font-size:12.5px;font-weight:400;margin-top:2px;line-height:1.55}}</style>
+<script>(function(){{
+  var U={sk_json}, box=document.getElementById("sku"), cur=null;
+  function L(){{return document.documentElement.dataset.lang==="zh"?"zh":"en";}}
+  function openRow(h){{ if(h.indexOf("#r-")!==0&&h.indexOf("index.html#r-")!==0) return false;
+    var id=h.split("#")[1], el=document.getElementById(id); if(!el) return false;
+    var box2=document.querySelector(".rows"); if(box2) box2.classList.add("all");
+    el.open=true; el.scrollIntoView({{behavior:"smooth",block:"start"}}); return true; }}
+  document.querySelectorAll("button.sk2").forEach(function(b){{ b.addEventListener("click",function(){{
+    var k=b.dataset.sk, l=L();
+    if(cur===b){{ box.hidden=true; b.setAttribute("aria-expanded","false"); cur=null; return; }}
+    if(cur) cur.setAttribute("aria-expanded","false"); cur=b; b.setAttribute("aria-expanded","true");
+    var sp=b.querySelector("."+l), name=sp?sp.textContent:k;
+    box.innerHTML="<h4>"+(l==="zh"?"用到「"+name.trim()+"」的作品":"Where I used "+name.trim())+"</h4><ul>"+
+      (U[k]||[]).map(function(w){{return '<li><a href="'+w.h+'">'+(l==="zh"?w.zh:w.en)+' →<small>'+(l==="zh"?w.r:w.re)+'</small></a></li>';}}).join("")+"</ul>";
+    b.closest(".skg").after(box); box.hidden=false;
+  }}); }});
+  box.addEventListener("click",function(e){{ var a=e.target.closest("a"); if(a&&openRow(a.getAttribute("href"))) e.preventDefault(); }});
+}})();</script>
 
   <section class="blk" id="demos">
     <div class="bh"><h2><span class="zh">可以直接點開來用的</span><span class="en">Things you can open and use</span></h2>
@@ -1358,8 +1418,10 @@ def home(d, orgs, caps, featured, rest, now):
   });
 })();
 </script>""")
-    return shell(title="傅聖嵐｜專案交付與資料分析", title_en="Fu Sheng-Lan | Project delivery and data analysis", desc=t(d["tagline"], "zh"),
-                 body=body, depth=0, now=now, cases=featured)
+    return shell(title="傅聖嵐｜專案交付與資料分析", title_en="Fu Sheng-Lan (Celine Fu) | Project manager and product analyst", desc=t(d["tagline"], "zh"),
+                 desc_en="Fu Sheng-Lan (Celine Fu, 傅聖嵐), project manager and product analyst in Taiwan. "
+                         "Runs MEP engineering projects end to end, builds data products, and writes analyses with SQL and Python.",
+                 ld=PERSON_LD, body=body, depth=0, now=now, cases=featured)
 
 
 # ---- 首頁專用（2026-12 改版，參考 exchangediary.com 的五個重點）----------------
@@ -1467,12 +1529,18 @@ details.row>summary{padding:14px 44px 14px 0}
 .dm-t h3{margin:0;font-size:16px}.dm-t p{margin:0;font-size:13.5px;line-height:1.6;opacity:.8}
 .dm-t .fc-go{margin-top:auto}
 .dz-tz{display:block;text-decoration:none;color:inherit}
-.dz-tz-g{display:grid;grid-template-columns:2fr 1fr 1fr;grid-auto-rows:170px;gap:10px;margin-bottom:14px}
-.dz-tz-g>a{display:block;overflow:hidden;border-radius:4px}
-.dz-tz-g>a:first-child{grid-row:span 2}
-.dz-tz-g figure{margin:0;height:100%}
-.dz-tz-g img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .4s}
-.dz-tz-g>a:hover img{transform:scale(1.03)}
+.dz-tz-g{display:grid;grid-template-columns:1.25fr 1fr;gap:10px;margin-bottom:14px;align-items:start}
+.tz-d,.tz-p{display:grid;gap:10px}
+.tz-d{grid-template-columns:1fr;}
+.tz-p{grid-template-columns:repeat(3,1fr)}
+.dz-tz-g a{display:block;overflow:hidden;border-radius:4px;background:#111}
+.dz-tz-g figure{margin:0}
+.dz-tz-g img{width:100%;display:block;transition:transform .4s}
+.tz-d a:first-child img{aspect-ratio:16/10;object-fit:cover;object-position:top}
+.tz-d a:nth-child(n+2){display:none}
+.tz-p img{aspect-ratio:3/4;object-fit:cover;object-position:50% 22%}
+.dz-tz-g a:hover img{transform:scale(1.03)}
+@media (max-width:820px){.dz-tz-g{grid-template-columns:1fr}}
 .dz-tz-l{display:flex;gap:28px;flex-wrap:wrap;margin:0}
 .dz-tz-g figcaption{display:none}
 .cv-btns{margin:6px 0 26px}
@@ -1501,7 +1569,7 @@ details.row>summary{padding:14px 44px 14px 0}
 .ua-s figcaption{font-size:12.5px;margin-top:8px;opacity:.7;text-align:center}
 .ua-web{font-family:var(--serif);font-size:20px;margin:8px 0 14px}
 @media (max-width:600px){.ua-s figure{flex-basis:150px}}
-@media (max-width:820px){.mcs,.exs{grid-template-columns:1fr}.dms{grid-template-columns:1fr 1fr}.dz-g{grid-template-columns:1fr 1fr}.dz-g-sq{grid-template-columns:1fr 1fr}.dz-g.dz-m{columns:2}.dz-tz-g{grid-template-columns:1fr 1fr;grid-auto-rows:140px}}
+@media (max-width:820px){.mcs,.exs{grid-template-columns:1fr}.dms{grid-template-columns:1fr 1fr}.dz-g{grid-template-columns:1fr 1fr}.dz-g-sq{grid-template-columns:1fr 1fr}.dz-g.dz-m{columns:2}}
 @media (max-width:520px){.dms{grid-template-columns:1fr}}
 :root{--gold:#e0ad3a;--gold-d:#a87b22;--night:#15140f;--night-2:#24221c;--cream:#f3efe6;--dim:#b3ad9f}
 html:has(.hx,.cx),body:has(.hx,.cx){overflow-x:clip}
@@ -1556,10 +1624,10 @@ body:has(.hx,.cx) .prog{background:var(--gold)}
 @media (max-width:640px){.mq-t{animation-duration:48s}.mq-t span{font-size:15px}}
 .nb{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:2px solid var(--ink);
   margin:96px 0 0}
-.nb-c{padding:26px 22px 4px 0;border-right:1px solid var(--line)}
+.nb-c{padding:26px 22px 4px 0;border-right:1px solid var(--line);min-width:0;container-type:inline-size}
 .nb-c+.nb-c{padding-left:22px}
 .nb-c:last-child{border-right:0}
-.nb-v{display:block;font-family:"Archivo Black",sans-serif;font-size:clamp(32px,4.2vw,54px);line-height:1.05;
+.nb-v{display:block;font-family:"Archivo Black",sans-serif;font-size:min(clamp(32px,4.2vw,54px),17cqi);white-space:nowrap;line-height:1.05;
   letter-spacing:-.01em;white-space:nowrap;font-variant-numeric:tabular-nums}
 .nb-u{font-family:var(--serif);font-weight:900;font-size:.46em;margin-left:.18em;letter-spacing:0}
 .nb-l{display:block;font-weight:700;font-size:14px;margin-top:12px}
@@ -1809,7 +1877,8 @@ body{margin:0;background:var(--page);color:var(--ink);font:16px/1.85 var(--sans)
 .lk svg{grid-row:span 2;width:20px;height:20px;fill:currentColor}
 .lk svg.ln,.foot-soc svg.ln{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .lk svg .dot,.foot-soc svg .dot{fill:currentColor;stroke:none}
-.lk-t{font-weight:600;font-size:14.5px}.lk-s{grid-column:2;font-size:12.5px;color:var(--muted)}
+.lk-t{font-weight:600;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lk a{align-items:start}
+.dm-go{display:flex;flex-wrap:wrap;gap:6px 22px;margin:0}.lk-s{grid-column:2;font-size:12.5px;color:var(--muted)}
 .lk-go{grid-row:1/span 2;grid-column:3;color:var(--gold-d);font-size:14px}
 .ct-lk{grid-column:1/-1;margin-top:8px}
 .foot-soc{display:flex;gap:14px;margin:0 0 10px}
@@ -1897,9 +1966,9 @@ a{color:inherit}
   transition:width .08s linear}
 .burger{background:none;border:0;padding:8px 2px 8px 10px;cursor:pointer;display:flex;
   flex-direction:column;gap:5px;margin-left:4px}
-.burger span{display:block;width:18px;height:1.5px;background:var(--ink-2);transition:transform .2s}
-.burger.on span:first-child{transform:translateY(3.2px) rotate(45deg)}
-.burger.on span:last-child{transform:translateY(-3.2px) rotate(-45deg)}
+.burger span{display:block;width:22px;height:2px;background:var(--ink);transition:transform .2s}
+.burger.on span:first-child{transform:translateY(3.5px) rotate(45deg)}
+.burger.on span:last-child{transform:translateY(-3.5px) rotate(-45deg)}
 .menu{position:fixed;inset:0;padding-top:49px;background:var(--page);z-index:17;overflow:auto}.menu-x{position:absolute;top:62px;right:max(20px,calc((100vw - 1100px)/2));background:none;border:1px solid var(--line);border-radius:999px;width:38px;height:38px;padding:0;font:inherit;font-size:20px;line-height:1;color:var(--ink-2);cursor:pointer}.menu-x:hover{border-color:var(--accent);color:var(--accent)}
 .menu-in{display:grid;grid-template-columns:1.3fr 1fr;gap:48px;padding-top:54px;padding-bottom:54px}
 .menu-h{font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);
@@ -2248,11 +2317,100 @@ def dp_tabs(cur):
     def a(href, zh, en, k):
         on = ' aria-current="page"' if k == cur else ""
         return f'<a href="{href}"{on}><span class="zh">{zh}</span><span class="en">{en}</span></a>'
-    return ('<style>.dp-tabs{display:inline-flex;gap:4px;padding:4px;margin:0 0 22px;border:1px solid rgba(214,177,88,.45);border-radius:999px}'
-            '.dp-tabs a{padding:7px 18px;border-radius:999px;font-size:14px;letter-spacing:.06em;color:inherit;text-decoration:none;opacity:.75}'
+    return ('<style>.dp-tabs{display:inline-flex;gap:4px;padding:4px;margin:0 0 22px;border:1px solid rgba(214,177,88,.45);border-radius:4px}'
+            '.dp-tabs a{padding:7px 18px;border-radius:2px;font-size:14px;letter-spacing:.06em;color:inherit;text-decoration:none;opacity:.75}'
             '.dp-tabs a:hover{opacity:1}.dp-tabs a[aria-current]{background:var(--gold);color:#15140f;opacity:1;font-weight:600}</style>'
             '<nav class="dp-tabs" aria-label="設計與攝影">'
             + a("design.html", "設計", "Design", "d") + a("photo.html", "攝影", "Photography", "p") + "</nav>")
+
+# 單位與作品牆：做過事的單位（文字牌，不放別人的 logo 檔）＋作品封面（不裁切，照原比例排）
+GAL_ORGS = [  # (中文, 英文, 關係中文, 關係英文)
+    ("集星資通", "Justxtar", "工作", "Work"), ("AirQuant", "AirQuant", "工作", "Work"),
+    ("燦通國際資產管理", "CrypToDAM", "實習", "Internship"), ("小數據所", "Small Data Office", "自己的品牌", "My studio"),
+    ("國立清華大學", "National Tsing Hua University", "經濟學系", "B.A. Economics"),
+    ("梅竹工作會", "NTHU Meichu Games Committee", "總召", "Lead organiser"),
+    ("Google Play", "Google Play", "上架兩支 app", "Two apps published"),
+]
+GAL_ORGS_PRIVATE = [
+    ("新竹市政府勞工局", "Hsinchu City Labor Affairs Dept.", "專案", "Project"),
+    ("新竹市政府", "Hsinchu City Government", "黑客松題目", "Hackathon brief"),
+    ("永豐金控", "SinoPac Holdings", "校園競賽", "Campus competition"),
+    ("玉山銀行", "E.SUN Bank", "校園競賽", "Campus competition"),
+    ("科學月刊", "Science Monthly", "個案競賽", "Case competition"),
+    ("美國伊利諾大學", "University of Illinois", "合辦研討會", "Joint conference"),
+    ("白晝之夜", "Nuit Blanche Taipei", "志工", "Volunteer"),
+    ("風神祭", "Fengshen Festival", "志工", "Volunteer"),
+]
+
+
+def gallery_covers(d):
+    pick = lambda k: CASE_HREF.get(k, "index.html")
+    out = [("img/demo/birthday.jpg", "壽星日", "Birthday Deals", pick("s-birthday")),
+           ("img/bd-dash.jpg", "壽星日營運指標", "Birthday Deals metrics", "work/birthday-deals.html"),
+           ("img/demo/twdeals.jpg", "好康地圖", "Deals Map", pick("s-venues")),
+           ("img/tw-map.jpg", "自動找商圈", "Finding shopping districts", "work/venue-clusters.html"),
+           ("img/demo/bandary.jpg", "Bandary 聽團曆", "Bandary", pick("s-apps")),
+           ("img/demo/relatestats.jpg", "RelateStats", "RelateStats", pick("s-apps")),
+           ("img/jx-billing.jpg", "機電案請款與現金流", "MEP billing and cash flow", "work/billing-forecast.html"),
+           ("img/jx-spec.jpg", "材料送審", "Material submittals", pick("j-public")),
+           ("img/demo/helper.jpg", "工務幫手", "Engineering helper", pick("s-helper")),
+           ("img/demo/costline.jpg", "Costline", "Costline", "index.html#demos"),
+           ("img/demo/brand.jpg", "小數據所", "Small Data Office", "https://afortunadofu-bot.github.io/celinefubrandpage/")]
+    for it in [i for s_ in d.get("design", {}).get("sections", []) for i in s_["items"]][:6]:
+        out.append((it["img"], it["zh"], it["en"], "design.html"))
+    ph = {x["img"].rsplit("/", 1)[-1][:-4]: x for x in d.get("photos", [])}
+    for k in PHOTO_BEST:
+        if k in ph:
+            out.append((ph[k]["img"], ph[k]["zh"], ph[k]["en"], "photo.html"))
+    return [x for x in out if (SITE / x[0]).exists()]
+
+
+GAL_CSS = """
+.gl-orgs{list-style:none;margin:0 0 64px;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:0;
+  border-top:1px solid var(--line);border-left:1px solid var(--line)}
+.gl-orgs li{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:26px 20px 20px;min-height:116px;display:flex;flex-direction:column;justify-content:space-between}
+.gl-orgs b{font-family:var(--serif);font-size:20px;line-height:1.3;font-weight:900;letter-spacing:.01em}
+.gl-orgs b .en{font-family:"Archivo Black",sans-serif;font-weight:400;font-size:17px;letter-spacing:0}
+.gl-orgs small{font-size:12px;letter-spacing:.08em;color:var(--muted);margin-top:14px}
+.gl-orgs li:hover b{color:var(--gold-d,var(--gold))}
+.gl-wall{columns:4 220px;column-gap:14px}
+.gl-wall a{display:block;break-inside:avoid;margin:0 0 14px;color:inherit;text-decoration:none}
+.gl-wall img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:3px;transition:transform .3s,border-color .3s}
+.gl-wall a:hover img{border-color:var(--gold);transform:translateY(-2px)}
+.gl-wall span.c{display:block;font-size:12.5px;color:var(--muted);margin-top:7px}
+.gl-h{font-size:13px;letter-spacing:.16em;color:var(--gold);margin:0 0 18px}
+"""
+
+
+def gallery_block(d, up="", private=False):
+    orgs = GAL_ORGS + (GAL_ORGS_PRIVATE if private else [])
+    lis = "".join(f'<li><b><span class="zh">{zh}</span><span class="en">{en}</span></b>'
+                  f'<small><span class="zh">{rz}</span><span class="en">{re_}</span></small></li>' for zh, en, rz, re_ in orgs)
+    def href(h):
+        return h if h.startswith("http") else up + h
+    figs = "".join(f'<a href="{href(h)}"><img src="{up}{IMG_UP if not up else ""}{esc(im)}" alt="{esc(zh)}" loading="lazy">'
+                   f'<span class="c"><span class="zh">{esc(zh)}</span><span class="en">{esc(en)}</span></span></a>'
+                   for im, zh, en, h in gallery_covers(d))
+    return (f'<p class="gl-h"><span class="zh">做過事的單位 · {len(orgs)}</span><span class="en">Where I have worked and taken part · {len(orgs)}</span></p>'
+            f'<ul class="gl-orgs">{lis}</ul>'
+            f'<p class="gl-h"><span class="zh">作品 · 點圖看那一件</span><span class="en">Work · tap to open</span></p>'
+            f'<div class="gl-wall">{figs}</div>')
+
+
+def gallery_page(d, now, featured_all=()):
+    body = f"""
+<style>{HOME_CSS}{CASE_CSS}{GAL_CSS}</style>
+<section class="cx"><div class="cx-in">
+  <a class="back" href="index.html"><span class="zh">← 回首頁</span><span class="en">← Home</span></a>
+  <p class="cx-k">GALLERY</p>
+  <h1 class="cx-h"><span class="zh">單位與作品牆</span><span class="en">Gallery</span></h1>
+  <p class="cx-l"><span class="zh">待過的公司、做過事的單位，和做出來的東西，一頁看完。</span>
+    <span class="en">The companies and organisations I have worked with, and the things I made, on one page.</span></p>
+</div></section>
+<main class="wrap case" id="main">{gallery_block(d)}</main>
+<script>{HOME_JS}</script>"""
+    return shell(title="單位與作品牆｜傅聖嵐", title_en="Gallery | Fu Sheng-Lan",
+                 desc="傅聖嵐待過的公司與參與過的單位，以及產品、分析、設計作品一覽。", desc_en="Companies and organisations Fu Sheng-Lan (Celine Fu) has worked with, and the products, analyses and design work she made.", body=body, depth=0, now=now, cases=featured_all)
 
 
 def design_page(d, now, featured_all=()):
@@ -2372,7 +2530,7 @@ def design_page(d, now, featured_all=()):
 }})();
 </script>
 <script>{HOME_JS}</script>"""
-    return shell(title="設計｜傅聖嵐", title_en="Design | Fu Sheng-Lan", desc="傅聖嵐的平面設計、app 介面與網站。",
+    return shell(title="設計｜傅聖嵐", title_en="Design | Fu Sheng-Lan", desc="傅聖嵐的平面設計、app 介面與網站。", desc_en="Graphic design, app interfaces and websites by Fu Sheng-Lan (Celine Fu).",
                  body=body, depth=0, now=now, cases=featured_all)
 
 
@@ -2437,7 +2595,7 @@ def photo_page(d, now, featured_all=()):
   <p class="dz-f"><span class="zh">照片版權屬於作者，請勿轉載。</span><span class="en">All photographs © the author.</span></p>
 </main>
 <script>{HOME_JS}</script>"""
-    return shell(title="攝影｜傅聖嵐", title_en="Photography | Fu Sheng-Lan", desc="傅聖嵐的舞台、人像與風景攝影。",
+    return shell(title="攝影｜傅聖嵐", title_en="Photography | Fu Sheng-Lan", desc="傅聖嵐的舞台、人像與風景攝影。", desc_en="Stage, portrait and landscape photography by Fu Sheng-Lan (Celine Fu).",
                  body=body, depth=0, now=now, cases=featured_all)
 
 
@@ -2462,6 +2620,19 @@ BLOG_CSS = """
 .bl-list h3{margin:0 0 6px;font-family:var(--serif);font-size:19px;line-height:1.5;transition:color .2s}
 .bl-list p{margin:0;font-size:14px;line-height:1.8;color:var(--muted)}
 .bl-sec{margin:56px 0 18px;font-size:13px;letter-spacing:.16em;color:var(--gold)}
+.nc-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.nc-list a{display:grid;grid-template-columns:150px minmax(0,1fr);gap:18px;padding:16px;border:1px solid var(--line);border-radius:4px;
+  color:inherit;text-decoration:none;height:100%;box-sizing:border-box;transition:border-color .2s}
+.nc-list a:hover{border-color:var(--gold)}.nc-list a:hover h3{color:var(--gold)}
+.nc-th{position:relative;display:block;aspect-ratio:1/1;overflow:hidden;border-radius:3px;background:#15140f}
+.nc-th img{width:100%;height:100%;object-fit:cover;opacity:.22;filter:grayscale(1)}
+.nc-th::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(21,20,15,.2),rgba(21,20,15,.85))}
+.nc-th>span.ncx{position:absolute;left:12px;right:10px;bottom:10px;z-index:1}
+.nc-th b{display:block;font-family:"Archivo Black",var(--serif),sans-serif;font-size:24px;line-height:1.1;color:var(--gold);white-space:nowrap}
+.nc-th small{display:block;margin-top:5px;font-size:11.5px;line-height:1.35;color:#f3efe6}
+.nc-list h3{margin:2px 0 8px;font-family:var(--serif);font-size:17.5px;line-height:1.45;transition:color .2s}
+.nc-list p{margin:0 0 10px;font-size:13.5px;line-height:1.75;color:var(--muted)}
+@media (max-width:820px){.nc-list{grid-template-columns:1fr}.nc-list a{grid-template-columns:112px minmax(0,1fr)}.nc-th b{font-size:21px}}
 @media (max-width:620px){.bl-list a{grid-template-columns:1fr}}
 .post{max-width:720px;margin:0 auto}
 .post h2{font-family:var(--serif);font-size:24px;margin:46px 0 14px}
@@ -2478,7 +2649,7 @@ BLOG_CSS = """
 """
 
 
-def blog_pages(now, featured_all=()):
+def blog_pages(now, featured_all=(), d_all=None):
     """產出 blog/index.html 與每篇 blog/<slug>.html；回傳 {檔名: html}。"""
     import re as _re
     posts, out = [], {}
@@ -2512,25 +2683,69 @@ def blog_pages(now, featured_all=()):
         out[f"{slug}.html"] = shell(title=f"{_re.sub('<[^>]+>', '', title)}｜傅聖嵐", title_en=f"{_re.sub('<[^>]+>', '', title)} (in Chinese) | Fu Sheng-Lan", desc=desc, body=body, depth=1, now=now, cases=featured_all)
     lis = "".join(f'<li><a href="{s}.html"><span class="bl-k">{KIND_BI.get(k, esc(k))}<br>{esc(d.replace("-", "."))}</span>'
                   f'<span><h3>{t}</h3><p>{esc(ds)}</p></span></a></li>' for s, k, t, ds, d in posts)
-    notes = "".join(f'<li><a href="../{h}"><span class="bl-k"><span class="zh">程式與分析</span><span class="en">Code &amp; analysis</span></span>'
-                    f'<span><h3><span class="zh">{esc(zh)}</span><span class="en">{esc(en)}</span></h3></span></a></li>'
-                    for items in NOTES.values() for h, zh, en in items)
+    # 每份筆記一張卡：縮圖＋最重要的那個數字＋一句結果，一眼看得出做了什麼
+    NC = {
+        "work/birthday-deals.html": ("img/bd-dash.jpg", "30 萬+", "300k+", "累計瀏覽", "page views"),
+        "work/sql-report.html": ("img/bd-01.jpg", "11 題", "11", "SQL 查詢", "SQL questions"),
+        "work/venue-clusters.html": ("img/tw-map.jpg", "79.7%", "79.7%", "人工商圈被自動找到", "of hand-drawn zones found"),
+        "work/ml-autofill.html": ("img/bd-voice.jpg", "92.4%", "92.4%", "自動填的正確率", "accuracy on auto-filled"),
+        "work/billing-forecast.html": ("img/jx-billing.jpg", "−51 萬", "−0.51M", "帳上 528 萬的真實現金", "real cash behind NT$5.28M"),
+        "work/staffing-model.html": ("img/jx-arch.jpg", "2.5–16 人", "2.5–16", "三種規模的編制", "staff by project size"),
+        "work/bandary.html": ("img/bandary-04_stats.jpg", "上架", "Live", "Google Play", "on Google Play"),
+        "work/relatestats.html": ("img/ui/rs-03.jpg", "上架", "Live", "Google Play", "on Google Play"),
+    }
+    res = {w["id"]: w["result"] for w in d_all["work"]} if d_all else {}
+    OWN = {"work/sql-report.html": {"zh": "十一個營運問題，每題附 SQL 和查出來的結果。", "en": "Eleven operating questions, each with its SQL and the answer it returned."},
+           "work/bandary.html": {"zh": "上架之後該看哪幾個數字，為什麼是這幾個。", "en": "Which numbers to watch after launch, and why those."},
+           "work/relatestats.html": {"zh": "app 不回傳使用資料，要怎麼知道有沒有人在用。", "en": "How to tell whether people use an app that sends back no usage data."}}
+    def ncard(wid, h, zh, en):
+        im, bz, be, sz, se = NC.get(h, ("", "", "", "", ""))
+        r = OWN.get(h) or res.get(wid, {"zh": "", "en": ""})
+        th = (f'<span class="nc-th"><img src="../{IMG_UP}{im}" alt="" loading="lazy">'
+              f'<span class="ncx"><b><span class="zh">{bz}</span><span class="en">{be}</span></b>'
+              f'<small><span class="zh">{sz}</span><span class="en">{se}</span></small></span></span>') if im else ""
+        return (f'<li><a href="../{h}">{th}<span><h3><span class="zh">{esc(zh)}</span><span class="en">{esc(en)}</span></h3>'
+                f'<p><span class="zh">{esc(t(r, "zh"))}</span><span class="en">{esc(t(r, "en"))}</span></p>'
+                f'<span class="fc-go"><span class="zh">看計算過程 →</span><span class="en">See the work →</span></span></span></a></li>')
+    notes = "".join(ncard(wid, h, zh, en) for wid, items in NOTES.items() for h, zh, en in items)
     body = f"""
 <style>{HOME_CSS}{CASE_CSS}{BLOG_CSS}</style>
 <section class="cx"><div class="cx-in">
   <a class="back" href="../index.html"><span class="zh">← 回首頁</span><span class="en">← Home</span></a>
   <p class="cx-k"><span class="zh">分析筆記與文章</span><span class="en">Analysis and writing</span></p>
   <h1 class="cx-h"><span class="zh">寫下來的東西</span><span class="en">Things I wrote down</span></h1>
-  <p class="cx-l"><span class="zh">上面是我產品的分析筆記，查詢和程式都附在裡面。下面是寫給同行看的工程和營運教學文。</span>
-    <span class="en">Analysis notes on the products I built, with the queries and code, come first. Below are how-tos on construction and small-business operations, written in Chinese.</span></p>
+  <p class="cx-l"><span class="zh">先放分析筆記：每份都是真實資料，附 SQL 和程式。後面是寫給工程和營運同行的實務文章。</span>
+    <span class="en">Analysis notes first, each on real data with the SQL and code. Then practical articles for people in construction and small-business operations (in Chinese).</span></p>
 </div></section>
 <main class="wrap case" id="main">
-  <p class="bl-sec"><span class="zh">分析筆記 · 附查詢和程式</span><span class="en">Analysis notes · with queries and code</span></p><ul class="bl-list">{notes}</ul>
+  <p class="bl-sec"><span class="zh">分析筆記 · 附查詢和程式</span><span class="en">Analysis notes · with queries and code</span></p><ul class="nc-list">{notes}</ul>
   <p class="bl-sec"><span class="zh">實務文章 · {len(posts)} 篇</span><span class="en">Articles · {len(posts)} (in Chinese)</span></p><ul class="bl-list">{lis}</ul>
 </main>
 <script>{HOME_JS}</script>"""
-    out["index.html"] = shell(title="分析筆記與文章｜傅聖嵐", title_en="Analysis and writing | Fu Sheng-Lan", desc="傅聖嵐的產品分析筆記（附查詢和程式），以及工程、營運實務文章。", body=body, depth=1, now=now, cases=featured_all)
+    out["index.html"] = shell(title="分析筆記與文章｜傅聖嵐", title_en="Analysis and writing | Fu Sheng-Lan", desc="傅聖嵐的產品分析筆記（附查詢和程式），以及工程、營運實務文章。", desc_en="Product analysis notes with SQL and code, plus practical articles on construction and operations, by Fu Sheng-Lan (Celine Fu).", body=body, depth=1, now=now, cases=featured_all)
     return out
+
+
+def seo_finish(root):
+    """正式版：每頁補 canonical、og:url，產 sitemap.xml（要到 Search Console 提交，GitHub 專案頁放不了根目錄 robots.txt）。"""
+    urls = []
+    for f in sorted(root.rglob("*.html")):
+        rel = f.relative_to(root).as_posix()
+        if rel.split("/")[0] in ("draft", "vault", "files") or rel.startswith("work/"):
+            continue
+        h = f.read_text(encoding="utf-8")
+        if "<!--canonical-->" not in h or "noindex" in h:
+            continue
+        u = BASE_URL + ("" if rel == "index.html" else rel.replace("/index.html", "/"))
+        f.write_text(h.replace("<!--canonical-->", f'<link rel="canonical" href="{u}"><meta property="og:url" content="{u}">', 1), encoding="utf-8")
+        urls.append(u)
+    for f in sorted((root / "work").glob("*.html")) + sorted((root / "work" / "en").glob("*.html")):
+        rel = f.relative_to(root).as_posix()
+        urls.append(BASE_URL + rel.replace("index.html", ""))
+    today = datetime.now(TPE).strftime("%Y-%m-%d")
+    xml = ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+           + "".join(f"  <url><loc>{u}</loc><lastmod>{today}</lastmod></url>\n" for u in dict.fromkeys(urls)) + "</urlset>\n")
+    (root / "sitemap.xml").write_text(xml, encoding="utf-8")
 
 
 def main():
@@ -2546,6 +2761,8 @@ def main():
     featured = sorted((w for w in d["work"] if w.get("featured")),
                       key=lambda w: w["featured"])
     rest = [w for w in d["work"] if not w.get("featured")]
+    CASE_HREF.update({w["id"]: (f'case/{w["id"]}.html' if w.get("featured") and w.get("s") else f'index.html#r-{w["id"]}')
+                      for w in d["work"]})
 
     global IMG_UP, LIVE
     IMG_UP = "" if args.live else "../"
@@ -2560,9 +2777,12 @@ def main():
             case_page(w, d, orgs, caps, pn, now, featured), encoding="utf-8")
     (root / "design.html").write_text(design_page(d, now, featured), encoding="utf-8")
     (root / "photo.html").write_text(photo_page(d, now, featured), encoding="utf-8")
+    (root / "gallery.html").write_text(gallery_page(d, now, featured), encoding="utf-8")
     (root / "blog").mkdir(exist_ok=True)
-    for name, page in blog_pages(now, featured).items():
+    for name, page in blog_pages(now, featured, d).items():
         (root / "blog" / name).write_text(page, encoding="utf-8")
+    if args.live:
+        seo_finish(root)
     where = "celine.fu/" if args.live else "celine.fu/draft/"
     print(f"寫好 {where}index.html 與 {len(featured)} 個案例頁（其餘 {len(rest)} 件在索引）")
 
