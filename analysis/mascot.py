@@ -9,7 +9,7 @@ def mascot(base):
 img.msc-peek,img.msc-sleep,img.msc-hug,img.msc-flat{width:auto!important;max-width:none!important;border:0!important;box-shadow:none!important;background:none!important;border-radius:0!important;padding:0!important;flex:none!important;align-self:auto!important;object-fit:contain}
 .msc-peek,.msc-sleep,.msc-hug,.msc-flat{display:block;pointer-events:auto;cursor:pointer;user-select:none;-webkit-user-drag:none}
 .msc-box{position:relative}
-.msc-peek{position:absolute;right:12%;bottom:100%;height:58px;margin-bottom:-3px;transform-origin:50% 100%}
+.msc-peek{position:absolute;left:10%;bottom:100%;height:58px;margin-bottom:-3px;transform-origin:50% 100%}
 .msc-end{display:flex!important;flex-direction:row!important;align-items:flex-end!important;justify-content:flex-end!important;padding-top:20px}.msc-sleep{height:84px;margin:0 4px -4px 0}
 .msc-hug,.msc-flat{height:74px;margin:18px 6px -14px auto;transform-origin:50% 100%}
 .msc-flat{height:60px}
