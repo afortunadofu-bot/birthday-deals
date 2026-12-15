@@ -3,7 +3,7 @@
 
 EGG = r"""<div class="egg-t" id="eggT" role="status" aria-live="polite"></div>
 <style>
-.egg-t{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translate(-50%,12px);z-index:9999;
+.egg-t{position:fixed;left:50%;bottom:calc(150px + env(safe-area-inset-bottom));transform:translate(-50%,12px);z-index:9999;
   max-width:min(88vw,420px);padding:11px 18px;border-radius:14px;background:#15140f;color:#f4efe4;border:1px solid rgba(214,177,88,.55);
   font-size:14px;line-height:1.5;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s}
 .egg-t.on{opacity:1;transform:translate(-50%,0)}
@@ -16,7 +16,7 @@ html.egg-disco body{animation:eggDisco .25s linear 8}
 .egg-flash{position:fixed;inset:0;background:#fff;z-index:9998;pointer-events:none;animation:eggFlash .6s ease-out forwards}
 @keyframes eggFlash{from{opacity:.95}to{opacity:0}}
 html.egg-gray body{filter:grayscale(1) contrast(.9);transition:filter .4s}
-.egg-run{position:fixed;left:0;bottom:calc(14px + env(safe-area-inset-bottom));z-index:9997;pointer-events:none;display:flex;align-items:flex-end;gap:8px;
+.egg-run{position:fixed;left:0;bottom:calc(84px + env(safe-area-inset-bottom));z-index:9997;pointer-events:none;display:flex;align-items:flex-end;gap:8px;
   animation:eggRun 14s linear forwards;color:#d6b158}
 .egg-run svg{width:34px;height:34px;overflow:visible}
 .egg-run .lg1{animation:eggLeg .42s ease-in-out infinite alternate;transform-origin:17px 22px}
@@ -192,12 +192,18 @@ html.egg-gray body{filter:grayscale(1) contrast(.9);transition:filter .4s}
   addEventListener("beforeprint", function () { say("要印的話，最下面有履歷 PDF，比較省紙。", "Printing? The résumé PDF at the bottom uses less paper."); });
 
   // 16. 往下滑過一半：一個小人搬著長條圖跑過去（每頁一次）
-  var RUN = [["搬資料中，借過。", "Moving data, excuse me."], ["這張圖要送去校對。", "Taking this chart to proofreading."],
-             ["你繼續看，我只是路過。", "Keep reading. Just passing through."], ["案子又多一件，先跑了。", "Another project came in. Gotta run."],
-             ["數字是真的，我去對帳。", "The numbers are real. Off to reconcile."]];
+  var RUN = [["這張圖借我一下，馬上還。", "Borrowing this chart. Back in a sec."],
+             ["Excel 第 47 版，終於定稿。", "Spreadsheet version 47. Final. Really."],
+             ["廠商說明天交貨，我去確認是哪個明天。", "Vendor says it ships tomorrow. Checking which tomorrow."],
+             ["小數點對過三次了，安心。", "Decimal points checked three times. All good."],
+             ["會議記錄寄出去了，換下一場。", "Minutes sent. On to the next meeting."]];
   var ran = false;
   function runner() {
     if (still || ran) return; ran = true;
+    // 不要每頁都跑：同一次瀏覽最多出現一次，而且只有三分之一的機會
+    try { if (sessionStorage.getItem("egg-run")) return; } catch (x) {}
+    if (Math.random() > 0.34) return;
+    try { sessionStorage.setItem("egg-run", "1"); } catch (x) {}
     var r = RUN[Math.floor(Math.random() * RUN.length)];
     var d = document.createElement("div"); d.className = "egg-run"; d.setAttribute("aria-hidden", "true");
     d.innerHTML = '<svg viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">'
@@ -218,7 +224,8 @@ html.egg-gray body{filter:grayscale(1) contrast(.9);transition:filter .4s}
              ["底部到了。這裡風景普通，作品在上面。", "Bottom reached. The view is average. The work is up there."],
              ["恭喜解鎖成就：看完一整頁。", "Achievement unlocked: read an entire page."]];
   var foot = document.querySelector("footer");
-  if (foot && "IntersectionObserver" in window) {
+  // 不要每頁都有：作品牆這種已經有收尾的頁面不放，其他頁四成機率
+  if (foot && "IntersectionObserver" in window && !document.querySelector(".gl-end") && Math.random() < 0.4) {
     var e2 = END[Math.floor(Math.random() * END.length)];
     var p = document.createElement("p"); p.className = "egg-end";
     p.innerHTML = '<b>✋</b> <span class="zh">' + e2[0] + '</span><span class="en">' + e2[1] + '</span>';

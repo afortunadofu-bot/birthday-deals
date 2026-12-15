@@ -1,0 +1,66 @@
+"""分析筆記（work/）的上方列：跟主站一樣的「名字｜中文·EN ◐ ☰」。
+字都由 JS 依 <html lang> 填，不寫在 HTML 裡：notes_en 翻譯時不會把它當成要翻的段落，
+英文頁、中文頁共用同一份。也給請款預估、人力試算那兩頁用（redact 腳本注入）。"""
+
+NBAR = r"""
+<style>
+.nbar{position:sticky;top:0;z-index:40;background:#15140f;color:#f3efe6;border-bottom:1px solid rgba(255,255,255,.08)}
+.nbar-in{max-width:1100px;margin:0 auto;padding:0 max(20px,env(safe-area-inset-left));height:56px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.nbar a{color:inherit;text-decoration:none}
+.nb-name{font-family:"Noto Serif TC",Georgia,serif;font-weight:700;font-size:16px;letter-spacing:.02em;white-space:nowrap}
+.nb-r{display:flex;align-items:center;gap:14px;font-size:14px}
+.nb-l{opacity:.55;padding:6px 2px}.nb-l.on{opacity:1;font-weight:700}
+.nb-sep{opacity:.4}
+.nb-tog{background:none;border:0;color:inherit;font-size:18px;line-height:1;cursor:pointer;padding:6px 4px}
+.nb-bg{background:none;border:0;cursor:pointer;padding:8px 2px 8px 8px;display:flex;flex-direction:column;gap:5px}
+.nb-bg span{display:block;width:22px;height:2px;background:#f3efe6;transition:transform .2s}
+.nb-bg.on span:first-child{transform:translateY(3.5px) rotate(45deg)}.nb-bg.on span:last-child{transform:translateY(-3.5px) rotate(-45deg)}
+.nb-menu{position:fixed;top:56px;left:0;right:0;bottom:0;z-index:39;background:#15140f;color:#f3efe6;overflow:auto;padding:28px max(20px,env(safe-area-inset-left)) 60px}
+.nb-menu[hidden]{display:none}
+.nb-menu ul{list-style:none;margin:0 auto;padding:0;max-width:1100px}
+.nb-menu li{border-bottom:1px solid rgba(255,255,255,.1)}
+.nb-menu a{display:block;padding:16px 0;font-family:"Noto Serif TC",Georgia,serif;font-weight:700;font-size:clamp(20px,3vw,26px)}
+.nb-menu a:hover{color:#e0ad3a}
+.nb-menu .nb-h{max-width:1100px;margin:0 auto 6px;font-size:12px;letter-spacing:.16em;color:#e0ad3a;text-transform:uppercase}
+.nb-menu .nb-h2{margin-top:30px}
+/* 舊的浮動切換鈕與標題區裡的 ◐ 交給上方列 */
+body:has(.nbar) .lang-sw, body:has(.nbar) header.top .theme, body:has(.nbar) header.top .brand{display:none!important}
+@media print{.nbar,.nb-menu{display:none!important}}
+</style>
+<div class="nbar"><div class="nbar-in">
+  <a class="nb-name" href="#" data-k="home">Fu Sheng-Lan</a>
+  <span class="nb-r">
+    <a class="nb-l" data-k="zh" href="#"></a><span class="nb-sep">·</span><a class="nb-l" data-k="en" href="#">EN</a>
+    <button class="nb-tog" type="button">◐</button>
+    <button class="nb-bg" type="button" aria-expanded="false"><span></span><span></span></button>
+  </span>
+</div></div>
+<nav class="nb-menu" hidden></nav>
+<script>
+(function () {
+  var en = (document.documentElement.lang || "").indexOf("en") === 0;
+  var path = location.pathname, file = path.split("/").pop() || "index.html";
+  var inEn = /\/work\/en\//.test(path), root = inEn ? "../../" : "../", work = inEn ? "../" : "";
+  var bar = document.querySelector(".nbar");
+  bar.querySelector('[data-k="home"]').href = root + "index.html";
+  var zh = bar.querySelector('[data-k="zh"]'), ee = bar.querySelector('[data-k="en"]');
+  zh.textContent = "中文";
+  zh.href = inEn ? "../" + file : file; ee.href = inEn ? file : "en/" + file;
+  (en ? ee : zh).classList.add("on");
+  var L = en ? ["Pages", "Home", "Selected cases", "Live demos", "Analysis and writing", "Design and photography", "Gallery", "About", "Contact and résumé", "Analysis notes", "All notes"]
+             : ["頁面", "首頁", "精選案例", "可以點開的作品", "分析筆記與文章", "設計與攝影", "單位與作品牆", "關於我", "聯絡與履歷", "分析筆記", "全部筆記"];
+  var H = [root + "index.html", root + "index.html#featured", root + "index.html#demos", root + "blog/", root + "design.html", root + "gallery.html", root + "index.html#about", root + "index.html#contact"];
+  var m = document.querySelector(".nb-menu"), s = '<p class="nb-h">' + L[0] + '</p><ul>';
+  for (var i = 0; i < H.length; i++) s += '<li><a href="' + H[i] + '">' + L[i + 1] + '</a></li>';
+  s += '</ul><p class="nb-h nb-h2">' + L[9] + '</p><ul><li><a href="' + (inEn ? "index.html" : "index.html") + '">' + L[10] + '</a></li></ul>';
+  m.innerHTML = s;
+  var bg = bar.querySelector(".nb-bg"), tog = bar.querySelector(".nb-tog");
+  bg.setAttribute("aria-label", en ? "Menu" : "選單"); tog.setAttribute("aria-label", en ? "Light or dark" : "切換深淺色");
+  bg.onclick = function () { var o = m.hidden; m.hidden = !o; bg.classList.toggle("on", o); bg.setAttribute("aria-expanded", o); document.body.style.overflow = o ? "hidden" : ""; };
+  addEventListener("keydown", function (e) { if (e.key === "Escape" && !m.hidden) bg.click(); });
+  tog.onclick = function () { var old = document.querySelector("header.top .theme, button.theme"); if (old) old.click(); else {
+    var r = document.documentElement, d = r.dataset.theme === "dark" || (!r.dataset.theme && matchMedia("(prefers-color-scheme: dark)").matches);
+    r.dataset.theme = d ? "light" : "dark"; try { localStorage.setItem("sdl-theme", r.dataset.theme); } catch (e) {} } };
+})();
+</script>
+"""

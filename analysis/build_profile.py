@@ -43,8 +43,8 @@ IMG_UP = ""
 NOTES = {
     "s-birthday": [("work/birthday-deals.html", "壽星日：指標表、成本拆解", "Birthday Deals: metrics, cost breakdown"),
                    ("work/sql-report.html", "SQL 十一題和查詢", "11 SQL questions with queries")],
-    "s-venues": [("work/venue-clusters.html", "DBSCAN 參數掃描、跟人工商圈對照", "DBSCAN grid search vs hand-made zones")],
-    "s-ml": [("work/ml-autofill.html", "交叉驗證、混淆矩陣、消融實驗", "Cross-validation, confusion matrix, ablations")],
+    "s-venues": [("work/venue-clusters.html", "自動找商圈：DBSCAN 分群，跟人工商圈對照", "Finding shopping districts: DBSCAN clustering vs hand-drawn zones")],
+    "s-ml": [("work/ml-autofill.html", "投稿自動填欄位：交叉驗證、混淆矩陣", "Auto-filling submissions: cross-validation, confusion matrix")],
     "s-billing": [("work/billing-forecast.html", "現金流模型、23 家下包毛利", "Cash-flow model, margins of 23 subcontractors")],
     "j-staffing": [("work/staffing-model.html", "工時試算（數字可以自己改）", "Hours model you can edit")],
     "s-apps": [("work/bandary.html", "Bandary：指標怎麼定", "Bandary: choosing metrics"),
@@ -220,10 +220,11 @@ def shell(*, title, desc, body, depth=0, now=None, cases=(), cur=None, title_en=
         f'<li><a href="{up}case/{c["id"]}.html"'
         + (' aria-current="page"' if c["id"] == cur else "") + '>'
         f'<span class="zh">{esc(t(c.get("short", c["title"]), "zh"))}</span>'
-        f'<span class="en">{esc(t(c.get("short", c["title"]), "en"))}</span></a></li>' for c in list(cases)[:4])
+        f'<span class="en">{esc(t(c.get("short", c["title"]), "en"))}</span>'
+        + (f'<small class="mc-k">{bi(c["kicker"])}</small>' if c.get("kicker") else "") + '</a></li>' for c in list(cases)[:4])
     if len(cases) > 4:
-        case_links += (f'<li><a href="{up}index.html#rest"><span class="zh">其他案例與作品 →</span>'
-                       f'<span class="en">More work →</span></a></li>')
+        case_links += (f'<li><a href="{up}index.html#rest"><span class="zh">另外 {len(cases) - 4} 件案例，和其他作品 →</span>'
+                       f'<span class="en">{len(cases) - 4} more cases and other work →</span></a></li>')
     return f"""<!doctype html>
 <html lang="en" data-lang="en" data-title-zh="{esc(title)}" data-title-en="{esc(title_en)}">
 <head>
@@ -822,20 +823,35 @@ def count_num(v):
     return f'{esc(pre)}<span data-n="{esc(n.replace(",", ""))}">{esc(n)}</span>{tail}'
 
 
+def _wan_en(v):
+    """「132 萬」→「1.32M」、「59.4 萬」→「594K」、「1 萬倍」→「10,000×」，英文版用。"""
+    import re as _re
+    def one(m):
+        n = float(m.group(1)) * 10000
+        return f"{n / 1e6:.3g}M" if n >= 1e6 else f"{n / 1e3:.3g}K"
+    v = v.replace("1 萬倍", "10,000×")
+    return _re.sub(r"(\d+(?:\.\d+)?)\s*萬", one, _re.sub(r"(\d+)–(\d+) 萬", lambda m: f"{m.group(1)}0K–{m.group(2)}0K", v))
+
+
+def _vbi(v):
+    en = _wan_en(v)
+    return esc(v) if en == v else f'<span class="zh">{esc(v)}</span><span class="en">{esc(en)}</span>'
+
+
 def threads_block(th, up):
     """Threads 流量區塊：只放在私人作品庫（build_archive.py 呼叫），首頁不放。"""
     if not th:
         return ""
     cols = "".join(
         f'<div class="th-c rv"><p class="th-p">{esc(c["period"])}</p><h3>{bi(c)}</h3>'
-        '<div class="th-n">' + "".join(f'<div><span class="th-v">{esc(x["v"])}</span>{bi(x, cls="th-l")}</div>' for x in c["stats"]) + '</div>'
+        '<div class="th-n">' + "".join(f'<div><span class="th-v">{_vbi(x["v"])}</span>{bi(x, cls="th-l")}</div>' for x in c["stats"]) + '</div>'
         '<ul>' + "".join(f'<li>{bi(x)}</li>' for x in c["items"]) + '</ul></div>'
         for c in th["cols"])
     shots = "".join(f'<figure><img src="{up}{esc(x["img"])}" alt="{esc(x["zh"])}" loading="lazy"><figcaption>{bi(x)}</figcaption></figure>'
                     for x in th["shots"])
-    pr = "".join(f'<div class="th-pr-i"><span class="th-pv">{esc(x["v"])}</span>{bi(x, cls="th-pl")}</div>' for x in th.get("pr", []))
+    pr = "".join(f'<div class="th-pr-i"><span class="th-pv">{_vbi(x["v"])}</span>{bi(x, cls="th-pl")}</div>' for x in th.get("pr", []))
     src = th.get("src")
-    src_html = (f'<p class="th-src">{bi(src)} ' + "".join(f'<a href="{esc(k["href"])}" target="_blank" rel="noopener">{esc(k["zh"])} ↗</a>' for k in src["links"]) + '</p>') if src else ""
+    src_html = (f'<p class="th-src">{bi(src)} ' + "".join(f'<a href="{esc(k["href"])}" target="_blank" rel="noopener">{bi(k)} ↗</a>' for k in src["links"]) + '</p>') if src else ""
     return (f'<section class="blk ar-th" id="threads"><div class="bh"><h2>{bi(th["title"])}</h2>'
                f'<p class="bn">{bi(th["note"])}</p></div><div class="th-pr rv">{pr}</div><div class="th-g">{cols}</div>'
                f'<div class="shots th-s">{shots}</div>'
@@ -1022,6 +1038,15 @@ def home(d, orgs, caps, featured, rest, now):
     assert not missing, f"技能沒分組：{missing}"
     c = d["contact"]
 
+    certs_html = ""
+    if d.get("certs"):
+        certs_html = ('<section class="blk" id="certs"><div class="bh"><h2><span class="zh">證照</span><span class="en">Certifications</span></h2></div><ul class="cert-l">'
+            + "".join(f'<li><img src="{IMG_UP}{esc(c["logo"])}" alt="" width="28" height="28"><div><b>{bi(c)}</b>'
+                      f'<small>{esc(c["by"])} · <span class="zh">{c["date"].replace("-", " 年 ")} 月取得，效期到 {c["until"].replace("-", " 年 ")} 月</span>'
+                      f'<span class="en">{c["date"]} · valid to {c["until"]}</span></small></div></li>' for c in d["certs"])
+            + '</ul></section><style>.cert-l{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}'
+              '.cert-l li{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border:1px solid var(--line);border-radius:6px;background:var(--card,transparent)}'
+              '.cert-l img{flex:0 0 28px;margin-top:2px}.cert-l b{display:block;font-size:15px;line-height:1.4}.cert-l small{display:block;color:var(--muted);font-size:12.5px;margin-top:3px}</style>')
     body = f"""
 <style>{HOME_CSS}</style>
 <section class="hx">
@@ -1112,6 +1137,7 @@ def home(d, orgs, caps, featured, rest, now):
 </section>
 <div class="wrap">
 
+  {certs_html}
   <section class="blk" id="skills">
     <div class="bh"><h2><span class="zh">技能</span><span class="en">Skills</span></h2>
       <p class="bn"><span class="zh">後面的數字是用在幾件作品裡。點技能可以看用在哪裡。</span>
@@ -1240,7 +1266,7 @@ button.sk2:hover,button.sk2[aria-expanded=true]{{border-color:var(--gold);color:
     <h2 id="gateT">你找到了一個小地方</h2>
     <p class="gate-n">這裡是完整版的經歷紀錄，要輸入暗號才進得去。</p>
     <label for="gateIn" class="gate-l">暗號</label>
-    <input id="gateIn" type="password" autocomplete="off" required>
+    <input id="gateIn" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" required>
     <p class="gate-e" id="gateE" role="alert"></p>
     <div class="gate-b"><button type="submit" value="ok" class="gate-go">進去</button><button type="button" class="gate-x" id="gateX">算了</button></div>
   </form>
@@ -1279,19 +1305,24 @@ button.sk2:hover,button.sk2[aria-expanded=true]{{border-color:var(--gold);color:
   function b64(s) { var b = atob(s), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
   dlg.querySelector("form").addEventListener("submit", function (e) {
     e.preventDefault();
-    var pw = document.getElementById("gateIn").value.trim(), raw = b64(B);
+    var v = document.getElementById("gateIn").value.trim(), raw = b64(B);
     var salt = raw.slice(0, 16), iv = raw.slice(16, 28), ct = raw.slice(28);
-    crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveKey"])
-      .then(function (k) { return crypto.subtle.deriveKey({ name: "PBKDF2", salt: salt, iterations: 250000, hash: "SHA-256" }, k, { name: "AES-GCM", length: 256 }, false, ["decrypt"]); })
-      .then(function (key) { return crypto.subtle.decrypt({ name: "AES-GCM", iv: iv }, key, ct); })
-      .then(function (buf) {
-        var u = new TextDecoder().decode(buf);
-        document.getElementById("gateE").textContent = "暗號對了，連線中⋯";
-        // 作品庫還沒上線（或連不到）時不要跳到錯誤頁，留在原地說一聲
-        return fetch(u, { mode: "no-cors", cache: "no-store" })
-          .then(function () { try { sessionStorage.setItem("arc", pw); } catch (x) {} location.href = u; }, function () { document.getElementById("gateE").textContent = "暗號對了，但作品庫正在搬家，晚點再來。"; });
-      }, function () { throw 0; })
-      .catch(function () {
+    // 手機鍵盤常把第一個字自動變大寫：原樣、全小寫、首字小寫都試一次
+    var tries = [v, v.toLowerCase(), v.charAt(0).toLowerCase() + v.slice(1)].filter(function (x, k, a) { return x && a.indexOf(x) === k; });
+    function attempt(k) {
+      if (k >= tries.length) return Promise.reject(0);
+      var pw = tries[k];
+      return crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveKey"])
+        .then(function (kk) { return crypto.subtle.deriveKey({ name: "PBKDF2", salt: salt, iterations: 250000, hash: "SHA-256" }, kk, { name: "AES-GCM", length: 256 }, false, ["decrypt"]); })
+        .then(function (key) { return crypto.subtle.decrypt({ name: "AES-GCM", iv: iv }, key, ct); })
+        .then(function (buf) { return { pw: pw, u: new TextDecoder().decode(buf) }; }, function () { return attempt(k + 1); });
+    }
+    document.getElementById("gateE").textContent = "確認中⋯";
+    attempt(0).then(function (r) {
+        document.getElementById("gateE").textContent = "暗號對了，正在打開⋯";
+        try { sessionStorage.setItem("arc", r.pw); } catch (x) {}
+        location.href = r.u;
+      }, function () {
         document.getElementById("gateE").textContent = "不對喔，再想想。";
         dlg.classList.remove("shake"); void dlg.offsetWidth; dlg.classList.add("shake");
       });
@@ -1629,6 +1660,7 @@ CASE_CSS = """
   .cz{margin-top:64px}
 }
 .cs-nb .nb-v{font-size:clamp(30px,3.6vw,46px)}
+@media (max-width:480px){.cs-nb .nb-v{font-size:min(30px,15.5cqi,8vw)}.nb-c{min-width:0}}
 .cs-nb .nb-l{font-weight:400;color:var(--muted);font-size:13.5px;max-width:15em}
 .cs-tl{margin:72px 0 40px;padding-left:46px}
 .cs-tl .tl-rail{background:var(--line)}
@@ -1868,6 +1900,7 @@ a{color:inherit}
   font-family:var(--sans);font-weight:400;font-size:12px;color:var(--muted);margin-right:14px;
   font-variant-numeric:tabular-nums}
 .menu-cases a:hover{color:var(--accent)}
+.mc-k{display:block;font-family:var(--sans);font-weight:400;font-size:12.5px;color:var(--muted);margin:4px 0 0 28px;letter-spacing:.02em}
 .menu-list{list-style:none;margin:0;padding:0}
 .menu-list li{border-top:1px solid var(--line)}
 .menu-list a{display:block;padding:12px 0;text-decoration:none;font-size:15px;color:var(--ink-2)}
@@ -2238,6 +2271,13 @@ GAL_LOGO = {  # 單位中文名 → img/logo/ 檔名；沒有的就只放文字
 }
 
 
+GAL_TOOLS = [("SQL", "資料查詢", "Querying"), ("Python", "分析與自動化", "Analysis and automation"),
+             ("Power BI", "報表與儀表板", "Dashboards"), ("Tableau", "視覺化", "Visualisation"),
+             ("Excel · Google Sheets", "財務模型、追蹤表", "Models and trackers"), ("Google Analytics 4", "網站流量", "Web analytics"),
+             ("Figma", "介面與簡報設計", "UI and deck design"), ("Supabase · PostgreSQL", "資料庫", "Database"),
+             ("Cloudflare", "網站上線", "Hosting"), ("Claude Code", "AI 協作開發", "AI-assisted development")]
+
+
 def gallery_covers(d):
     pick = lambda k: CASE_HREF.get(k, "index.html")
     out = [("img/demo/birthday.jpg", "壽星日", "Birthday Deals", pick("s-birthday")),
@@ -2278,6 +2318,12 @@ GAL_CSS = """
 .gl-wall a:hover img{border-color:var(--gold);transform:translateY(-2px)}
 .gl-wall span.c{display:block;font-size:12.5px;color:var(--muted);margin-top:7px}
 .gl-h{font-size:13px;letter-spacing:.16em;color:var(--gold);margin:0 0 18px}
+.gl-th{margin-top:56px}
+.gl-tools{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
+.gl-tools li{border:1px solid var(--line);border-radius:4px;padding:14px 16px}.gl-tools b{display:block;font-size:15px}
+.gl-tools small{display:block;font-size:12.5px;color:var(--muted);margin-top:3px}
+.gl-end{margin:64px 0 24px;padding:28px 0 0;border-top:2px solid var(--ink);display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center}
+.gl-end p{flex:1 1 100%;margin:0;font-family:var(--serif);font-weight:900;font-size:clamp(20px,3vw,26px);line-height:1.4}
 """
 
 
@@ -2298,7 +2344,13 @@ def gallery_block(d, up="", private=False):
     return (f'<p class="gl-h"><span class="zh">做過事的單位 · {len(orgs)}</span><span class="en">Where I have worked and taken part · {len(orgs)}</span></p>'
             f'<ul class="gl-orgs">{lis}</ul>'
             f'<p class="gl-h"><span class="zh">作品 · 點圖看那一件</span><span class="en">Work · tap to open</span></p>'
-            f'<div class="gl-wall">{figs}</div>')
+            f'<div class="gl-wall">{figs}</div>'
+            f'<p class="gl-h gl-th"><span class="zh">常用工具</span><span class="en">Tools I use</span></p>'
+            f'<ul class="gl-tools">{"".join(f"<li><b>{n}</b><small><span class=\"zh\">{z}</span><span class=\"en\">{e}</span></small></li>" for n, z, e in GAL_TOOLS)}</ul>'
+            f'<div class="gl-end"><p><span class="zh">想看哪一件的細節，或想聊聊，直接寫信給我。</span><span class="en">Want the detail behind any of these, or a chat? Email me.</span></p>'
+            f'<a class="fc-go" href="mailto:{esc(d["contact"]["email"])}"><span class="zh">寫信給我 →</span><span class="en">Email me →</span></a>'
+            f'<a class="fc-go zh" href="{up}{IMG_UP if not up else ""}{esc(d["resume"]["zh"])}" target="_blank" rel="noopener">看履歷 →</a>'
+            f'<a class="fc-go en" href="{up}{IMG_UP if not up else ""}{esc(d["resume"]["en"])}" target="_blank" rel="noopener">Résumé →</a></div>')
 
 
 def gallery_page(d, now, featured_all=()):
@@ -2520,6 +2572,7 @@ ARTICLES = [
 KIND_BI = {"工程實務": '<span class="zh">工程實務</span><span class="en">Construction</span>',
            "小公司營運": '<span class="zh">小公司營運</span><span class="en">Small business</span>'}
 BLOG_CSS = """
+.nc-dom{display:inline-block;font-size:11.5px;letter-spacing:.08em;font-weight:700;color:var(--gold-d);border:1px solid color-mix(in srgb,var(--gold) 55%,transparent);border-radius:999px;padding:2px 10px;margin:0 0 8px}
 .bl-list{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
 .bl-list li{border-bottom:1px solid var(--line)}
 .bl-list a{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:4px 22px;padding:22px 0;color:inherit;text-decoration:none}
@@ -2632,13 +2685,23 @@ def blog_pages(now, featured_all=(), d_all=None):
     OWN = {"work/sql-report.html": {"zh": "十一個營運問題，每題附 SQL 和查出來的結果。", "en": "Eleven operating questions, each with its SQL and the answer it returned."},
            "work/bandary.html": {"zh": "上架之後該看哪幾個數字，為什麼是這幾個。", "en": "Which numbers to watch after launch, and why those."},
            "work/relatestats.html": {"zh": "app 不回傳使用資料，要怎麼知道有沒有人在用。", "en": "How to tell whether people use an app that sends back no usage data."}}
+    DOM = {"work/birthday-deals.html": ("產品分析 · 指標設計", "Product analytics · Metrics"),
+           "work/sql-report.html": ("資料分析 · SQL", "Data analysis · SQL"),
+           "work/venue-clusters.html": ("機器學習 · 空間分群", "Machine learning · Spatial clustering"),
+           "work/ml-autofill.html": ("機器學習 · 文字分類", "Machine learning · Text classification"),
+           "work/billing-forecast.html": ("財務分析 · 現金流模型", "Finance · Cash-flow model"),
+           "work/staffing-model.html": ("營運分析 · 人力試算", "Operations · Staffing model"),
+           "work/bandary.html": ("產品分析 · 指標設計", "Product analytics · Metrics"),
+           "work/relatestats.html": ("產品分析 · 隱私與衡量", "Product analytics · Privacy")}
+
     def ncard(wid, h, zh, en):
         im, bz, be, sz, se = NC.get(h, ("", "", "", "", ""))
+        dz, de = DOM.get(h, ("", ""))
         r = OWN.get(h) or res.get(wid, {"zh": "", "en": ""})
         th = (f'<span class="nc-th"><img src="../{IMG_UP}{im}" alt="" loading="lazy">'
               f'<span class="ncx"><b><span class="zh">{bz}</span><span class="en">{be}</span></b>'
               f'<small><span class="zh">{sz}</span><span class="en">{se}</span></small></span></span>') if im else ""
-        return (f'<li><a href="../{h}">{th}<span><h3><span class="zh">{esc(zh)}</span><span class="en">{esc(en)}</span></h3>'
+        return (f'<li><a href="../{h}">{th}<span>' + (f'<span class="nc-dom"><span class="zh">{dz}</span><span class="en">{de}</span></span>' if dz else "") + f'<h3><span class="zh">{esc(zh)}</span><span class="en">{esc(en)}</span></h3>'
                 f'<p><span class="zh">{esc(t(r, "zh"))}</span><span class="en">{esc(t(r, "en"))}</span></p>'
                 f'<span class="fc-go"><span class="zh">看計算過程 →</span><span class="en">See the work →</span></span></span></a></li>')
     notes = "".join(ncard(wid, h, zh, en) for wid, items in NOTES.items() for h, zh, en in items)

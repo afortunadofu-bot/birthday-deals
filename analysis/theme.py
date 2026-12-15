@@ -133,6 +133,10 @@ def timeline(rows):
 
 
 def page(*, filename, title, lead, meta, body, desc=""):
+    # 表格一律包一層可以左右捲的框：欄多的表（混淆矩陣、模型比較）不會撐出卡片
+    import re as _re
+    body = _re.sub(r"<table\b", '<div class="tsc"><table', body)
+    body = body.replace("</table>", "</table></div>")
     def nav_item(href, text):
         on = ' class="on"' if href == filename else ""
         return f'<a href="{esc(href)}"{on}>{esc(text)}</a>'
@@ -168,6 +172,7 @@ def page(*, filename, title, lead, meta, body, desc=""):
 </head>
 <body class="{"is-home" if filename == "index.html" else "is-note"}">
 <div class="prog" id="prog"></div>
+{NBAR}
 <header class="top">
   <div class="wrap">
     <a class="brand" href="../">← 傅聖嵐 Fu Sheng-Lan</a>
@@ -227,6 +232,7 @@ MARQUEE = "".join(f"<span>{t}</span>" for t in _TOOLS) * 2
 
 # 分析筆記專用的彩蛋。英文頁（work/en/）是把中文頁翻過去的，script 不會被翻，所以這裡自己判斷語言。
 from diagrams import DG_CSS  # noqa: E402
+from nbar import NBAR  # noqa: E402
 from mascot import mascot as _m
 MASCOT = _m("../img/mascot/")
 
@@ -532,9 +538,12 @@ ul.plain b{color:var(--ink)}
   table{table-layout:fixed}
   /* 欄寬先定死，格子裡的長字串就只要在撐不下時斷行，不會斷在半個英文字中間 */
   table th, table td{overflow-wrap:break-word}
-  table.metrics th:first-child, table.metrics td:first-child{width:30%}
-  table.metrics th:nth-child(2), table.metrics td:nth-child(2){width:44%}
-  table.metrics th:last-child, table.metrics td:last-child{width:26%}
+  /* 三欄的表才把欄寬定死；欄多的表在手機上改左右捲動，不然中間幾欄會被擠成 0 寬 */
+  table.metrics:not(:has(th:nth-child(4))) th:first-child, table.metrics:not(:has(th:nth-child(4))) td:first-child{width:30%}
+  table.metrics:not(:has(th:nth-child(4))) th:nth-child(2), table.metrics:not(:has(th:nth-child(4))) td:nth-child(2){width:44%}
+  table.metrics:not(:has(th:nth-child(4))) th:last-child, table.metrics:not(:has(th:nth-child(4))) td:last-child{width:26%}
+  table:has(thead th:nth-child(4)){table-layout:auto}
+  table:has(thead th:nth-child(4)) th, table:has(thead th:nth-child(4)) td{white-space:nowrap}
   /* 窄螢幕上那顆圓角膠囊會被擠成五行，乾脆只留文字 */
   .pending{white-space:normal; display:inline; border:0; padding:0;
     border-radius:0}

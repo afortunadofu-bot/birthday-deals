@@ -57,6 +57,42 @@ def when(x):
     return a or b
 
 
+EN = json.loads((Path("C:/Users/user/Desktop/工作/9私/履歷") / "archive_en.json").read_text(encoding="utf-8"))
+_LOGO = {"justxtar.svg": "job-justxtar job-sourcing job-public job-cash job-staffing",
+         "airquant.png": "job-airquant job-aq-doc job-aq-crm", "cryptodam.png": "job-ctdam job-ctdam-2 job-ctdam-3",
+         "nthu.png": "edu-nthu edu-programs aw-xingjian aw-startup club-pop club-newmedia club-econ club-glass club-lanyang act-toefl act-garage act-camp act-play act-gradsong",
+         "esun.png": "comp-esun", "scimonth.png": "aw-atcc", "hccg.svg": "comp-hack proj-eldjobs",
+         "meichu.png": "act-meichu act-meichu-sp club-meichu act-meichu-run", "windtop.png": "vol-fengshen",
+         "illinois.png": "act-illinois", "birthday.png": "mk-birthday mk-ml", "twdeals.png": "mk-twdeals mk-rag",
+         "googleplay.png": "mk-apps", "costline.png": "mk-costline", "smalldata.svg": "mk-brand"}
+LOGO_OF = {i: f for f, ids in _LOGO.items() for i in ids.split()}
+_G = {  # 沒有 logo 的就用類別的線條小圖
+    "工作": '<rect x="4" y="8" width="16" height="11" rx="2"/><path d="M9 8V6a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M4 13h16"/>',
+    "做出來的東西": '<path d="M8 9l-4 3 4 3M16 9l4 3-4 3M13.5 6l-3 12"/>',
+    "獲獎與競賽": '<path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20h7"/>',
+    "活動與社團": '<circle cx="9" cy="9" r="3"/><circle cx="16.5" cy="10" r="2.3"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0M14 19a4 4 0 0 1 7-2.6"/>',
+    "志工與服務": '<path d="M12 19s-7-4.3-7-9.2A3.8 3.8 0 0 1 12 8a3.8 3.8 0 0 1 7 1.8C19 14.7 12 19 12 19z"/>',
+    "寫作與編輯": '<path d="M5 19l1-4L16 5l3 3L9 18zM14 7l3 3"/>',
+    "設計與攝影": '<rect x="3.5" y="7" width="17" height="12" rx="2"/><circle cx="12" cy="13" r="3.2"/><path d="M9 7l1.2-2h3.6L15 7"/>',
+    "學業": '<path d="M2.5 9.5L12 5l9.5 4.5L12 14zM6.5 11.5v4c3 2.4 8 2.4 11 0v-4"/>',
+    "計畫申請": '<path d="M7 3.5h7l4 4V20H7zM14 3.5V8h4M9.5 12h6M9.5 15.5h6"/>'}
+
+
+def icon(x):
+    if x["id"] == "mk-site":
+        return '<span class="ar-ic"><img src="../img/icon.svg" alt=""></span>'
+    f = LOGO_OF.get(x["id"])
+    if f:
+        return f'<span class="ar-ic"><img src="../img/logo/{"sm/" + f if f.endswith(".png") else f}" alt=""></span>'
+    g = _G.get(x["類別"], _G["做出來的東西"])
+    return f'<span class="ar-ic ar-gl"><svg viewBox="0 0 24 24" aria-hidden="true">{g}</svg></span>'
+
+
+def zen(zh, en):
+    zh, en = bp.esc(zh), bp.esc(en or zh)
+    return zh if zh == en else f'<span class="zh">{zh}</span><span class="en">{en}</span>'
+
+
 def card(x, works, featured_ids):
     w = works.get(x["作品集id"]) if x["作品集id"] else None
     name = x["名稱"] or (bp.t(w.get("name") or w["title"], "zh") if w else x["id"])
@@ -82,23 +118,46 @@ def card(x, works, featured_ids):
         if not ext:
             h = "../" + h
         label = label or ("打開" if ext else "看作品")
-        a_ = f'<a href="{bp.esc(h)}"' + (' target="_blank" rel="noopener"' if ext else "") + f'>{bp.esc(label)}{" ↗" if ext else " →"}</a>'
+        lab = zen(label, EN["_links"].get(label))
+        a_ = f'<a href="{bp.esc(h)}"' + (' target="_blank" rel="noopener"' if ext else "") + f'>{lab}{" ↗" if ext else " →"}</a>'
         # 自己的作品（打開、看作品）放在主連結列；其他網路上的報導、官網放「參考資料」
         (links if (not ext or label.startswith("打開") or "Google Play" in label) else srcs).append(a_)
     img = ""
     if x["圖片"]:
         img = (f'<div class="shots ar-img"><figure><img src="../img/{bp.esc(x["圖片"])}" alt="{bp.esc(name)}" loading="lazy">'
-               f'<figcaption>{bp.esc(name)}</figcaption></figure></div>')
+               f'<figcaption>{zen(name, EN.get(x["id"], {}).get("n"))}</figcaption></figure></div>')
+    e = EN.get(x["id"], {})
+    name_en = e.get("n") or (bp.t(w.get("name") or w["title"], "en") if w else name)
+    did_en = e.get("d") or (bp.t(w["s"], "en") + " " + bp.t(w["a"], "en") if (w and w.get("s") and not x["做了什麼"]) else "")
+    res_en = e.get("r") or (bp.t(w["result"], "en") if (w and not x["成果"]) else "")
+    sub_en = bp.t(w["title"], "en") if (w and sub) else ""
+    kind_en = EN["_kinds"].get(x["類別"], x["類別"])
+    role_en = EN["_roles"].get(x["角色"], x["角色"])
+    tr = lambda a: (a.replace(">作品集裡的完整介紹 →<", '><span class="zh">作品集裡的完整介紹</span><span class="en">Full write-up</span> →<')
+                     if False else
+                     a.replace(">作品集裡的完整介紹 →<", '><span class="zh">作品集裡的完整介紹</span><span class="en">Full write-up</span> →<')
+                      .replace(">看作品 →<", '><span class="zh">看作品</span><span class="en">See the work</span> →<'))
+    links = [tr(a) for a in links]
     return (f'<li class="ar-i" data-k="{bp.esc(GROUP_OF.get(x["類別"], "作品"))}">'
-            f'<p class="ar-w">{bp.esc(period)}</p><div class="ar-b">'
-            f'<p class="ar-k">{bp.esc(x["類別"])}' + (f'<span>·</span>{bp.esc(x["角色"])}' if x["角色"] else "") + "</p>"
-            f'<h3>{bp.esc(name)}</h3>' + (f'<p class="ar-sub">{bp.esc(sub)}</p>' if sub else "")
-            + (f'<p>{bp.esc(did)}</p>' if did else "") + (f'<p class="ar-r">{bp.esc(res)}</p>' if res else "")
+            f'<p class="ar-w">{bp.esc(period)}</p><div class="ar-b"><div class="ar-hd">{icon(x)}<div>'
+            f'<p class="ar-k">{zen(x["類別"], kind_en)}' + (f'<span>·</span>{zen(x["角色"], role_en)}' if x["角色"] else "") + "</p>"
+            f'<h3>{zen(name, name_en)}</h3></div></div>' + (f'<p class="ar-sub">{zen(sub, sub_en)}</p>' if sub else "")
+            + (f'<p>{zen(did, did_en)}</p>' if did else "") + (f'<p class="ar-r">{zen(res, res_en)}</p>' if res else "")
             + (f'<p class="ar-l">{"　".join(links)}</p>' if links else "")
-            + (f'<p class="ar-src"><span>參考資料</span>{"".join(srcs)}</p>' if srcs else "") + f"</div>{img}</li>")
+            + (f'<p class="ar-src"><span><span class="zh">參考資料</span><span class="en">Sources</span></span>{"".join(srcs)}</p>' if srcs else "") + f"</div>{img}</li>")
 
 
 CSS = """
+.ar-hd{display:flex;gap:14px;align-items:flex-start}
+.ar-ic{flex:0 0 44px;width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:#fff;display:grid;place-items:center;overflow:hidden;margin-top:2px}
+.ar-ic img{width:34px;height:34px;object-fit:contain}
+.ar-gl{background:var(--card,#fff);color:var(--gold-d)}.ar-gl svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.ar-intro{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border-top:2px solid var(--ink);margin:40px 0 8px}
+.ar-intro div{padding:16px 18px 14px 0;border-bottom:1px solid var(--line)}
+.ar-intro b{display:block;font-family:var(--serif);font-weight:900;font-size:34px;line-height:1}
+.ar-intro span{font-size:13.5px;color:var(--ink-2)}
+@media (max-width:640px){.ar-intro{grid-template-columns:1fr 1fr}}
+.ar-cert{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:baseline;margin:14px 0 0;font-size:14.5px}.ar-cert>b{font-size:12px;letter-spacing:.12em;color:var(--gold-d)}.ar-cc small{color:var(--muted);font-size:12px}
 .ar-sub{margin:10px 0 0;font-size:14px;color:rgba(244,239,228,.6)}
 .cx-l a{color:inherit}
 .ar-how{margin:26px 0 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;max-width:1100px}
@@ -167,9 +226,11 @@ def main():
     for p in PERIOD_ORDER:
         items = sorted((x for x in xs if x["時期"] == p), key=key, reverse=True)
         if items:
-            secs += (f'<section class="ar-p"><h2>{p}</h2><p class="ar-en">{PERIOD_EN[p].upper()}</p>'
+            secs += (f'<section class="ar-p"><h2>{zen(p, PERIOD_EN[p])}</h2><p class="ar-en">{PERIOD_EN[p].upper()}</p>'
                      f'<ol class="ar-list">{"".join(card(x, works, fids) for x in items)}</ol></section>')
     count = {g: sum(1 for x in xs if GROUP_OF.get(x["類別"], "作品") == g) for g in GROUPS}
+    INTRO_ZH = {"工作": "份工作與案子", "作品": "件自己做的東西與作品", "獲獎與學業": "項獲獎與學歷", "社團與志工": "段社團與志工"}
+    INTRO_EN = {"工作": "jobs and work projects", "作品": "things I built and made", "獲獎與學業": "awards and education", "社團與志工": "clubs and volunteering"}
     GEN = {"工作": "Work", "作品": "Projects", "獲獎與學業": "Awards & school", "社團與志工": "Clubs & volunteering"}
     chips = (f'<button class="on" data-k="all"><span class="zh">全部</span><span class="en">All</span><i>{len(xs)}</i></button>'
              + "".join(f'<button data-k="{k}"><span class="zh">{k}</span><span class="en">{GEN.get(k, k)}</span><i>{n}</i></button>'
@@ -182,7 +243,7 @@ def main():
     LV = {"pv": num("pageviews"), "vi": num("visitors"), "wi": st.get("wishes", 0), "re": st.get("reports", 0)}
     body = f"""
 <style>{bp.HOME_CSS}{bp.CASE_CSS}{CSS}{bp.GAL_CSS}
-.ar-live-w{{padding-top:40px}}.ar-gal{{padding:8px 24px 30px}}.ar-gal summary{{cursor:pointer;font-size:15px;font-weight:600;padding:14px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}}
+.ar-live-w{{padding-top:40px}}.ar-after{{padding-top:64px}}.ar-live-w .nb{{margin-top:14px}}.ar-gal{{padding:8px 24px 30px}}.ar-gal summary{{cursor:pointer;font-size:15px;font-weight:600;padding:14px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}}
 .ar-gal details[open] summary{{margin-bottom:24px}}</style>
 <section class="cx">
   <div class="cx-in">
@@ -193,7 +254,13 @@ def main():
       <span class="en">Work, projects, awards and clubs from high school to now. {len(xs)} entries, newest first.</span></p>
   </div>
 </section>
-<section class="wrap ar-live-w"><p class="gl-h"><span class="zh">即時數字 · 壽星日</span><span class="en">Live numbers · Birthday Deals</span></p>
+<section class="wrap"><div class="ar-intro">{"".join(f'<div><b>{n}</b><span>{zen(INTRO_ZH[k], INTRO_EN[k])}</span></div>' for k, n in count.items() if n)}</div></section>
+<section class="wrap"><p class="ar-cert"><b><span class="zh">證照</span><span class="en">Certifications</span></b>{"".join(f'<span class="ar-cc">{bp.bi(c)} <small>{c["by"]} · {c["date"].replace("-", ".")}–{c["until"].replace("-", ".")}</small></span>' for c in d.get("certs", []))}</p></section>
+<div class="ar-bar"><div class="cx-in"><div class="ar-chips">{chips}</div></div></div>
+<main class="wrap case" id="main">
+  {secs}
+</main>
+<section class="wrap ar-live-w ar-after"><p class="gl-h"><span class="zh">即時數字 · 壽星日</span><span class="en">Live numbers · Birthday Deals</span></p>
 <div class="nb ar-live">
   <div class="nb-c"><span class="nb-v" data-live="pageviews"><span>{LV["pv"]:,}</span></span><span class="nb-l"><span class="zh">累計瀏覽</span><span class="en">page views</span></span></div>
   <div class="nb-c"><span class="nb-v" data-live="visitors"><span>{LV["vi"]:,}</span></span><span class="nb-l"><span class="zh">不重複裝置</span><span class="en">unique devices</span></span></div>
@@ -201,11 +268,9 @@ def main():
   <div class="nb-c"><span class="nb-v" data-live="reports"><span>{LV["re"]:,}</span></span><span class="nb-l"><span class="zh">次回報</span><span class="en">reports</span></span></div>
 </div></section>
 <section class="wrap ar-gal"><details><summary><span class="zh">單位與作品牆</span><span class="en">Gallery</span></summary>{bp.gallery_block(d, MAIN, private=True)}</details></section>
-<div class="ar-bar"><div class="cx-in"><div class="ar-chips">{chips}</div></div></div>
-<main class="wrap case" id="main">
-  {secs}
+<main class="wrap case">
   {bp.threads_block(json.loads(THREADS.read_text(encoding="utf-8")), "../")}
-  <p class="ar-foot">更新於 {now:%Y-%m-%d}。這一頁不會被搜尋引擎收錄。</p>
+  <p class="ar-foot"><span class="zh">更新於 {now:%Y-%m-%d}。這一頁不會被搜尋引擎收錄。</span><span class="en">Updated {now:%Y-%m-%d}. Not indexed by search engines.</span></p>
 </main>
 <script>{bp.HOME_JS}{JS}</script>"""
     html = bp.shell(title="完整經歷｜傅聖嵐", title_en="Full record | Fu Sheng-Lan", desc="傅聖嵐的完整經歷紀錄。", body=body,
@@ -249,12 +314,15 @@ VAULT_JS = r"""
     return crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveKey"])
       .then(function (k) { return crypto.subtle.deriveKey({ name: "PBKDF2", salt: salt, iterations: 250000, hash: "SHA-256" }, k, { name: "AES-GCM", length: 256 }, false, ["decrypt"]); })
       .then(function (key) { return crypto.subtle.decrypt({ name: "AES-GCM", iv: iv }, key, ct); })
-      .then(function (buf) { sessionStorage.setItem("arc", pw); var h = new TextDecoder().decode(buf); document.open(); document.write(h); document.close(); })
-      .catch(function () { sessionStorage.removeItem("arc"); msg.textContent = "暗號不對。"; f.hidden = false; inp.focus(); });
+      .then(function (buf) { sessionStorage.setItem("arc", pw); var h = new TextDecoder().decode(buf); document.open(); document.write(h); document.close(); });
   }
-  f.addEventListener("submit", function (e) { e.preventDefault(); open(inp.value.trim()); });
+  f.addEventListener("submit", function (e) {
+    e.preventDefault(); var v = inp.value.trim();
+    open(v).catch(function () { return open(v.toLowerCase()); }).catch(function () { return open(v.charAt(0).toLowerCase() + v.slice(1)); })
+      .catch(function () { sessionStorage.removeItem("arc"); msg.textContent = "暗號不對。Wrong passphrase."; f.hidden = false; inp.focus(); });
+  });
   var saved = sessionStorage.getItem("arc");
-  if (saved) { f.hidden = true; open(saved); } else { inp.focus(); }
+  if (saved) { f.hidden = true; open(saved).catch(function () { sessionStorage.removeItem("arc"); msg.textContent = "這一頁要暗號才看得到。"; f.hidden = false; inp.focus(); }); } else { inp.focus(); }
 })();
 """
 
@@ -265,21 +333,23 @@ def write_vault(html):
     from cryptography.hazmat.primitives.ciphers.aead import AESGCM
     pw = (Path("C:/Users/user/Desktop/工作/9私/履歷") / "archive_pass.txt").read_text(encoding="utf-8").strip()
 
+    MIME = {"jpg": "image/jpeg", "jpeg": "image/jpeg", "png": "image/png", "svg": "image/svg+xml", "webp": "image/webp"}
+
     def inline(m):
         f = SITE2 / m.group(1)
-        return 'src="data:image/jpeg;base64,' + base64.b64encode(f.read_bytes()).decode() + '"'
-    full = re.sub(r'src="(img-[^"]+\.jpg)"', inline, html)
+        return f'src="data:{MIME[m.group(2).lower()]};base64,' + base64.b64encode(f.read_bytes()).decode() + '"'
+    full = re.sub(r'src="(img-[^"]+\.(jpg|jpeg|png|svg|webp))"', inline, html)
     salt, iv = os.urandom(16), os.urandom(12)
     key = hashlib.pbkdf2_hmac("sha256", pw.encode(), salt, 250000, 32)
     blob = base64.b64encode(salt + iv + AESGCM(key).encrypt(iv, full.encode("utf-8"), None)).decode()
     page = ("<!doctype html><html lang=\"zh-Hant\"><head><meta charset=\"utf-8\">"
             "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">"
             "<meta name=\"robots\" content=\"noindex, nofollow\"><meta name=\"referrer\" content=\"no-referrer\">"
-            "<title>🔒</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#15140f;color:#f4efe4;"
+            "<title>Archive | Fu Sheng-Lan</title><link rel=\"icon\" href=\"../img/icon.svg\" type=\"image/svg+xml\"><link rel=\"apple-touch-icon\" href=\"../img/icon-180.png\"><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#15140f;color:#f4efe4;"
             "font-family:system-ui,'Noto Sans TC',sans-serif}form{display:flex;gap:8px}input{height:42px;border-radius:8px;border:1px solid #3a372f;"
             "background:#211f18;color:#f4efe4;padding:0 12px;font-size:16px}button{height:42px;border-radius:999px;border:0;padding:0 18px;"
             "background:#d9a441;color:#15140f;font-weight:700;font-size:15px}p{text-align:center;color:rgba(244,239,228,.7);font-size:14px}</style></head>"
-            "<body><main><p id=\"m\">這一頁要暗號才看得到。</p><form id=\"f\"><input id=\"p\" type=\"password\" aria-label=\"暗號\" autocomplete=\"off\">"
+            "<body><main><p id=\"m\">這一頁要暗號才看得到。<br>Passphrase required.</p><form id=\"f\"><input id=\"p\" type=\"password\" aria-label=\"暗號\" autocomplete=\"off\" autocapitalize=\"off\" autocorrect=\"off\" spellcheck=\"false\">"
             "<button>進去</button></form></main><script>" + VAULT_JS.replace("__BLOB__", json.dumps(blob)) + "</script></body></html>")
     VAULT.parent.mkdir(exist_ok=True)
     VAULT.write_text(page, encoding="utf-8")

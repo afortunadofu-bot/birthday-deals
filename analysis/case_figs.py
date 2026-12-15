@@ -108,10 +108,42 @@ def figure_flow():
 </div></div>"""
 
 
+def figure_sheet():
+    """跨專案出入帳總表的結構：照真的活頁簿排，金額全部遮掉（公司資料）。"""
+    tabs = [("大總表", 0), ("機電", 0), ("軟體", 0), ("停車場", 0), ("自辦案", 0),
+            ("金流明細", 1), ("專案清單", 1), ("下包合約", 1), ("客戶廠商", 1)]
+    tb = "".join(f'<span class="{"in" if k else "au"}">{n}</span>' for n, k in tabs)
+    cols = ["合約總額", "已收", "收款進度", "下包未付", "毛利率"]
+    rows = ["機電", "軟體", "停車場", "自辦案", "全公司"]
+    m = lambda w: f'<i class="fx-mask" style="width:{w}%"></i>'
+    ws = [[78, 52, 34, 70, 28], [56, 44, 40, 22, 30], [38, 38, 46, 34, 24], [22, 20, 20, 30, 20], [86, 60, 34, 74, 28]]
+    body = "".join(f'<tr{" class=\"tot\"" if r == "全公司" else ""}><th>{r}</th>' + "".join(f"<td>{m(w)}</td>" for w in ws[i]) + "</tr>"
+                   for i, r in enumerate(rows))
+    return (f'<div class="fx fx-sheet" role="img" aria-label="跨專案出入帳總表的分頁與大總表，金額已遮住">'
+            f'<p class="fx-t">一本活頁簿，四張表輸入，其餘自動算</p>'
+            f'<div class="fx-tabs">{tb}</div>'
+            f'<p class="fx-lg"><span class="in">要填的表</span><span class="au">自動算的表</span></p>'
+            f'<div class="fx-tw"><table><thead><tr><th></th>' + "".join(f"<th>{c}</th>" for c in cols) + f'</tr></thead><tbody>{body}</tbody></table></div>'
+            f'<p class="fx-foot">大總表的樣子。金額、比例、客戶和廠商名稱是公司資料，這裡全部遮掉；真正的表裡每一格都連回金流明細，改一筆，總表跟著變</p></div>')
+
+
 FIGURES = {"flow": figure_flow, "timeline": figure_timeline, "tiers": figure_tiers, "cash": figure_cash,
-           "risk": figure_risk, "score": figure_score, "funnel": figure_funnel}
+           "risk": figure_risk, "score": figure_score, "funnel": figure_funnel, "sheet": figure_sheet}
 
 FX_CSS = """
+.fx-tabs{display:flex;flex-wrap:wrap;gap:0;margin:12px 0 6px;border-bottom:1px solid var(--line)}
+.fx-tabs span,.fx-lg span{font-size:12.5px;padding:6px 11px;border:1px solid var(--line);border-bottom:0;margin:0 -1px -1px 0;color:var(--muted);background:transparent}
+.fx-tabs span.in{color:var(--ink);font-weight:700;box-shadow:inset 0 2px 0 var(--gold)}
+.fx-lg{display:flex;gap:14px;margin:0 0 12px!important}.fx-lg span{border:0;padding:0 0 0 16px;position:relative}
+.fx-lg span::before{content:"";position:absolute;left:0;top:50%;width:10px;height:3px;margin-top:-1px;background:var(--line)}
+.fx-lg span.in::before{background:var(--gold)}
+.fx-tw{overflow-x:auto}.fx-sheet table{width:100%;border-collapse:collapse;font-size:13px;min-width:460px}
+.fx-sheet th,.fx-sheet td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+.fx-sheet thead th{font-size:12px;color:var(--muted);font-weight:500}
+.fx-sheet tr.tot th,.fx-sheet tr.tot td{border-top:1.5px solid var(--ink);font-weight:700}
+.fx-mask{display:block;height:10px;border-radius:2px;background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--ink) 28%,transparent) 0 4px,color-mix(in srgb,var(--ink) 14%,transparent) 4px 8px)}
+.fx-sheet tr.tot .fx-mask{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--gold) 70%,transparent) 0 4px,color-mix(in srgb,var(--gold) 35%,transparent) 4px 8px)}
+
 .fx{container-type:inline-size;color:var(--ink);font-size:14px;line-height:1.6}
 .fx p{margin:0}
 .fx small{display:block;font-size:12.5px;color:var(--muted);line-height:1.6}
@@ -141,7 +173,7 @@ FX_CSS = """
 .fx-track{display:block;height:6px;background:var(--line);margin-top:9px;border-radius:3px;overflow:hidden}
 .fx-track span{display:block;height:100%;min-width:3px;background:var(--ink);border-radius:3px}
 .fx-fun li.on .fx-track span{background:var(--gold)}
-@container (max-width:460px){.fx-fun li{grid-template-columns:3.6em 1fr;gap:0 12px}.fx-num{font-size:22px}.fx-fun em{grid-column:2;padding:4px 0 0}}
+@container (max-width:460px){.fx-fun li{grid-template-columns:4.4em 1fr;gap:0 12px}.fx-num{font-size:22px}.fx-fun em{grid-column:2;padding:4px 0 0}}
 /* 時間軸 */
 .fx-tl-g{display:grid;grid-template-columns:4fr 1fr;column-gap:3px;position:relative;padding-top:4px}
 .fx-tl-a{grid-column:1;padding-right:18px}.fx-tl-b{grid-column:2;color:var(--gold-d);align-self:end;padding-left:12px}

@@ -1,5 +1,14 @@
 """案例頁示意圖（SVG）的英文字。圖是同一張，只換字；中英各出一份，跟著語言切換。"""
 FIG_EN = [
+    ("跨專案出入帳總表的分頁與大總表，金額已遮住", "Tabs and summary sheet of the cross-project cash workbook, amounts masked"),
+    ("一本活頁簿，四張表輸入，其餘自動算", "One workbook: four input sheets, the rest calculated"),
+    ("大總表", "Summary"), ("自辦案", "In-house"), ("停車場", "Parking"), ("金流明細", "Cash ledger"), ("專案清單", "Projects"),
+    ("下包合約", "Subcontracts"), ("客戶廠商", "Clients & vendors"), ("要填的表", "Input sheets"), ("自動算的表", "Calculated sheets"),
+    ("合約總額", "Contract total"), ("已收", "Collected"), ("收款進度", "Collected %"), ("下包未付", "Owed to subs"), ("毛利率", "Gross margin"),
+    ("全公司", "Company"), ("機電", "MEP"), ("軟體", "Software"),
+    ("大總表的樣子。金額、比例、客戶和廠商名稱是公司資料，這裡全部遮掉；真正的表裡每一格都連回金流明細，改一筆，總表跟著變",
+     "What the summary sheet looks like. Amounts, ratios and client and vendor names are company data, so they are masked here. In the real file every cell links back to the cash ledger: change one entry and the summary follows"),
+
  ("二十多份長短不一、互相重疊的報價，收斂成一份範圍清楚的契約", "20+ overlapping quotes of different scope narrowed into one clear contract"),
  ("20+ 份報價", "20+ quotes"), ("長度＝各自認定的範圍。彼此重疊，也彼此漏接", "Length = assumed scope. Overlaps and gaps"),
  ("成本 × 範圍", "Cost × scope"), ("每個工項逐一對照：誰有報、含不含", "Line by line: who quoted it, what is included"),

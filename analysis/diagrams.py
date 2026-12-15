@@ -51,6 +51,8 @@ def dots(rows, n, labels, caption=""):
 
 
 DG_CSS = """
+.tsc{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.tsc>table{margin-bottom:0}
 .dg{margin:22px 0 26px}
 .dg figcaption{font-size:12.5px;color:var(--muted);margin-top:10px;line-height:1.6}
 .dg-flow{display:flex;align-items:stretch;gap:0;counter-reset:dg}
