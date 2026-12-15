@@ -776,6 +776,48 @@
   /* 排行榜「用過的人最推薦」用的星星：純展示，不可點，字距收一點不要散開 */
   .rate-stars{color:var(--accent);letter-spacing:-.04em;font-size:.82rem}
   /* v206 榜單品牌底下那行優惠內容：最多兩行，太長的收成「…」 */
+  /* ---- v215 深色模式 ----
+     問卷（Sheng 12/12）：「剛開始用，希望預設使用介面是暗色系的，白底的刺眼」。
+     預設跟系統（手機設深色就是深色），頁尾可以自己切「跟系統／淺色／深色」，記在這台裝置。
+     顏色幾乎都走 :root 的變數，這裡把變數換掉；寫死的幾個暖色小標籤另外蓋過去。 */
+  :root[data-theme="dark"]{
+    --bg:#14141b; --surface:#1d1d26; --line:#2d2d39; --line-soft:#23232d;
+    --ink:#ececf2; --ink-2:#a9a9b6; --ink-3:#74747f;
+    --accent:#ef5a4e; --accent-dark:#ff8478; --accent-soft:#3a2220; --accent-line:#5c302b;
+    --free:#3fcf76; --free-bg:#15281c; --free-line:#245c38;
+    --alert:#f0a240; --alert-bg:#2d2312; --alert-line:#5a4220;
+    --shadow-sm:0 1px 3px rgba(0,0,0,.4); --shadow-md:0 12px 28px -10px rgba(0,0,0,.6);
+    --shadow-lg:0 24px 60px -18px rgba(0,0,0,.7);
+    color-scheme:dark;
+  }
+  :root[data-theme="dark"] .venue-mall,:root[data-theme="dark"] .bday-countdown{background:#3a2e14;color:#f3d38a}
+  :root[data-theme="dark"] .venue-mall-note,:root[data-theme="dark"] .auto-why{background:#2d2414;color:#e9c98a;border-color:#5a4220}
+  :root[data-theme="dark"] .venue-offer.vo-mall,:root[data-theme="dark"] .flag.star{background:#2b2416}
+  :root[data-theme="dark"] .wl-pill-warn{background:#3a2716;color:#f0b37a}
+  :root[data-theme="dark"] .rk-delta.down{background:#3a1c1c;color:#f19a9a}
+  :root[data-theme="dark"] img{opacity:.92}
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+    --bg:#14141b; --surface:#1d1d26; --line:#2d2d39; --line-soft:#23232d;
+    --ink:#ececf2; --ink-2:#a9a9b6; --ink-3:#74747f;
+    --accent:#ef5a4e; --accent-dark:#ff8478; --accent-soft:#3a2220; --accent-line:#5c302b;
+    --free:#3fcf76; --free-bg:#15281c; --free-line:#245c38;
+    --alert:#f0a240; --alert-bg:#2d2312; --alert-line:#5a4220;
+    --shadow-sm:0 1px 3px rgba(0,0,0,.4); --shadow-md:0 12px 28px -10px rgba(0,0,0,.6);
+    --shadow-lg:0 24px 60px -18px rgba(0,0,0,.7);
+    color-scheme:dark;
+    }
+    :root:not([data-theme="light"]) .venue-mall,:root:not([data-theme="light"]) .bday-countdown{background:#3a2e14;color:#f3d38a}
+  :root:not([data-theme="light"]) .venue-mall-note,:root:not([data-theme="light"]) .auto-why{background:#2d2414;color:#e9c98a;border-color:#5a4220}
+  :root:not([data-theme="light"]) .venue-offer.vo-mall,:root:not([data-theme="light"]) .flag.star{background:#2b2416}
+  :root:not([data-theme="light"]) .wl-pill-warn{background:#3a2716;color:#f0b37a}
+  :root:not([data-theme="light"]) .rk-delta.down{background:#3a1c1c;color:#f19a9a}
+  :root:not([data-theme="light"]) img{opacity:.92}
+  }
+  .theme-pick{display:inline-flex;gap:4px;margin-left:6px;vertical-align:middle}
+  .theme-pick button{font:inherit;font-size:.78rem;padding:3px 10px;border-radius:999px;cursor:pointer;
+    border:1px solid var(--line);background:var(--surface);color:var(--ink-2)}
+  .theme-pick button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
   /* ---- v213 Loading 頁（celine 截圖：品牌字＋一條跑動的進度條＋一行小字） ---- */
   #splash{position:fixed;inset:0;z-index:500;display:flex;align-items:center;justify-content:center;
     background:#2f2f45;color:#fff;transition:opacity .35s ease}
@@ -1865,6 +1907,7 @@
   #dlgCoffee .foot a.btn{text-decoration:none}
   .coffee-say{font-size:.88rem;line-height:1.8;color:var(--ink-2);margin:10px 0 0}
 </style>
+<script id="themeBoot">try{var t=localStorage.getItem('sxr_theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
 </head>
 <body>
 <!-- v213 celine（截圖）：「要有 loading 頁」。資料一出來就淡出（paintOffers／預覽那 60 筆），最多 4.5 秒；
@@ -3198,6 +3241,10 @@ setTimeout(function(){var s=document.getElementById('splash');if(s){s.classList.
 </section>
 
 <footer class="wrap">
+  <!-- v215 深色模式（Sheng 12/12）。每一頁都看得到頁尾，放這裡 -->
+  <p>外觀<span class="theme-pick" id="themePick" role="group" aria-label="外觀">
+    <button type="button" data-theme-v="">跟系統</button><button type="button" data-theme-v="light">淺色</button><button type="button" data-theme-v="dark">🌙 深色</button>
+  </span></p>
   <p>優惠隨時可能調整，出發前請以品牌官方公告為準。標「未查證」代表尚未向品牌確認。</p>
   <p id="footMode"></p>
   <!-- 嵐：「回報網站問題移到『我的』」——按鈕搬到「我的」分頁（#feedbackPanel），
@@ -7565,6 +7612,22 @@ document.addEventListener('visibilitychange', ()=>{
   if(document.visibilityState==='hidden'){ EGG_TITLE=document.title; document.title='🎂 優惠還在等你～'; }
   else if(EGG_TITLE!=null){ document.title=EGG_TITLE; EGG_TITLE=null; }
 });
+
+/* ---- v215 外觀：跟系統／淺色／深色（Sheng 12/12：「白底的刺眼」）---- */
+function themeNow(){ try{ const t=localStorage.getItem('sxr_theme'); return t==='dark'||t==='light'?t:''; }catch{ return ''; } }
+function setTheme(v){
+  v = v==='dark'||v==='light' ? v : '';
+  try{ v ? localStorage.setItem('sxr_theme', v) : localStorage.removeItem('sxr_theme'); }catch{}
+  v ? document.documentElement.setAttribute('data-theme', v) : document.documentElement.removeAttribute('data-theme');
+  paintThemePick();
+  try{ logEvent('theme',{v:v||'system'}); }catch{}
+}
+function paintThemePick(){
+  const cur=themeNow();
+  document.querySelectorAll('#themePick [data-theme-v]').forEach(b=>b.setAttribute('aria-pressed', String(b.dataset.themeV===cur)));
+}
+document.querySelectorAll('#themePick [data-theme-v]').forEach(b=>b.onclick=()=>setTheme(b.dataset.themeV));
+paintThemePick();
 
 /* 開場：等其他開場視窗跳完再說，有視窗開著就不跳 */
 function eggsOnBoot(){
