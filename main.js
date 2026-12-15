@@ -2919,10 +2919,11 @@ Object.keys(BLK_PAGES).forEach(applyBlockOrder);
 
    咖啡按鈕是例外：它是第三方腳本、會種 cookie，所以**確定是開著才載入**，
    而不是先載進來再用 CSS 藏。關掉就是真的完全不會去碰 buymeacoffee.com。 */
-const FLAG_KEYS=['auto_approve','show_dev_intro','show_studio_footer','show_studio_brandpage',
+const FLAG_KEYS=['auto_approve','auto_review','show_dev_intro','show_studio_footer','show_studio_brandpage',
                  'show_studio_bandary','show_studio_relatestats','show_coffee'];
 const FLAG_LABEL={
   auto_approve:'老手的投稿跟修改建議自動通過',
+  auto_review:'🤖 自動審核：內容沒疑慮的直接上架',
   show_dev_intro:'「我的」底部的「關於」入口',
   show_studio_footer:'頁尾「小數據所」整塊',
   show_studio_brandpage:'連回品牌頁',
@@ -2936,6 +2937,10 @@ const FLAG_NOTE={
   auto_approve:'打開之後，**已經有 2 筆被核可過**（投稿或修改建議都算）的人，再投新的會直接上架、'
     +'送修改建議會直接改上去，不用等審核。'
     +'新帳號、被停權的人照舊進待審佇列。自動上架的會列在下面「自動上架的」那一塊，隨時可以退回。',
+  /* v216 celine：「自動審核是開了之後從此自動打勾」——v211 那顆按鈕要人按，這個開關打開之後資料庫自己審 */
+  auto_review:'打開之後，新投稿跟修改建議一送進來，就照「🤖 自動審核」按鈕同一套規則檢查：'
+    +'內容完整、站上跟待審裡沒有同一家、不像測試或廣告的直接上架；修改建議沒改店名、沒清空欄位、沒把內容砍半的直接改上去。'
+    +'有疑慮的照舊進待審，被停權的人照舊進待審。自動通過的一樣列在「自動上架的」，隨時可以退回。',
   show_dev_intro:'「我的」最底部進「關於」那一頁的入口。關掉整塊不見（about.html 本身還在）。',
   show_studio_footer:'關掉整塊不見。',
   show_coffee:'左下角那顆咖啡圖示。按下去會先說明，確定了才去 buymeacoffee.com。',
@@ -2944,6 +2949,7 @@ const FLAG_NOTE={
    勾選框加「└」符號，看不出層級，說明文字也比選項本身還搶眼）。 */
 const FLAG_GROUPS=[
   {key:'auto_approve', kids:[]},
+  {key:'auto_review', kids:[]},
   {key:'show_dev_intro', kids:[]},
   {key:'show_studio_footer', kids:['show_studio_brandpage','show_studio_bandary','show_studio_relatestats'],
    kidsNote:'這三項關掉時字會留著，只是不能點。'},

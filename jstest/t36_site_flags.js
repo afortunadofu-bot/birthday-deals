@@ -172,7 +172,7 @@ const index = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
   win.renderSiteFlagsPanel();
   const boxes = $$('#siteFlagsBody .flag-box');
   // v144 多了「老手的新投稿自動上架」，所以是七個
-  t.eq('七個開關都在', boxes.length, 7);
+  t.eq('每個開關都有一格（數量跟 FLAG_KEYS 一樣）', boxes.length, win.eval('FLAG_KEYS.length'));
   t.ok('自動上架那顆排第一（它比顯示開關重要）',
     win.eval("FLAG_GROUPS[0].key") === 'auto_approve'
     && $('#siteFlagsBody').textContent.includes('自動上架'));
