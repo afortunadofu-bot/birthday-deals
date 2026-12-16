@@ -378,7 +378,7 @@ def main():
     body = f"""
 <style>{bp.HOME_CSS}{bp.CASE_CSS}{CSS}{bp.GAL_CSS}
 .ar-live-w{{padding-top:40px}}.ar-after{{padding-top:64px}}.ar-live-w .nb{{margin-top:14px}}.ar-ct-n{{font-size:13px;color:var(--muted);margin:10px 0 0}}.ar-gal{{padding:8px 24px 30px}}.ar-gal summary{{cursor:pointer;font-size:15px;font-weight:600;padding:14px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}}
-.ar-gal details[open] summary{{margin-bottom:24px}}
+.ar-gal details[open] summary{{margin-bottom:24px}}.ar-cloud{{padding-top:40px}}.ar-cloud .gl-cloud{{margin-bottom:0}}
 .wrap,main.wrap.case{{max-width:1180px;margin-left:auto;margin-right:auto;box-sizing:border-box}}</style>
 <section class="cx">
   <div class="cx-in">
@@ -389,6 +389,7 @@ def main():
       <span class="en">Work, projects, awards and clubs from high school to now. {len(xs)} entries, newest first.</span></p>
   </div>
 </section>
+<section class="wrap ar-cloud"><p class="gl-h"><span class="zh">待過、參與過的單位 · {len(bp.GAL_ORGS)}</span><span class="en">Where I have worked and taken part · {len(bp.GAL_ORGS)}</span></p>{bp.org_cloud("../", private=True)}</section>
 <section class="wrap"><div class="ar-intro">{"".join(f'<div><b>{n}</b><span>{zen(INTRO_ZH[k], INTRO_EN[k])}</span></div>' for k, n in count.items() if n)}</div></section>
 <section class="wrap"><p class="ar-cert"><b><span class="zh">證照</span><span class="en">Certifications</span></b>{"".join(f'<span class="ar-cc">{bp.bi(c)} <small>{c["by"]} · {c["date"].replace("-", ".")}–{c["until"].replace("-", ".")}</small></span>' for c in d.get("certs", []))}</p></section>
 <div class="ar-bar"><div class="cx-in"><div class="ar-chips">{chips}</div></div></div>

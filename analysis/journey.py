@@ -249,7 +249,7 @@ TRAITS = [  # (中文, English, 款式 c=奶油 g=金 k=黑, 大小 l/m/s)
     ("數據分析", "Data analysis", "k", "l"), ("攝影", "Photography", "c", "s"),
     ("平面設計", "Graphic design", "c", "m"), ("行銷文案", "Copywriting", "g", "m"),
     ("跨領域", "Cross-disciplinary", "c", "s"), ("AI 應用", "Applied AI", "k", "m"),
-    ("音樂祭", "Music festivals", "g", "s"), ("玻璃工藝", "Glass craft", "c", "s"),
+    ("音樂祭", "Music festivals", "g", "s"),
     ("夜貓子", "Night owl", "k", "s"),
     ("Threads 海巡", "Threads lurker", "c", "s"), ("經濟系", "Economics", "g", "m"),
 ]

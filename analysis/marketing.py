@@ -1,12 +1,13 @@
 """行銷、公關、社群：給接案客戶看的作品集頁（celine.fu/marketing.html）。
 每一條都有出處：作品總表（act-meichu-sp、act-meichu-run、act-play、act-camp、club-econ、act-econnight、club-pop、mk-brand、mk-viral）、
-profile.json 的 m-sponsor／m-event、壽星日案例。她個人 Threads 帳號的流量數字只放 vault，這頁不放。"""
+profile.json 的 m-sponsor／m-event、壽星日案例。2026-12-16 她同意把個人 Threads 帳號的流量和洞察截圖放到這頁，當小編能力的證明。"""
 
 SERVICES = [
     dict(k="01", zh="社群小編", en="Social media",
          do=("貼文企劃、文案和配圖，一手包。", "Planning, copy and visuals for posts, end to end."),
          proof=[("清大經濟系學會行銷組：新生茶會、聖誕舞會的宣傳和粉專貼文", "NTHU Economics Society: promotion and Facebook posts for freshman tea and the Christmas ball"),
                 ("潛力新苗營：粉專貼文、獎狀和營手冊都是我做的", "Business-school camp: I made the Facebook posts, certificates and camp handbook"),
+                ("個人 Threads 帳號三篇貼文破萬讚，近 90 天 281 萬次瀏覽（見下方洞察截圖）", "Three posts on my own Threads account passed 10K likes; 2.81M views in 90 days (Insights below)"),
                 ("經營自己的品牌帳號「小數據所」Threads @dayscount", "I run my own brand account, Small Data Lab, on Threads (@dayscount)"),
                 ("做了「脆爆文實驗室」：用台灣 Threads 的真實貼文當樣本，從六個面向替貼文打分", "Built a tool that scores Threads posts on six dimensions, trained on real Taiwanese posts")]),
     dict(k="02", zh="活動行銷與贊助提案", en="Event marketing and sponsorship",
@@ -14,7 +15,7 @@ SERVICES = [
          proof=[("梅竹音樂祭行銷長：募到 60 萬，現金 30 萬來自 4 家以上機構，另外 30 萬是資源交換", "Mei-Chu music festival, head of marketing: raised NT$600K, NT$300K cash from 4+ organisations and NT$300K in kind"),
                 ("每家贊助商分開看它要的受眾和 KPI，改寫提案後活動成本降 30%", "Rewrote the deck per sponsor around its audience and KPIs; event costs fell 30%"),
                 ("梅竹校園路跑：拉到自強基金會、新竹市政府青年局、紅牛、雪坊優格等贊助", "Campus fun run: sponsors included the Tzu-Chiang Foundation, Hsinchu City Youth Affairs, Red Bull and a local yogurt brand"),
-                ("流行音樂文化推廣社：有一場快閃活動來了預期的三倍人", "Pop music club: one pop-up event drew three times the expected crowd")]),
+                ("音樂文化發展社：有一場快閃活動來了預期的三倍人", "Music culture club: one pop-up event drew three times the expected crowd")]),
     dict(k="03", zh="公關與對外聯繫", en="PR and outreach",
          do=("對外聯繫、合作窗口、活動宣傳。", "Outreach, partner liaison and event promotion."),
          proof=[("清大人文社會學院第十五屆公演《23:59》公關長：拉贊助、宣傳、辦周邊活動，400 人次以上入場", "PR lead for the 15th humanities college production, 23:59: sponsors, promotion and side events; 400+ admissions"),
@@ -56,7 +57,7 @@ CSS = """
 """
 
 
-def body(esc, email, img=""):
+def body(esc, email, img="", extra=""):
     def z(a, b):
         return f'<span class="zh">{a}</span><span class="en">{b}</span>'
     cards = "".join(
@@ -80,6 +81,7 @@ def body(esc, email, img=""):
       <a href="index.html#r-m-event">{z("梅竹音樂祭總召 →", "Running the festival →")}</a>
       <a href="case/s-birthday.html">{z("壽星日：從 0 到 30 萬次瀏覽 →", "Birthday Deals: 0 to 300K views →")}</a></div>
   </section>
+  {extra}
   <section class="blk"><div class="bh"><h2>{z("貼文與文宣", "Posts and print")}</h2>
     <p class="bn">{z("粉專貼文、海報、手冊和品牌頁，圖都是我做的。點圖看完整的設計作品。", "Facebook posts, posters, handbooks and a brand page, all designed by me. Tap for the full design portfolio.")}</p></div>
     <div class="mk-shots">{shots}</div>

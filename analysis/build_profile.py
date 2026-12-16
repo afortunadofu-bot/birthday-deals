@@ -2337,7 +2337,7 @@ GAL_LOGO = {  # 單位中文名 → img/logo/ 檔名；沒有的就只放文字
     "集星資通": "justxtar.svg", "AirQuant": "airquant.png", "燦通國際資產管理": "cryptodam.png", "小數據所": "smalldata.svg",
     "國立清華大學": "nthu.png", "梅竹工作會": "meichu.png", "Google Play": "googleplay.png",
     "新竹市政府勞工局": "hccg.svg", "新竹市政府": "hccg.svg", "玉山銀行": "esun.png", "科學月刊": "scimonth.png",
-    "美國伊利諾大學": "illinois.png", "風神祭": "windtop.png", "Google": "google.svg",
+    "美國伊利諾大學": "illinois.png", "風神祭": "windtop.png", "Google": "google.svg", "台灣電力公司": "taipower.svg", "桃園市政府": "tycg.png", "台灣水泥": "taiwancement.svg", "伊甸基金會": "eden.svg", "COMPUTEX 台北國際電腦展": "computex.svg", "永豐金控": "sinopac.svg", "Chrome 線上應用程式商店": "chromewebstore.svg", "清大科技管理學院": "nthu.png", "清大人文社會學院": "nthu.png",
 }
 
 
@@ -2420,6 +2420,25 @@ GAL_CSS = """
 """
 
 
+def org_cloud(up="", private=False, inner=False):
+    """一眼看完全部單位：小格子依序冒出來，點一格跳到單位牆那一家的細節（在收起來的區塊裡就先打開）。"""
+    orgs = GAL_ORGS + (GAL_ORGS_PRIVATE if private else [])
+    pre = up + (IMG_UP if not up else "")
+    def logo(zh):
+        f = GAL_LOGO.get(zh)
+        return (f'<span class="gl-lg"><img src="{pre}img/logo/{f}" alt="" loading="lazy"></span>' if f
+                else f'<span class="gl-lg gl-mono" aria-hidden="true"><i>{esc(zh[0])}</i></span>')
+    cells = "".join(f'<a href="#glo-{k}" style="--i:{k}" title="{esc(zh)}">{logo(zh)}<span class="zh">{esc(zh)}</span><span class="en">{esc(en)}</span></a>'
+                    for k, (zh, en, rz, re_) in enumerate(orgs))
+    cid = "glCloud" if inner else "glCloudTop"
+    return (f'<div class="gl-cloud" id="{cid}">{cells}</div>'
+            '<script>(function(){var c=document.getElementById("' + cid + '");if(!c)return;'
+            'c.addEventListener("click",function(e){var a=e.target.closest("a");if(!a)return;var t=document.querySelector(a.getAttribute("href"));'
+            'if(!t)return;var d=t.closest("details");if(d&&!d.open){d.open=true;}e.preventDefault();t.scrollIntoView({behavior:"smooth",block:"center"});history.replaceState(null,"",a.getAttribute("href"));});'
+            'if(!("IntersectionObserver" in window)||matchMedia("(prefers-reduced-motion: reduce)").matches){c.classList.add("in");return;}'
+            'c.classList.add("wait");new IntersectionObserver(function(es,o){es.forEach(function(e){if(e.isIntersecting){c.classList.add("in");o.disconnect();}});},{threshold:.15}).observe(c);})();</script>')
+
+
 def gallery_block(d, up="", private=False):
     orgs = GAL_ORGS + (GAL_ORGS_PRIVATE if private else [])
     pre = up + (IMG_UP if not up else "")
@@ -2429,21 +2448,17 @@ def gallery_block(d, up="", private=False):
                 else f'<span class="gl-lg gl-mono" aria-hidden="true"><i>{esc(zh[0])}</i></span>')
     lis = "".join(f'<li id="glo-{k}">{logo(zh)}<b><span class="zh">{zh}</span><span class="en">{en}</span></b>'
                   f'<small><span class="zh">{rz}</span><span class="en">{re_}</span></small></li>' for k, (zh, en, rz, re_) in enumerate(orgs))
-    # 先一眼看完全部單位（小格子依序冒出來），點一格跳到下面那一家的細節
-    cloud = "".join(f'<a href="#glo-{k}" style="--i:{k}" title="{esc(zh)}">{logo(zh)}<span class="zh">{esc(zh)}</span><span class="en">{esc(en)}</span></a>'
-                    for k, (zh, en, rz, re_) in enumerate(orgs))
+    cloud = org_cloud(up, private, inner=True)
     def href(h):
         return h if h.startswith("http") else up + h
     figs = "".join(f'<a href="{href(h)}"><img src="{up}{IMG_UP if not up else ""}{esc(im)}" alt="{esc(zh)}" loading="lazy">'
                    f'<span class="c"><span class="zh">{esc(zh)}</span><span class="en">{esc(en)}</span></span></a>'
                    for im, zh, en, h in gallery_covers(d))
     return (f'<p class="gl-h"><span class="zh">做過事的單位 · {len(orgs)}</span><span class="en">Where I have worked and taken part · {len(orgs)}</span></p>'
-            f'<div class="gl-cloud" id="glCloud">{cloud}</div>'
+            f'{cloud}'
             f'<p class="gl-h gl-dt"><span class="zh">每一家做了什麼</span><span class="en">What I did at each</span></p>'
             f'<ul class="gl-orgs">{lis}</ul>'
-            '<script>(function(){var c=document.getElementById("glCloud");if(!c)return;'
-            'if(!("IntersectionObserver" in window)||matchMedia("(prefers-reduced-motion: reduce)").matches){c.classList.add("in");return;}'
-            'c.classList.add("wait");new IntersectionObserver(function(es,o){es.forEach(function(e){if(e.isIntersecting){c.classList.add("in");o.disconnect();}});},{threshold:.15}).observe(c);})();</script>'
+''
             f'<p class="gl-h"><span class="zh">作品 · 點圖看那一件</span><span class="en">Work · tap to open</span></p>'
             f'<div class="gl-wall">{figs}</div>'
             f'<p class="gl-h gl-th"><span class="zh">常用工具</span><span class="en">Tools I use</span></p>'
@@ -2472,7 +2487,7 @@ def gallery_page(d, now, featured_all=()):
 
 def marketing_page(d, now, featured_all=()):
     import marketing as mk
-    b = f"<style>{HOME_CSS}{CASE_CSS}{mk.CSS}</style>" + mk.body(esc, d["contact"]["email"], IMG_UP) + f"<script>{HOME_JS}</script>"
+    b = f"<style>{HOME_CSS}{CASE_CSS}{mk.CSS}</style>" + mk.body(esc, d["contact"]["email"], IMG_UP, threads_block(json.loads(Path("C:/Users/user/Desktop/工作/9私/履歷/threads.json").read_text(encoding="utf-8")), IMG_UP)) + f"<script>{HOME_JS}</script>"
     return shell(title="行銷、公關與社群作品｜傅聖嵐", title_en="Marketing, PR and social | Fu Sheng-Lan",
                  desc="傅聖嵐的社群小編、活動行銷與贊助提案、公關聯繫與成效報表作品，可遠端接案。",
                  desc_en="Social media, event marketing and sponsorship, PR and reporting work by Fu Sheng-Lan (Celine Fu). Available for remote freelance work.",
