@@ -205,6 +205,106 @@ var m=document.getElementById('main'),bar=document.querySelector('.ar-bar');if(m
 """
 
 
+RESUME_DIR = Path("C:/Users/user/Desktop/工作/9私/履歷")
+MIME_DOC = {".pdf": "application/pdf", ".docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"}
+
+
+def resume_files():
+    """履歷/ 底下用日期命名的資料夾（260401、20260731…）裡的每一份履歷。有 PDF 就用 PDF，只有 Word 才放 Word。"""
+    import re
+    out = []
+    for d in RESUME_DIR.iterdir():
+        m = re.fullmatch(r"(?:20)?(\d{2})(\d{2})(\d{2})", d.name)
+        if not d.is_dir() or not m:
+            continue
+        date = f"20{m[1]}.{m[2]}.{m[3]}"
+        fs = sorted(f for f in d.iterdir() if f.suffix.lower() in MIME_DOC)
+        pdf = {f.stem for f in fs if f.suffix.lower() == ".pdf"}
+        fs = [f for f in fs if f.suffix.lower() == ".pdf" or f.stem not in pdf]
+        if fs:
+            out.append((date, fs))
+    return sorted(out, reverse=True)
+
+
+def resume_label(f):
+    import re
+    n = re.sub(r"^(Celine_Fu_Resume_|Resume-)", "", f.stem)
+    n = re.sub(r"_?\d{6}$", "", n)
+    lang = "中文" if re.search(r"_ZH\b|_ZH_", n + "_") else ("英文" if re.search(r"_EN\b|_EN_", n + "_") else "")
+    n = re.sub(r"_(ZH|EN)(?=_|$)", "", n).replace("_", " ").replace("傅聖嵐", "")
+    n = " ".join(n.split())
+    full = n.endswith(" Full")
+    n = n.removesuffix(" Full")
+    n = {"Celine Fu": "通用版", "104": "104 匯出", "履歷 簡訊設計": "簡訊設計", "": "履歷", "TechPM": "技術專案經理",
+         "BizAnalyst": "商業分析", "ProductManager": "產品經理", "PM": "專案經理", "Analyst": "分析師", "Consulting": "顧問"}.get(n, n)
+    n += "・完整版" if full else ""
+    return n + (f"（{lang}）" if lang else ""), f.suffix.lower()[1:].upper()
+
+
+def write_resumes():
+    """每份履歷各自用 AES-GCM 加密成 vault/r/*.bin。金鑰只寫在加密過的頁面裡，所以要先輸對暗號才拿得到。
+    金鑰和 iv 由暗號＋檔案內容雜湊導出：檔案沒變，密文就不變，重建時 git 不會多出一堆差異。"""
+    import base64, hashlib, hmac
+    from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+    pw = (RESUME_DIR / "archive_pass.txt").read_text(encoding="utf-8").strip().encode()
+    outdirs = [VAULT.parent / "r", SITE2 / "r"]
+    for o in outdirs:
+        o.mkdir(parents=True, exist_ok=True)
+    keep, groups = set(), []
+    for date, fs in resume_files():
+        items = []
+        for f in fs:
+            raw = f.read_bytes()
+            h = hashlib.sha256(raw).digest()
+            key = hmac.new(pw, b"key" + h, "sha256").digest()
+            iv = hmac.new(pw, b"iv" + h, "sha256").digest()[:12]
+            name = hashlib.sha256(key).hexdigest()[:16] + ".bin"
+            ct = AESGCM(key).encrypt(iv, raw, None)
+            for o in outdirs:
+                t = o / name
+                if not t.exists() or t.read_bytes() != ct:
+                    t.write_bytes(ct)
+            keep.add(name)
+            lab, kind = resume_label(f)
+            items.append(dict(href="r/" + name, k=base64.b64encode(key).decode(), iv=base64.b64encode(iv).decode(),
+                              mime=MIME_DOC[f.suffix.lower()], fn=f.name, lab=lab, kind=kind, kb=max(1, len(raw) // 1024)))
+        groups.append((date, items))
+    for o in outdirs:
+        for old in o.glob("*.bin"):
+            if old.name not in keep:
+                old.unlink()
+    import html as _h
+    e = _h.escape
+    rows_ = "".join(
+        f'<div class="rv-g"><p class="rv-d">{date}</p><ul>' + "".join(
+            f'<li><a class="rv" href="{i["href"]}" data-k="{i["k"]}" data-iv="{i["iv"]}" data-m="{i["mime"]}" data-fn="{e(i["fn"])}">'
+            f'{e(i["lab"])}</a><small>{i["kind"]} · {i["kb"]:,} KB</small></li>' for i in items) + '</ul></div>'
+        for date, items in groups)
+    n = sum(len(i) for _, i in groups)
+    return n, f"""<section class="wrap rv-w"><details><summary><span class="zh">履歷各版本（{n} 份）</span><span class="en">Every résumé version ({n})</span></summary>
+<p class="rv-n"><span class="zh">每一份投過、改過的履歷，照日期排。點了在新分頁打開。</span><span class="en">Every version I've sent or revised, by date. Opens in a new tab.</span></p>
+{rows_}</details></section>
+<style>.rv-w{{padding:8px 24px 10px}}.rv-w summary{{cursor:pointer;font-size:15px;font-weight:600;padding:14px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}}
+.rv-n{{font-size:13px;color:var(--muted);margin:14px 0 6px}}
+.rv-g{{display:grid;grid-template-columns:110px 1fr;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}}
+.rv-d{{margin:0;font-family:"IBM Plex Mono",monospace;font-size:13px;color:var(--muted)}}
+.rv-g ul{{list-style:none;margin:0;padding:0;display:grid;gap:6px}}
+.rv-g li{{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}}.rv-g small{{font-size:11.5px;color:var(--muted)}}
+.rv{{color:var(--ink);text-decoration:underline;text-decoration-color:var(--gold);text-underline-offset:3px}}
+@media (max-width:620px){{.rv-g{{grid-template-columns:1fr;gap:6px}}}}</style>
+<script>(function(){{
+  function b64(s){{var b=atob(s),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u;}}
+  document.querySelectorAll("a.rv").forEach(function(a){{a.addEventListener("click",function(ev){{
+    ev.preventDefault(); var w=window.open("","_blank");
+    fetch(a.getAttribute("href")).then(function(r){{if(!r.ok)throw 0;return r.arrayBuffer();}})
+      .then(function(ct){{return crypto.subtle.importKey("raw",b64(a.dataset.k),"AES-GCM",false,["decrypt"]).then(function(k){{return crypto.subtle.decrypt({{name:"AES-GCM",iv:b64(a.dataset.iv)}},k,ct);}});}})
+      .then(function(buf){{var u=URL.createObjectURL(new Blob([buf],{{type:a.dataset.m}}));
+        if(a.dataset.m==="application/pdf"&&w){{w.location.href=u;}}else{{if(w)w.close();var d=document.createElement("a");d.href=u;d.download=a.dataset.fn;document.body.appendChild(d);d.click();d.remove();}}}})
+      .catch(function(){{if(w)w.close();alert("打不開這份檔案。");}});
+  }});}});
+}})();</script>"""
+
+
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
     global ORGS
@@ -235,6 +335,7 @@ def main():
     chips = (f'<button class="on" data-k="all"><span class="zh">全部</span><span class="en">All</span><i>{len(xs)}</i></button>'
              + "".join(f'<button data-k="{k}"><span class="zh">{k}</span><span class="en">{GEN.get(k, k)}</span><i>{n}</i></button>'
                        for k, n in count.items() if n))
+    rv_n, rv_html = write_resumes()
     now = datetime.now(bp.TPE)
     st = json.loads((bp.SITE / "work" / "stats.json").read_text(encoding="utf-8"))
     import re as _r
@@ -267,6 +368,7 @@ def main():
   <div class="nb-c"><span class="nb-v" data-live="wishes"><span>{LV["wi"]:,}</span></span><span class="nb-l"><span class="zh">次收藏</span><span class="en">saves</span></span></div>
   <div class="nb-c"><span class="nb-v" data-live="reports"><span>{LV["re"]:,}</span></span><span class="nb-l"><span class="zh">次回報</span><span class="en">reports</span></span></div>
 </div></section>
+{rv_html}
 <section class="wrap ar-gal"><details><summary><span class="zh">單位與作品牆</span><span class="en">Gallery</span></summary>{bp.gallery_block(d, MAIN, private=True)}</details></section>
 <main class="wrap case">
   {bp.threads_block(json.loads(THREADS.read_text(encoding="utf-8")), "../")}
@@ -299,7 +401,7 @@ def main():
     (SITE2 / "_headers").write_text("/*" + chr(10) + "  X-Robots-Tag: noindex, nofollow" + chr(10) + "  Referrer-Policy: no-referrer" + chr(10), encoding="utf-8")
     (SITE2 / "robots.txt").write_text("User-agent: *" + chr(10) + "Disallow: /" + chr(10), encoding="utf-8")
     OUT.write_text(html, encoding="utf-8")
-    print(f"寫好 {OUT}（{len(xs)} 件公開）")
+    print(f"寫好 {OUT}（{len(xs)} 件公開，履歷 {rv_n} 份）")
     write_vault(html)
 
 
