@@ -20,6 +20,7 @@ _sys.path.insert(0, str(_pl.Path(__file__).resolve().parent))
 from theme import BACK_JS  # noqa: E402
 from eggs import EGG  # noqa: E402
 from mascot import mascot  # noqa: E402
+from motion import MOTION  # noqa: E402
 from journey import journey_html, postcard_html, traits_html, events_html  # noqa: E402
 from skill_en import SKILL_EN  # noqa: E402
 import argparse
@@ -1259,7 +1260,7 @@ button.sk2:hover,button.sk2[aria-expanded=true]{{border-color:var(--gold);color:
     <div class="ct-lk"><p class="ct-k"><span class="zh">其他找得到我的地方</span><span class="en">Elsewhere</span></p>{link_cards()}</div>
   </section>
 </div>
-<script>{HOME_JS}</script>"""
+<script>{HOME_JS}</script>{MOTION}"""
     gb = archive_gate()
     if gb:
         body += ("""

@@ -243,11 +243,11 @@ def traits_html(bi):
       <span class="zh">吊牌可以抓起來丟。</span><span class="en">Grab a tag and toss it.</span></p></div>
 <style>
 .trs-w{{grid-column:1/-1;margin-top:8px}}
-.trs{{position:relative;height:340px;border-radius:4px;overflow:hidden;touch-action:none;background-color:#15140f;
+.trs{{position:relative;height:300px;transition:height .4s;border-radius:4px;overflow:hidden;touch-action:none;background-color:#15140f;
   background-image:linear-gradient(rgba(224,173,58,.09) 1px,transparent 1px),linear-gradient(90deg,rgba(224,173,58,.09) 1px,transparent 1px);background-size:28px 28px}}
 .tr{{position:absolute;left:0;top:0;display:flex;align-items:center;gap:8px;padding:0 16px 0 30px;font-weight:700;white-space:nowrap;
   clip-path:polygon(14px 0,100% 0,100% 100%,14px 100%,0 50%);cursor:grab;user-select:none;-webkit-user-select:none;will-change:transform;
-  transition:transform .7s cubic-bezier(.3,1.25,.5,1)}}
+  transition:transform .6s cubic-bezier(.34,1.45,.6,1)}}
 .tr::before{{content:"";position:absolute;left:13px;top:50%;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;background:#15140f}}
 .tr i{{font:500 10px/1 "IBM Plex Mono",monospace;font-style:normal;opacity:.55;letter-spacing:.04em}}
 .tr-c{{background:#f3efe6;color:#15140f}}.tr-g{{background:#e0ad3a;color:#15140f}}
@@ -257,26 +257,34 @@ def traits_html(bi):
 .trs-n{{display:flex;gap:12px;align-items:center;margin:10px 0 0;font-size:12.5px;color:var(--muted)}}
 .trs-n button{{font:500 12px "IBM Plex Mono",monospace;padding:5px 12px;border:1px solid var(--ink);border-radius:0;background:transparent;color:var(--ink);cursor:pointer}}
 .trs-n button:hover{{background:var(--ink);color:var(--page)}}
-@media (max-width:620px){{.trs{{height:400px}}.tr-l{{height:44px;font-size:16px}}.tr-m{{height:38px;font-size:14px}}.tr-s{{height:32px;font-size:12.5px}}}}
+@media (max-width:620px){{.trs{{height:380px}}.tr-l{{height:44px;font-size:16px}}.tr-m{{height:38px;font-size:14px}}.tr-s{{height:32px;font-size:12.5px}}}}
 @media (prefers-reduced-motion:reduce){{.tr{{transition:none}}}}
 </style>
 <script>(function(){{
   var box=document.getElementById("trs"); if(!box) return;
   var els=[].slice.call(box.querySelectorAll(".tr")), st=[];
   function place(anim){{
-    var W=box.clientWidth, H=box.clientHeight, put=[];
-    els.slice().sort(function(){{return Math.random()-.5;}}).forEach(function(el){{
-      var w=el.offsetWidth, h=el.offsetHeight, best=null;
-      for(var k=0;k<14;k++){{
-        var x=Math.random()*(W-w), y=H-h;
-        for(var g=0;g<60;g++){{ var hit=put.some(function(p){{return x<p.x+p.w-12&&x+w-12>p.x&&y<p.y+p.h-12&&y+h-12>p.y;}}); if(!hit) break; y-=10; }}
-        if(!best||y>best.y) best={{x:x,y:Math.max(0,y)}};
-      }}
-      var r=(Math.random()-.5)*50;
-      put.push({{x:best.x,y:best.y,w:w,h:h}});
-      var s={{el:el,x:best.x,y:best.y,r:r}}; st[els.indexOf(el)]=s;
-      if(anim){{ el.style.transition="none"; el.style.transform="translate("+best.x+"px,"+(-h-40-Math.random()*200)+"px) rotate("+r+"deg)"; el.offsetWidth; el.style.transition=""; }}
-      el.style.transform="translate("+best.x+"px,"+best.y+"px) rotate("+r+"deg)";
+    // 一層一層從底部往上排，同一層左右不重疊；盒子高度跟著內容走
+    var W=box.clientWidth, pad=16, gap=10, order=els.slice().sort(function(){{return Math.random()-.5;}}), rows=[], row=[], rw=pad;
+    order.forEach(function(el){{ var w=el.offsetWidth; if(row.length&&rw+w+pad>W){{ rows.push(row); row=[]; rw=pad; }} row.push(el); rw+=w+gap; }});
+    if(row.length) rows.push(row);
+    var rh=0; els.forEach(function(el){{ rh=Math.max(rh,el.offsetHeight); }});
+    var H=pad*2+rows.length*(rh+8)+10; box.style.height=H+"px";
+    rows.forEach(function(r,ri){{
+      var tw=r.reduce(function(t,el){{return t+el.offsetWidth+gap;}},-gap), x=pad+Math.random()*Math.max(0,W-pad*2-tw);
+      var by=H-pad-(ri+1)*(rh+8)+8;
+      r.forEach(function(el){{
+        var w=el.offsetWidth, h=el.offsetHeight, y=by+(rh-h), rot=(Math.random()-.5)*7, i=els.indexOf(el);
+        st[i]={{el:el,x:x,y:y,r:rot}};
+        if(anim){{
+          el.style.transition="none"; el.style.opacity="0";
+          el.style.transform="translate("+x+"px,"+(-h-60)+"px) rotate("+(rot*4)+"deg)"; el.offsetWidth;
+          el.style.transition="transform .85s cubic-bezier(.34,1.45,.6,1) "+(ri*.16+Math.random()*.12).toFixed(2)+"s, opacity .2s "+(ri*.16).toFixed(2)+"s";
+          el.style.opacity="1";
+        }}
+        el.style.transform="translate("+x+"px,"+y+"px) rotate("+rot+"deg)";
+        x+=w+gap;
+      }});
     }});
   }}
   var seen=false;
@@ -298,7 +306,7 @@ def traits_html(bi):
   function up(){{
     if(!cur) return; var el=cur.el, W=box.clientWidth, H=box.clientHeight;
     el.classList.remove("drag");
-    cur.x=Math.min(Math.max(0,cur.x+vx*8),W-el.offsetWidth); cur.y=Math.min(Math.max(0,cur.y+vy*8+60),H-el.offsetHeight);
+    cur.x=Math.min(Math.max(0,cur.x+vx*6),W-el.offsetWidth); cur.y=Math.min(Math.max(0,cur.y+vy*6),H-el.offsetHeight);
     el.style.transform="translate("+cur.x+"px,"+cur.y+"px) rotate("+cur.r+"deg)"; cur=null;
   }}
   box.addEventListener("pointerup",up); box.addEventListener("pointercancel",up);
