@@ -246,7 +246,7 @@ RESUME_ROLE = {"技術專案經理": ("求職", "產品／技術專案經理"), 
                "專案經理": ("求職", "專案經理"), "專案管理履歷": ("求職", "專案經理"),
                "商業分析": ("求職", "商業分析"), "分析師": ("求職", "商業分析"), "顧問": ("求職", "顧問"),
                "Freelance Engineering": ("接案", "工程文書：送審、計價、比價"),
-               "Freelance Data": ("接案", "資料分析與報表"), "Freelance Web App": ("接案", "網站與 App 開發"),
+               "Freelance Data": ("接案", "資料分析與報表"), "Freelance Marketing": ("接案", "行銷、公關與社群"), "Freelance Web App": ("接案", "網站與 App 開發"),
                "簡訊設計": ("設計與攝影", "設計履歷")}
 RESUME_CATS = [("求職", "Jobs"), ("接案", "Freelance"), ("設計與攝影", "Design & photography")]
 

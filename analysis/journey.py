@@ -151,8 +151,8 @@ def journey_html(bi, esc):
 }})();</script>"""
 
 
-TOPICS = [("工作機會", "A job opportunity"), ("約咖啡聊聊", "A coffee chat"),
-          ("合作或接案", "A project together"), ("其他想法", "Something else")]
+TOPICS = [("工作機會", "A job opportunity"), ("接案", "Freelance work"), ("合作", "Working together"),
+          ("演講或分享", "A talk or workshop"), ("約咖啡聊聊", "A coffee chat"), ("其他想法", "Something else")]
 
 
 def postcard_html(email, esc, up=""):
@@ -164,8 +164,8 @@ def postcard_html(email, esc, up=""):
     <div class="bh"><h2><span class="zh">約杯咖啡</span><span class="en">Grab a coffee</span></h2></div>
     <div class="pc-w">
       <div class="pc-l">
-        <p class="pc-msg"><span class="zh">想聊工作機會、約杯咖啡，或只是想認識一下，都歡迎寫給我，我會回信。</span>
-          <span class="en">A job, a coffee, or just saying hello. Write me a line and I'll write back.</span></p>
+        <p class="pc-msg"><span class="zh">找工作、接案、合作、演講，或只是想認識一下，都歡迎寫給我，我會回信。</span>
+          <span class="en">A job, a freelance project, working together, a talk, or just saying hello. Write me a line and I'll write back.</span></p>
         <p class="pc-sig">— Celine</p>
       </div>
       <div class="pc-p"><form class="pc" id="pcForm" data-to="{esc(email)}" data-ep="{esc(FORM_ENDPOINT)}">
@@ -278,7 +278,7 @@ def traits_html(bi):
 .trs-n{{display:flex;gap:12px;align-items:center;margin:10px 0 0;font-size:12.5px;color:var(--muted)}}
 .trs-n button{{font:500 12px "IBM Plex Mono",monospace;padding:5px 12px;border:1px solid var(--ink);border-radius:0;background:transparent;color:var(--ink);cursor:pointer}}
 .trs-n button:hover{{background:var(--ink);color:var(--page)}}
-@media (max-width:620px){{.trs{{height:380px}}.tr-l{{height:44px;font-size:16px}}.tr-m{{height:38px;font-size:14px}}.tr-s{{height:32px;font-size:12.5px}}}}
+@media (max-width:620px){{.trs{{height:300px}}.tr{{gap:5px;padding:0 10px 0 22px;clip-path:polygon(10px 0,100% 0,100% 100%,10px 100%,0 50%)}}.tr::before{{left:9px;width:6px;height:6px;margin-top:-3px}}.tr i{{font-size:8.5px}}.tr-l{{height:34px;font-size:14px}}.tr-m{{height:30px;font-size:12.5px}}.tr-s{{height:26px;font-size:11.5px;padding-left:20px}}}}
 </style>
 <script>(function(){{
   // 吊牌：簡單的 2D 物理（重力、牆、互相堆疊），抓起來丟會飛、點一下會跳
@@ -286,15 +286,15 @@ def traits_html(bi):
   var els=[].slice.call(box.querySelectorAll(".tr")), B=[], W=0, H=0, raf=0, drag=null, seen=false;
   var still=matchMedia("(prefers-reduced-motion: reduce)").matches;
   function size(){{
-    W=box.clientWidth; var pad=16, gap=10, rw=pad, rows=1, rh=0;
+    W=box.clientWidth; var nar=W<500, pad=nar?10:16, gap=nar?6:10, rw=pad, rows=1, rh=0;
     els.forEach(function(el){{ var w=el.offsetWidth; rh=Math.max(rh,el.offsetHeight); if(rw+w+pad>W){{ rows++; rw=pad; }} rw+=w+gap; }});
-    H=Math.round(pad*2+rows*(rh+6)+60); box.style.height=H+"px";
+    H=Math.round(pad*2+rows*(rh+(nar?3:6))+(nar?36:60)); box.style.height=H+"px";
   }}
   function body(el){{ return {{el:el,w:el.offsetWidth,h:el.offsetHeight,x:0,y:0,vx:0,vy:0,r:0,rest:(Math.random()-.5)*5}}; }}
   function draw(b){{ b.el.style.transform="translate3d("+b.x.toFixed(1)+"px,"+b.y.toFixed(1)+"px,0) rotate("+b.r.toFixed(2)+"deg)"; }}
   function tidy(){{
     // 不動的版本：從底部一層層排好
-    var pad=16, gap=10, x=pad, y=H-pad, rowH=0, order=B.slice().sort(function(){{return Math.random()-.5;}});
+    var nar=W<500, pad=nar?10:16, gap=nar?6:10, x=pad, y=H-pad, rowH=0, order=B.slice().sort(function(){{return Math.random()-.5;}});
     order.forEach(function(b){{ if(x+b.w+pad>W){{ x=pad; y-=rowH+6; rowH=0; }} b.x=x; b.y=y-b.h; b.r=b.rest; rowH=Math.max(rowH,b.h); x+=b.w+gap; draw(b); }});
   }}
   function pour(){{

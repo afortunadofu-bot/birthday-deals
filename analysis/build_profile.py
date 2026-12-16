@@ -296,6 +296,7 @@ def shell(*, title, desc, body, depth=0, now=None, cases=(), cur=None, title_en=
         <li><a href="{up}blog/"><span class="zh">分析筆記與文章</span><span class="en">Analysis and writing</span></a></li>
         <li><a href="{up}design.html"><span class="zh">設計與攝影</span><span class="en">Design and photography</span></a></li>
         <li><a href="{up}gallery.html"><span class="zh">單位與作品牆</span><span class="en">Gallery</span></a></li>
+        <li><a href="{up}marketing.html"><span class="zh">行銷、公關與社群</span><span class="en">Marketing, PR and social</span></a></li>
         <li><a href="{up}index.html#about"><span class="zh">關於我</span><span class="en">About</span></a></li>
         <li><a href="{up}index.html#contact"><span class="zh">聯絡與履歷</span><span class="en">Contact and résumé</span></a></li>
       </ul>
@@ -2397,6 +2398,25 @@ GAL_CSS = """
 .gl-tools small{display:block;font-size:12.5px;color:var(--muted);margin-top:3px}
 .gl-end{margin:64px 0 24px;padding:28px 0 0;border-top:2px solid var(--ink);display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center}
 .gl-end p{flex:1 1 100%;margin:0;font-family:var(--serif);font-weight:900;font-size:clamp(20px,3vw,26px);line-height:1.4}
+.gl-cloud{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin:0 0 40px}
+.gl-cloud a{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 6px 10px;border:1px solid var(--line);border-radius:6px;text-decoration:none;color:inherit;
+  min-width:0;transition:border-color .2s,transform .2s}
+.gl-cloud a:hover{border-color:var(--gold);transform:translateY(-2px)}
+.gl-cloud .gl-lg{height:44px;margin:0}.gl-cloud .gl-lg img{max-height:44px;max-width:80px}
+.gl-cloud .gl-mono i{width:44px;height:44px;font-size:20px}
+.gl-cloud a>span:not(.gl-lg){font-size:11.5px;line-height:1.3;text-align:center;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink-2)}
+.gl-cloud.wait a{opacity:0;transform:translateY(10px) scale(.85)}
+.gl-cloud.in a{opacity:1;transform:none;transition:opacity .45s calc(var(--i)*45ms),transform .55s cubic-bezier(.3,1.5,.5,1) calc(var(--i)*45ms),border-color .2s}
+.gl-dt{margin-top:8px}
+.gl-orgs li{scroll-margin-top:90px}.gl-orgs li:target{background:rgba(224,173,58,.1)}
+@media (max-width:620px){
+  .gl-cloud{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+  .gl-cloud a{padding:9px 3px 7px;gap:4px}.gl-cloud .gl-lg{height:34px}.gl-cloud .gl-lg img{max-height:34px;max-width:58px}
+  .gl-cloud .gl-mono i{width:34px;height:34px;font-size:16px}.gl-cloud a>span:not(.gl-lg){font-size:10px}
+  .gl-orgs{grid-template-columns:1fr 1fr}
+  .gl-orgs li{padding:16px 12px 14px;min-height:0}.gl-lg{height:40px;margin-bottom:10px}.gl-lg img{max-height:40px;max-width:100px}
+  .gl-mono i{width:40px;height:40px;font-size:18px}.gl-orgs b{font-size:15px}.gl-orgs b .en{font-size:14px}.gl-orgs small{font-size:11px;letter-spacing:.04em}
+}
 """
 
 
@@ -2407,15 +2427,23 @@ def gallery_block(d, up="", private=False):
         f = GAL_LOGO.get(zh)
         return (f'<span class="gl-lg"><img src="{pre}img/logo/{f}" alt="{esc(zh)} logo" loading="lazy"></span>' if f
                 else f'<span class="gl-lg gl-mono" aria-hidden="true"><i>{esc(zh[0])}</i></span>')
-    lis = "".join(f'<li>{logo(zh)}<b><span class="zh">{zh}</span><span class="en">{en}</span></b>'
-                  f'<small><span class="zh">{rz}</span><span class="en">{re_}</span></small></li>' for zh, en, rz, re_ in orgs)
+    lis = "".join(f'<li id="glo-{k}">{logo(zh)}<b><span class="zh">{zh}</span><span class="en">{en}</span></b>'
+                  f'<small><span class="zh">{rz}</span><span class="en">{re_}</span></small></li>' for k, (zh, en, rz, re_) in enumerate(orgs))
+    # 先一眼看完全部單位（小格子依序冒出來），點一格跳到下面那一家的細節
+    cloud = "".join(f'<a href="#glo-{k}" style="--i:{k}" title="{esc(zh)}">{logo(zh)}<span class="zh">{esc(zh)}</span><span class="en">{esc(en)}</span></a>'
+                    for k, (zh, en, rz, re_) in enumerate(orgs))
     def href(h):
         return h if h.startswith("http") else up + h
     figs = "".join(f'<a href="{href(h)}"><img src="{up}{IMG_UP if not up else ""}{esc(im)}" alt="{esc(zh)}" loading="lazy">'
                    f'<span class="c"><span class="zh">{esc(zh)}</span><span class="en">{esc(en)}</span></span></a>'
                    for im, zh, en, h in gallery_covers(d))
     return (f'<p class="gl-h"><span class="zh">做過事的單位 · {len(orgs)}</span><span class="en">Where I have worked and taken part · {len(orgs)}</span></p>'
+            f'<div class="gl-cloud" id="glCloud">{cloud}</div>'
+            f'<p class="gl-h gl-dt"><span class="zh">每一家做了什麼</span><span class="en">What I did at each</span></p>'
             f'<ul class="gl-orgs">{lis}</ul>'
+            '<script>(function(){var c=document.getElementById("glCloud");if(!c)return;'
+            'if(!("IntersectionObserver" in window)||matchMedia("(prefers-reduced-motion: reduce)").matches){c.classList.add("in");return;}'
+            'c.classList.add("wait");new IntersectionObserver(function(es,o){es.forEach(function(e){if(e.isIntersecting){c.classList.add("in");o.disconnect();}});},{threshold:.15}).observe(c);})();</script>'
             f'<p class="gl-h"><span class="zh">作品 · 點圖看那一件</span><span class="en">Work · tap to open</span></p>'
             f'<div class="gl-wall">{figs}</div>'
             f'<p class="gl-h gl-th"><span class="zh">常用工具</span><span class="en">Tools I use</span></p>'
@@ -2440,6 +2468,15 @@ def gallery_page(d, now, featured_all=()):
 <script>{HOME_JS}</script>"""
     return shell(title="單位與作品牆｜傅聖嵐", title_en="Gallery | Fu Sheng-Lan",
                  desc="傅聖嵐待過的公司與參與過的單位，以及產品、分析、設計作品一覽。", desc_en="Companies and organisations Fu Sheng-Lan (Celine Fu) has worked with, and the products, analyses and design work she made.", body=body, depth=0, now=now, cases=featured_all)
+
+
+def marketing_page(d, now, featured_all=()):
+    import marketing as mk
+    b = f"<style>{HOME_CSS}{CASE_CSS}{mk.CSS}</style>" + mk.body(esc, d["contact"]["email"], IMG_UP) + f"<script>{HOME_JS}</script>"
+    return shell(title="行銷、公關與社群作品｜傅聖嵐", title_en="Marketing, PR and social | Fu Sheng-Lan",
+                 desc="傅聖嵐的社群小編、活動行銷與贊助提案、公關聯繫與成效報表作品，可遠端接案。",
+                 desc_en="Social media, event marketing and sponsorship, PR and reporting work by Fu Sheng-Lan (Celine Fu). Available for remote freelance work.",
+                 body=b, depth=0, now=now, cases=featured_all)
 
 
 def design_page(d, now, featured_all=()):
@@ -2929,6 +2966,7 @@ def main():
     (root / "design.html").write_text(design_page(d, now, featured), encoding="utf-8")
     (root / "photo.html").write_text(photo_page(d, now, featured), encoding="utf-8")
     (root / "gallery.html").write_text(gallery_page(d, now, featured), encoding="utf-8")
+    (root / "marketing.html").write_text(marketing_page(d, now, featured), encoding="utf-8")
     (root / "blog").mkdir(exist_ok=True)
     for name, page in blog_pages(now, featured, d).items():
         (root / "blog" / name).write_text(page, encoding="utf-8")
