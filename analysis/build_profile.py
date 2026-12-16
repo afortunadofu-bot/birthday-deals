@@ -1029,9 +1029,18 @@ def home(d, orgs, caps, featured, rest, now):
                        f'<div class="sks">{chips_sk}</div></div>')
     skill_all = "".join(rows_sk)
     # 點技能 → 下面跳出「用在哪幾件」，每件連到案例頁或首頁那一列
+    # 有專屬筆記頁的技能，直接連到那一頁，不要繞去案例頁
+    SKILL_PAGE = {s_: {"zh": "壽星日資料做的 Power BI 與 Tableau 儀表板",
+                       "en": "Power BI and Tableau dashboards on Birthday Deals data",
+                       "r": "同一份 581 筆優惠，兩個工具各做一個儀表板，數字互相對得上。",
+                       "re": "Same 581 offers, one dashboard in each tool; the numbers match.",
+                       "h": "work/bi-dashboards.html"} for s_ in ("Power BI", "Tableau")}
     sk_use = {}
     for w in d["work"]:
         for s_ in w.get("skills", []):
+            if s_ in SKILL_PAGE:
+                sk_use[s_] = [SKILL_PAGE[s_]]
+                continue
             nm = w.get("short") or w.get("name") or w["title"]
             sk_use.setdefault(s_, []).append({"zh": t(nm, "zh"), "en": t(nm, "en"),
                                               "r": t(w["result"], "zh")[:70], "re": t(w["result"], "en")[:90],
