@@ -344,7 +344,7 @@ def main():
     LV = {"pv": num("pageviews"), "vi": num("visitors"), "wi": st.get("wishes", 0), "re": st.get("reports", 0)}
     body = f"""
 <style>{bp.HOME_CSS}{bp.CASE_CSS}{CSS}{bp.GAL_CSS}
-.ar-live-w{{padding-top:40px}}.ar-after{{padding-top:64px}}.ar-live-w .nb{{margin-top:14px}}.ar-gal{{padding:8px 24px 30px}}.ar-gal summary{{cursor:pointer;font-size:15px;font-weight:600;padding:14px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}}
+.ar-live-w{{padding-top:40px}}.ar-after{{padding-top:64px}}.ar-live-w .nb{{margin-top:14px}}.ar-ct-n{{font-size:13px;color:var(--muted);margin:10px 0 0}}.ar-gal{{padding:8px 24px 30px}}.ar-gal summary{{cursor:pointer;font-size:15px;font-weight:600;padding:14px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}}
 .ar-gal details[open] summary{{margin-bottom:24px}}
 .wrap,main.wrap.case{{max-width:1180px;margin-left:auto;margin-right:auto;box-sizing:border-box}}</style>
 <section class="cx">
@@ -362,7 +362,24 @@ def main():
 <main class="wrap case" id="main">
   {secs}
 </main>
-<section class="wrap ar-live-w ar-after"><p class="gl-h"><span class="zh">即時數字 · 壽星日</span><span class="en">Live numbers · Birthday Deals</span></p>
+<section class="wrap ar-live-w ar-after"><p class="gl-h"><span class="zh">這個網站的瀏覽人數</span><span class="en">Visitors to this site</span></p>
+<div class="nb ar-live" id="site-ct">
+  <div class="nb-c"><span class="nb-v" data-ct="visitors">—</span><span class="nb-l"><span class="zh">位訪客（不重複瀏覽器）</span><span class="en">visitors (unique browsers)</span></span></div>
+  <div class="nb-c"><span class="nb-v" data-ct="views">—</span><span class="nb-l"><span class="zh">次瀏覽</span><span class="en">page views</span></span></div>
+</div>
+<p class="ar-ct-n"><span class="zh">2026 年 12 月 16 日開始算，你自己開過這頁的瀏覽器不算在內。更早的流量在 Google Analytics。</span><span class="en">Counted since 16 Dec 2026; browsers that opened this page are excluded. Earlier traffic is in Google Analytics.</span></p>
+<script>
+(function () {{
+  try {{ localStorage.setItem("cf-me", "1"); }} catch (e) {{}}
+  document.querySelectorAll("[data-ct]").forEach(function (el) {{
+    fetch("https://abacus.jasoncameron.dev/get/celine-fu-site/" + el.getAttribute("data-ct"), {{ referrerPolicy: "no-referrer", cache: "no-store" }})
+      .then(function (r) {{ return r.status === 404 ? {{ value: 0 }} : (r.ok ? r.json() : Promise.reject(0)); }})
+      .then(function (j) {{ el.textContent = Number(j.value > 0 ? j.value : 0).toLocaleString("en-US"); }})
+      .catch(function () {{}});
+  }});
+}})();
+</script></section>
+<section class="wrap ar-live-w"><p class="gl-h"><span class="zh">即時數字 · 壽星日</span><span class="en">Live numbers · Birthday Deals</span></p>
 <div class="nb ar-live">
   <div class="nb-c"><span class="nb-v" data-live="pageviews"><span>{LV["pv"]:,}</span></span><span class="nb-l"><span class="zh">累計瀏覽</span><span class="en">page views</span></span></div>
   <div class="nb-c"><span class="nb-v" data-live="visitors"><span>{LV["vi"]:,}</span></span><span class="nb-l"><span class="zh">不重複裝置</span><span class="en">unique devices</span></span></div>

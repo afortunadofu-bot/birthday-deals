@@ -92,6 +92,16 @@ function gtag(){dataLayer.push(arguments);}
 if (!/^(localhost|127\.|\[::1\])/.test(location.hostname)) {
   gtag('js', new Date()); gtag('config', 'G-SM2LCBCC5P');
 }
+</script>
+<script>
+// 瀏覽人數（數字只在 vault 看得到）：每開一頁算一次瀏覽，同一個瀏覽器第一次來算一位訪客。
+// 本機預覽、開過 vault 的瀏覽器（她自己）不算。只送出一個 +1 請求，不帶來源網址。
+(function () { try {
+  if (/^(localhost|127\.|\[::1\])/.test(location.hostname) || localStorage.getItem("cf-me")) return;
+  var u = "https://abacus.jasoncameron.dev/hit/celine-fu-site/", o = { referrerPolicy: "no-referrer", cache: "no-store" };
+  fetch(u + "views", o).catch(function () {});
+  if (!localStorage.getItem("cf-v")) { localStorage.setItem("cf-v", "1"); fetch(u + "visitors", o).catch(function () {}); }
+} catch (e) {} })();
 </script>"""
 
 

@@ -48,7 +48,7 @@ def figure_tiers():
     rows = [("C-level", "三分鐘看完結論"), ("投資經理", "標準化財務指標"), ("技術盡職調查", "模型細節與附錄")]
     li = "".join(f'<li style="--d:{i}"{" class=\"on\"" if i == 0 else ""}><span class="fx-ix">0{i + 1}</span>'
                  f'<div><b>{n}</b><small>{t}</small></div></li>' for i, (n, t) in enumerate(rows))
-    return (f'<div class="fx fx-tier" role="img" aria-label="一份白皮書分三層，服務三種讀者">'
+    return (f'<div class="fx fx-tier" role="img" aria-label="一份白皮書分三層，給三種讀者看">'
             f'<p class="fx-t">一份白皮書，分三層寫</p><div class="fx-2"><ol>{li}</ol>'
             f'<p class="fx-side">改一次，三種讀者同時更新；不用維護三個版本，也不會互相矛盾</p></div></div>')
 

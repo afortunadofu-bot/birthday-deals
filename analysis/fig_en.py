@@ -19,7 +19,7 @@ FIG_EN = [
  ("退件 → 改 → 再送 → 再退。沒有人去問到底是哪一條不過", "Rejected → revised → resent → rejected. Nobody asked which clause failed"),
  ("接手", "Took over"), ("一個月內核准", "Approved within a month"),
  ("同一份文件、同一批規格。改的是比較表的排法，\n    讓審查委員一眼對得上規範與型錄", "Same documents, same specs. Only the comparison table changed,\n    so reviewers could match spec and catalogue at a glance"),
- ("一份白皮書分三層，服務三種讀者", "One white paper in three layers for three readers"),
+ ("一份白皮書分三層，給三種讀者看", "One white paper in three layers for three readers"),
  ("一份白皮書，分三層寫", "One white paper, three layers"),
  ("三分鐘看完結論", "The conclusion in three minutes"), ("投資經理", "Investment managers"),
  ("標準化財務指標", "Standardised financial metrics"), ("技術盡職調查", "Technical due diligence"),
