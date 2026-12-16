@@ -262,76 +262,113 @@ def traits_html(bi):
     return f"""
     <div class="trs-w"><div class="trs" id="trs" aria-label="特質吊牌">{tags}</div>
       <p class="trs-n"><button type="button" id="trsShake"><span class="zh">再倒一次</span><span class="en">Pour again</span></button>
-      <span class="zh">吊牌可以抓起來丟。</span><span class="en">Grab a tag and toss it.</span></p></div>
+      <span class="zh">抓起來丟，或點一下。</span><span class="en">Grab and toss one, or tap it.</span></p></div>
 <style>
 .trs-w{{grid-column:1/-1;margin-top:8px}}
-.trs{{position:relative;height:300px;transition:height .4s;border-radius:4px;overflow:hidden;touch-action:none;background-color:#15140f;
+.trs{{position:relative;height:300px;transition:height .4s;border-radius:4px;overflow:hidden;touch-action:pan-y;background-color:#15140f;
   background-image:linear-gradient(rgba(224,173,58,.09) 1px,transparent 1px),linear-gradient(90deg,rgba(224,173,58,.09) 1px,transparent 1px);background-size:28px 28px}}
 .tr{{position:absolute;left:0;top:0;display:flex;align-items:center;gap:8px;padding:0 16px 0 30px;font-weight:700;white-space:nowrap;
-  clip-path:polygon(14px 0,100% 0,100% 100%,14px 100%,0 50%);cursor:grab;user-select:none;-webkit-user-select:none;will-change:transform;
-  transition:transform .6s cubic-bezier(.34,1.45,.6,1)}}
+  clip-path:polygon(14px 0,100% 0,100% 100%,14px 100%,0 50%);cursor:grab;user-select:none;-webkit-user-select:none;will-change:transform;touch-action:none}}
 .tr::before{{content:"";position:absolute;left:13px;top:50%;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;background:#15140f}}
 .tr i{{font:500 10px/1 "IBM Plex Mono",monospace;font-style:normal;opacity:.55;letter-spacing:.04em}}
 .tr-c{{background:#f3efe6;color:#15140f}}.tr-g{{background:#e0ad3a;color:#15140f}}
 .tr-k{{background:#2e2b23;color:#f3efe6;box-shadow:inset 0 0 0 1.5px #e0ad3a}}.tr-k::before{{background:#15140f}}
 .tr-l{{height:52px;font-size:19px}}.tr-m{{height:44px;font-size:16px}}.tr-s{{height:36px;font-size:13.5px;padding-left:26px}}
-.tr.drag{{cursor:grabbing;transition:none;z-index:9;filter:drop-shadow(0 10px 14px rgba(0,0,0,.5))}}
+.tr.drag{{cursor:grabbing;z-index:9;filter:drop-shadow(0 10px 14px rgba(0,0,0,.5))}}
 .trs-n{{display:flex;gap:12px;align-items:center;margin:10px 0 0;font-size:12.5px;color:var(--muted)}}
 .trs-n button{{font:500 12px "IBM Plex Mono",monospace;padding:5px 12px;border:1px solid var(--ink);border-radius:0;background:transparent;color:var(--ink);cursor:pointer}}
 .trs-n button:hover{{background:var(--ink);color:var(--page)}}
 @media (max-width:620px){{.trs{{height:380px}}.tr-l{{height:44px;font-size:16px}}.tr-m{{height:38px;font-size:14px}}.tr-s{{height:32px;font-size:12.5px}}}}
-@media (prefers-reduced-motion:reduce){{.tr{{transition:none}}}}
 </style>
 <script>(function(){{
+  // 吊牌：簡單的 2D 物理（重力、牆、互相堆疊），抓起來丟會飛、點一下會跳
   var box=document.getElementById("trs"); if(!box) return;
-  var els=[].slice.call(box.querySelectorAll(".tr")), st=[];
-  function place(anim){{
-    // 一層一層從底部往上排，同一層左右不重疊；盒子高度跟著內容走
-    var W=box.clientWidth, pad=16, gap=10, order=els.slice().sort(function(){{return Math.random()-.5;}}), rows=[], row=[], rw=pad;
-    order.forEach(function(el){{ var w=el.offsetWidth; if(row.length&&rw+w+pad>W){{ rows.push(row); row=[]; rw=pad; }} row.push(el); rw+=w+gap; }});
-    if(row.length) rows.push(row);
-    var rh=0; els.forEach(function(el){{ rh=Math.max(rh,el.offsetHeight); }});
-    var H=pad*2+rows.length*(rh+8)+10; box.style.height=H+"px";
-    rows.forEach(function(r,ri){{
-      var tw=r.reduce(function(t,el){{return t+el.offsetWidth+gap;}},-gap), x=pad+Math.random()*Math.max(0,W-pad*2-tw);
-      var by=H-pad-(ri+1)*(rh+8)+8;
-      r.forEach(function(el){{
-        var w=el.offsetWidth, h=el.offsetHeight, y=by+(rh-h), rot=(Math.random()-.5)*7, i=els.indexOf(el);
-        st[i]={{el:el,x:x,y:y,r:rot}};
-        if(anim){{
-          el.style.transition="none"; el.style.opacity="0";
-          el.style.transform="translate("+x+"px,"+(-h-60)+"px) rotate("+(rot*4)+"deg)"; el.offsetWidth;
-          el.style.transition="transform .85s cubic-bezier(.34,1.45,.6,1) "+(ri*.16+Math.random()*.12).toFixed(2)+"s, opacity .2s "+(ri*.16).toFixed(2)+"s";
-          el.style.opacity="1";
-        }}
-        el.style.transform="translate("+x+"px,"+y+"px) rotate("+rot+"deg)";
-        x+=w+gap;
-      }});
-    }});
+  var els=[].slice.call(box.querySelectorAll(".tr")), B=[], W=0, H=0, raf=0, drag=null, seen=false;
+  var still=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function size(){{
+    W=box.clientWidth; var pad=16, gap=10, rw=pad, rows=1, rh=0;
+    els.forEach(function(el){{ var w=el.offsetWidth; rh=Math.max(rh,el.offsetHeight); if(rw+w+pad>W){{ rows++; rw=pad; }} rw+=w+gap; }});
+    H=Math.round(pad*2+rows*(rh+6)+60); box.style.height=H+"px";
   }}
-  var seen=false;
-  new IntersectionObserver(function(es,o){{ if(es[0].isIntersecting&&!seen){{ seen=true; place(true); o.disconnect(); }} }},{{threshold:.25}}).observe(box);
-  place(false);
-  document.getElementById("trsShake").addEventListener("click",function(){{place(true);}});
-  var cur=null, ox=0, oy=0, lx=0, ly=0, vx=0, vy=0;
+  function body(el){{ return {{el:el,w:el.offsetWidth,h:el.offsetHeight,x:0,y:0,vx:0,vy:0,r:0,rest:(Math.random()-.5)*5}}; }}
+  function draw(b){{ b.el.style.transform="translate3d("+b.x.toFixed(1)+"px,"+b.y.toFixed(1)+"px,0) rotate("+b.r.toFixed(2)+"deg)"; }}
+  function tidy(){{
+    // 不動的版本：從底部一層層排好
+    var pad=16, gap=10, x=pad, y=H-pad, rowH=0, order=B.slice().sort(function(){{return Math.random()-.5;}});
+    order.forEach(function(b){{ if(x+b.w+pad>W){{ x=pad; y-=rowH+6; rowH=0; }} b.x=x; b.y=y-b.h; b.r=b.rest; rowH=Math.max(rowH,b.h); x+=b.w+gap; draw(b); }});
+  }}
+  function pour(){{
+    B.forEach(function(b,i){{ b.x=16+Math.random()*Math.max(1,W-b.w-32); b.y=-b.h-40-i*38-Math.random()*30; b.vx=(Math.random()-.5)*160; b.vy=0; b.r=(Math.random()-.5)*40; draw(b); }});
+    go();
+  }}
+  function go(){{ if(!raf&&!still){{ last=0; raf=requestAnimationFrame(tick); }} }}
+  var last=0, G=2400;
+  function tick(t){{
+    var dt=last?Math.min((t-last)/1000,1/30):1/60; last=t; var moving=!!drag, n=3, h=dt/n;
+    for(var s=0;s<n;s++){{
+      B.forEach(function(b){{
+        if(b===drag) return;
+        b.vy+=G*h; b.x+=b.vx*h; b.y+=b.vy*h;
+        if(b.y+b.h>H){{ b.y=H-b.h; b.vy=b.vy>220?-b.vy*.3:0; b.vx*=.86; }}
+        if(b.x<0){{ b.x=0; b.vx=Math.abs(b.vx)*.45; }}
+        if(b.x+b.w>W){{ b.x=W-b.w; b.vx=-Math.abs(b.vx)*.45; }}
+        if(b.y<-400){{ b.y=-400; b.vy=0; }}
+      }});
+      for(var i=0;i<B.length;i++) for(var j=i+1;j<B.length;j++){{
+        var a=B[i], c=B[j], ox=Math.min(a.x+a.w,c.x+c.w)-Math.max(a.x,c.x), oy=Math.min(a.y+a.h,c.y+c.h)-Math.max(a.y,c.y);
+        if(ox<=0||oy<=0) continue;
+        var ka=a===drag?0:1, kc=c===drag?0:1; if(!ka&&!kc) continue; var k=ka+kc;
+        if(oy<ox){{
+          var top=a.y<c.y?a:c, bot=top===a?c:a, kt=top===drag?0:1, kb=bot===drag?0:1;
+          top.y-=oy*kt/(kt+kb); bot.y+=oy*kb/(kt+kb);
+          if(kt&&top.vy>bot.vy) {{ top.vy=bot.vy*(kb?1:1); }}
+          if(kb&&bot.vy<top.vy) bot.vy=top.vy;
+          var mx=(top.vx+bot.vx)/2; if(kt) top.vx+= (mx-top.vx)*.12; if(kb) bot.vx+=(mx-bot.vx)*.12;
+          if(bot.y+bot.h>H){{ var d=bot.y+bot.h-H; bot.y-=d; if(kt) top.y-=d; }}
+        }} else {{
+          var l=a.x<c.x?a:c, r=l===a?c:a, kl=l===drag?0:1, kr=r===drag?0:1;
+          l.x-=ox*kl/(kl+kr); r.x+=ox*kr/(kl+kr);
+          var rv=l.vx-r.vx; if(rv>0){{ if(kl) l.vx-=rv*.6*kl/(kl+kr)*2; if(kr) r.vx+=rv*.6*kr/(kl+kr)*2; }}
+        }}
+      }}
+    }}
+    B.forEach(function(b){{
+      var target=b===drag?Math.max(-28,Math.min(28,b.vx*.03)):(Math.abs(b.vy)>30||Math.abs(b.vx)>30?Math.max(-20,Math.min(20,b.vx*.02))+b.r*.0:b.rest);
+      b.r+=(target-b.r)*(b===drag?.25:.12);
+      if(b!==drag&&(Math.abs(b.vx)>4||Math.abs(b.vy)>4||Math.abs(target-b.r)>.2)) moving=true;
+      if(b!==drag&&Math.abs(b.vx)<4) b.vx=0;
+      draw(b);
+    }});
+    raf=moving?requestAnimationFrame(tick):0;
+  }}
+  function init(){{ size(); B=els.map(body); tidy(); }}
+  init();
+  new IntersectionObserver(function(es,o){{ if(es[0].isIntersecting&&!seen){{ seen=true; o.disconnect(); if(!still) pour(); }} }},{{threshold:.3}}).observe(box);
+  document.getElementById("trsShake").addEventListener("click",function(){{ if(still) tidy(); else pour(); }});
+  var rz=0; addEventListener("resize",function(){{ clearTimeout(rz); rz=setTimeout(function(){{ if(box.clientWidth!==W){{ size(); B.forEach(function(b){{ b.x=Math.min(b.x,W-b.w); }}); still?tidy():go(); }} }},200); }});
+  // 拖曳：手指／滑鼠跟著走，放開時帶著最後的速度飛出去
+  var ox=0, oy=0, hist=[], downAt=0, moved=0;
   box.addEventListener("pointerdown",function(e){{
-    var el=e.target.closest(".tr"); if(!el) return;
-    cur=st[els.indexOf(el)]; el.classList.add("drag"); el.setPointerCapture(e.pointerId);
-    var b=box.getBoundingClientRect(); ox=e.clientX-b.left-cur.x; oy=e.clientY-b.top-cur.y; lx=e.clientX; ly=e.clientY; vx=vy=0;
+    var el=e.target.closest(".tr"); if(!el||still) return; e.preventDefault();
+    drag=B[els.indexOf(el)]; el.classList.add("drag"); el.setPointerCapture(e.pointerId);
+    var r=box.getBoundingClientRect(); ox=e.clientX-r.left-drag.x; oy=e.clientY-r.top-drag.y;
+    hist=[[e.timeStamp,e.clientX,e.clientY]]; downAt=e.timeStamp; moved=0; drag.vx=drag.vy=0; go();
   }});
   box.addEventListener("pointermove",function(e){{
-    if(!cur) return; var b=box.getBoundingClientRect();
-    vx=e.clientX-lx; vy=e.clientY-ly; lx=e.clientX; ly=e.clientY;
-    cur.x=e.clientX-b.left-ox; cur.y=e.clientY-b.top-oy; cur.r+=vx*.4;
-    cur.el.style.transform="translate("+cur.x+"px,"+cur.y+"px) rotate("+cur.r+"deg)";
+    if(!drag) return; var r=box.getBoundingClientRect();
+    var nx=Math.max(-20,Math.min(W-drag.w+20,e.clientX-r.left-ox)), ny=Math.max(-drag.h,Math.min(H-drag.h,e.clientY-r.top-oy));
+    moved+=Math.abs(nx-drag.x)+Math.abs(ny-drag.y); drag.x=nx; drag.y=ny;
+    hist.push([e.timeStamp,e.clientX,e.clientY]); while(hist.length>2&&e.timeStamp-hist[0][0]>90) hist.shift();
+    var h0=hist[0], dtm=Math.max(16,e.timeStamp-h0[0]); drag.vx=(e.clientX-h0[1])/dtm*1000; drag.vy=(e.clientY-h0[2])/dtm*1000;
+    go();
   }});
-  function up(){{
-    if(!cur) return; var el=cur.el, W=box.clientWidth, H=box.clientHeight;
-    el.classList.remove("drag");
-    cur.x=Math.min(Math.max(0,cur.x+vx*6),W-el.offsetWidth); cur.y=Math.min(Math.max(0,cur.y+vy*6),H-el.offsetHeight);
-    el.style.transform="translate("+cur.x+"px,"+cur.y+"px) rotate("+cur.r+"deg)"; cur=null;
+  function up(e){{
+    if(!drag) return; var b=drag; drag=null; b.el.classList.remove("drag");
+    if(e&&e.timeStamp-hist[hist.length-1][0]>80){{ b.vx=0; b.vy=0; }}
+    if(moved<4){{ b.vy=-620-Math.random()*200; b.vx=(Math.random()-.5)*240; }}
+    b.vx=Math.max(-2600,Math.min(2600,b.vx)); b.vy=Math.max(-2600,Math.min(2600,b.vy)); go();
   }}
-  box.addEventListener("pointerup",up); box.addEventListener("pointercancel",up);
+  box.addEventListener("pointerup",up); box.addEventListener("pointercancel",up); box.addEventListener("lostpointercapture",up);
 }})();</script>"""
 
 
