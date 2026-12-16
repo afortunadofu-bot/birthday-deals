@@ -1029,22 +1029,54 @@ def home(d, orgs, caps, featured, rest, now):
                        f'<div class="sks">{chips_sk}</div></div>')
     skill_all = "".join(rows_sk)
     # 點技能 → 下面跳出「用在哪幾件」，每件連到案例頁或首頁那一列
-    # 有專屬筆記頁的技能，直接連到那一頁，不要繞去案例頁
-    SKILL_PAGE = {s_: {"zh": "壽星日資料做的 Power BI 與 Tableau 儀表板",
-                       "en": "Power BI and Tableau dashboards on Birthday Deals data",
-                       "r": "同一份 581 筆優惠，兩個工具各做一個儀表板，數字互相對得上。",
-                       "re": "Same 581 offers, one dashboard in each tool; the numbers match.",
-                       "h": "work/bi-dashboards.html"} for s_ in ("Power BI", "Tableau")}
+    # 作品有分析筆記（work/*.html）時，技能一律連到筆記，不繞去案例頁：
+    # 有一頁提到這個技能兩次以上，就連提到最多的那頁；都沒有就連第一份筆記。
+    import re as _re
+    _notes = {}
+
+    def note(href):
+        p = href.split("#")[0].lstrip("./")
+        if p not in _notes:
+            f = SITE / p
+            if not (p.startswith("work/") and f.exists()):
+                _notes[p] = None
+            else:
+                html = f.read_text(encoding="utf-8")
+                h1 = _re.search(r"<h1>(.*?)</h1>", html, _re.S)
+                f_en = SITE / "work" / "en" / f.name
+                h1e = _re.search(r"<h1>(.*?)</h1>", f_en.read_text(encoding="utf-8"), _re.S) if f_en.exists() else None
+                body = _re.sub(r"<(script|style)\b.*?</\1>|<[^>]+>", " ", html, flags=_re.S)
+                strip = lambda x: _re.sub(r"<[^>]+>", "", x.group(1)).strip() if x else ""
+                sub = _re.search(r'<p class="sub">(.*?)</p>', html, _re.S)
+                sube = _re.search(r'<p class="sub">(.*?)</p>', f_en.read_text(encoding="utf-8"), _re.S) if f_en.exists() else None
+                _notes[p] = (body, strip(h1), strip(h1e), strip(sub), strip(sube))
+        return p, _notes[p]
+
+    def terms(s):
+        out = [_re.sub(r"\s*\(.*?\)", "", s).strip()]
+        out += _re.findall(r"\((.*?)\)", s)
+        return [x for x in out if x]
+
     sk_use = {}
     for w in d["work"]:
+        pages = [note(l["href"]) for l in w.get("links", []) if "work/" in l.get("href", "")]
+        pages = [(p, n) for p, n in pages if n]
         for s_ in w.get("skills", []):
-            if s_ in SKILL_PAGE:
-                sk_use[s_] = [SKILL_PAGE[s_]]
-                continue
+            # 沒有一頁明顯在講這個技能，就連到這件作品的第一份筆記
+            best, hit = ((pages[0][0], *pages[0][1][1:]) if pages else None), 1
+            for p, (body, *meta) in pages:
+                c = sum(body.count(x) for x in terms(s_))
+                if c > hit:
+                    best, hit = (p, *meta), c
             nm = w.get("short") or w.get("name") or w["title"]
-            sk_use.setdefault(s_, []).append({"zh": t(nm, "zh"), "en": t(nm, "en"),
-                                              "r": t(w["result"], "zh")[:70], "re": t(w["result"], "en")[:90],
-                                              "h": CASE_HREF.get(w["id"], "#")})
+            item = {"zh": t(nm, "zh"), "en": t(nm, "en"),
+                    "r": t(w["result"], "zh")[:70], "re": t(w["result"], "en")[:90],
+                    "h": CASE_HREF.get(w["id"], "#")}
+            if best:
+                item.update(h=best[0], zh=best[1] or item["zh"], en=best[2] or item["en"],
+                            r=best[3][:70] or item["r"], re=best[4][:90] or item["re"])
+            if item not in sk_use.setdefault(s_, []):
+                sk_use[s_].append(item)
     sk_json = json.dumps(sk_use, ensure_ascii=False).replace("</", "<\\/")
     missing = sorted(set(tally) - {s for _, _, xs in SKILL_GROUPS for s in xs})
     assert not missing, f"技能沒分組：{missing}"
