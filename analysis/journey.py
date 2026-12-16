@@ -217,3 +217,149 @@ def postcard_html(email, esc, up=""):
     ok.textContent=zh?"已經幫你開好寄信視窗，按送出就寄到了。":"Your mail app should open with the card filled in. Just hit send.";
   }});
 }})();</script>"""
+
+
+# ── 關於我：一堆可以抓起來的貼紙 ───────────────────────────────
+# 每一張都有出處：補充資料 PDF 的「專長與能力」、作品集、畢冊那頁
+TRAITS = [
+    ("活動企劃", "Event planning", "#f6d54a", "pill"), ("拉贊助", "Sponsorship", "#f3c9b6", "dot"),
+    ("專案管理", "Project management", "#8fd3a8", "pill"), ("比價議價", "Negotiation", "#b9c8f5", "dot"),
+    ("寫程式", "Coding", "#c9b6f3", "pill"), ("做網站", "Building sites", "#8fd3a8", "pill"),
+    ("數據分析", "Data analysis", "#9fb8f0", "pill"), ("攝影", "Photography", "#f3c9b6", "dot"),
+    ("平面設計", "Graphic design", "#f6d54a", "dot"), ("行銷文案", "Copywriting", "#f2a0b8", "pill"),
+    ("跨領域", "Cross-disciplinary", "#f3c9b6", "dot"), ("AI 應用", "Applied AI", "#f2a0b8", "pill"),
+    ("音樂祭", "Music festivals", "#9fb8f0", "dot"), ("玻璃工藝", "Glass craft", "#d9f0e2", "dot"),
+    ("夜貓子", "Night owl", "#efe9f9", "dot"), ("免運獵人", "Free-shipping hunter", "#f6d54a", "dot"),
+    ("Threads 海巡", "Threads lurker", "#e8eef9", "dot"), ("經濟系", "Economics", "#f08a5d", "pill"),
+]
+
+
+def traits_html(bi):
+    tags = "".join(
+        f'<span class="tr tr-{s}" style="--b:{c}">{bi({"zh": z, "en": e})}</span>' for z, e, c, s in TRAITS)
+    return f"""
+    <div class="trs-w"><div class="trs" id="trs" aria-label="特質貼紙">{tags}</div>
+      <p class="trs-n"><button type="button" id="trsShake"><span class="zh">搖一搖</span><span class="en">Shake</span></button>
+      <span class="zh">貼紙可以抓起來丟。</span><span class="en">Grab a sticker and toss it.</span></p></div>
+<style>
+.trs-w{{grid-column:1/-1;margin-top:8px}}
+.trs{{position:relative;height:340px;border:1.5px solid var(--ink);border-radius:18px;overflow:hidden;touch-action:none;
+  background:var(--card) radial-gradient(circle,var(--rule) 1px,transparent 1.5px) 0 0/22px 22px}}
+.tr{{position:absolute;left:0;top:0;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:700;color:#15140f;
+  background:var(--b);cursor:grab;user-select:none;-webkit-user-select:none;box-shadow:0 2px 0 rgba(0,0,0,.18);will-change:transform;
+  transition:transform .7s cubic-bezier(.3,1.25,.5,1)}}
+.tr.drag{{cursor:grabbing;transition:none;z-index:9;box-shadow:0 10px 22px rgba(0,0,0,.25)}}
+.tr-pill{{height:56px;padding:0 24px;border-radius:999px;font-size:18px;border:2px solid rgba(0,0,0,.55)}}
+.tr-dot{{width:104px;height:104px;padding:10px;border-radius:50%;font-size:16px;line-height:1.25;border:2px dashed rgba(0,0,0,.5)}}
+.trs-n{{display:flex;gap:12px;align-items:center;margin:10px 0 0;font-size:12.5px;color:var(--muted)}}
+.trs-n button{{font:inherit;font-size:12.5px;padding:4px 12px;border:1px solid var(--rule);border-radius:999px;background:transparent;color:var(--ink);cursor:pointer}}
+@media (max-width:620px){{.trs{{height:400px}}.tr-pill{{height:40px;font-size:14px;padding:0 15px}}.tr-dot{{width:70px;height:70px;font-size:12.5px}}}}
+html[data-lang=en] .tr-dot{{font-size:13px;line-height:1.15}}
+@media (prefers-reduced-motion:reduce){{.tr{{transition:none}}}}
+</style>
+<script>(function(){{
+  var box=document.getElementById("trs"); if(!box) return;
+  var els=[].slice.call(box.querySelectorAll(".tr")), st=[];
+  function place(anim){{
+    var W=box.clientWidth, H=box.clientHeight, put=[];
+    els.slice().sort(function(){{return Math.random()-.5;}}).forEach(function(el){{
+      var w=el.offsetWidth, h=el.offsetHeight, best=null;
+      for(var k=0;k<14;k++){{
+        var x=Math.random()*(W-w), y=H-h;
+        for(var g=0;g<60;g++){{ var hit=put.some(function(p){{return x<p.x+p.w-12&&x+w-12>p.x&&y<p.y+p.h-12&&y+h-12>p.y;}}); if(!hit) break; y-=10; }}
+        if(!best||y>best.y) best={{x:x,y:Math.max(0,y)}};
+      }}
+      var r=(Math.random()-.5)*(el.classList.contains("tr-pill")?70:40);
+      put.push({{x:best.x,y:best.y,w:w,h:h}});
+      var s={{el:el,x:best.x,y:best.y,r:r}}; st[els.indexOf(el)]=s;
+      if(anim){{ el.style.transition="none"; el.style.transform="translate("+best.x+"px,"+(-h-40-Math.random()*200)+"px) rotate("+r+"deg)"; el.offsetWidth; el.style.transition=""; }}
+      el.style.transform="translate("+best.x+"px,"+best.y+"px) rotate("+r+"deg)";
+    }});
+  }}
+  var seen=false;
+  new IntersectionObserver(function(es,o){{ if(es[0].isIntersecting&&!seen){{ seen=true; place(true); o.disconnect(); }} }},{{threshold:.25}}).observe(box);
+  place(false);
+  document.getElementById("trsShake").addEventListener("click",function(){{place(true);}});
+  var cur=null, ox=0, oy=0, lx=0, ly=0, vx=0, vy=0;
+  box.addEventListener("pointerdown",function(e){{
+    var el=e.target.closest(".tr"); if(!el) return;
+    cur=st[els.indexOf(el)]; el.classList.add("drag"); el.setPointerCapture(e.pointerId);
+    var b=box.getBoundingClientRect(); ox=e.clientX-b.left-cur.x; oy=e.clientY-b.top-cur.y; lx=e.clientX; ly=e.clientY; vx=vy=0;
+  }});
+  box.addEventListener("pointermove",function(e){{
+    if(!cur) return; var b=box.getBoundingClientRect();
+    vx=e.clientX-lx; vy=e.clientY-ly; lx=e.clientX; ly=e.clientY;
+    cur.x=e.clientX-b.left-ox; cur.y=e.clientY-b.top-oy; cur.r+=vx*.4;
+    cur.el.style.transform="translate("+cur.x+"px,"+cur.y+"px) rotate("+cur.r+"deg)";
+  }});
+  function up(){{
+    if(!cur) return; var el=cur.el, W=box.clientWidth, H=box.clientHeight;
+    el.classList.remove("drag");
+    cur.x=Math.min(Math.max(0,cur.x+vx*8),W-el.offsetWidth); cur.y=Math.min(Math.max(0,cur.y+vy*8+60),H-el.offsetHeight);
+    el.style.transform="translate("+cur.x+"px,"+cur.y+"px) rotate("+cur.r+"deg)"; cur=null;
+  }}
+  box.addEventListener("pointerup",up); box.addEventListener("pointercancel",up);
+}})();</script>"""
+
+
+# ── 辦過的活動：票根卡片 ──────────────────────────────────────
+EVENTS = ["act-meichu", "act-meichu-run", "act-techart", "act-play", "act-playweek", "act-camp", "act-econnight",
+          "act-camp4", "club-lanyang", "vol-charlie", "vol-permaculture", "vol-fengshen", "vol-nuit", "act-illinois"]
+EVENT_NAME = {"club-lanyang": ("蘭陽校友會「蘭陽周」", "Lanyang Week, Yilan alumni association")}
+LEAD = ("總召", "召集人", "主要策劃", "統籌", "長", "活動策畫", "籌辦")
+MON = ["", "JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"]
+
+
+def events_html(bi, esc):
+    en = json.loads((PRIV / "archive_en.json").read_text(encoding="utf-8"))
+    roles = en.get("_roles", {})
+    rows = {x["id"]: x for x in _all_rows()}
+    evs = [rows[i] for i in EVENTS if i in rows]
+    evs.sort(key=lambda x: (x["開始"] or "0"), reverse=True)
+    lead = sum(1 for x in evs if any(k in x["角色"] for k in LEAD))
+    cards = ""
+    for x in evs:
+        a = x["開始"] or ""
+        yr, mo = a[:4], (MON[int(a[5:7])] if len(a) >= 7 else "")
+        nz, ne = EVENT_NAME.get(x["id"], (x["名稱"], en.get(x["id"], {}).get("n") or x["名稱"]))
+        r0 = x["角色"].split(" · ")[0]
+        stamp = {"zh": r0, "en": roles.get(x["角色"], r0).split(" · ")[0]}
+        is_lead = any(k in x["角色"] for k in LEAD)
+        cards += (f'<li class="tk{" tk-lead" if is_lead else ""}"><div class="tk-s"><b>{esc(yr) or "—"}</b><span>{mo}</span></div>'
+                  f'<div class="tk-b"><p class="tk-n">{bi({"zh": nz, "en": ne})}</p>'
+                  + (f'<p class="tk-res">{bi({"zh": x["成果"], "en": en.get(x["id"], {}).get("r") or x["成果"]})}</p>' if x["成果"] else "")
+                  + f'<span class="tk-st">{bi(stamp)}</span></div></li>')
+    return f"""
+  <section class="blk" id="events">
+    <div class="bh"><h2><span class="zh">辦過的活動</span><span class="en">Events I've worked on</span></h2>
+      <p class="bn"><span class="zh">精選 {len(evs)} 場，其中 {lead} 場是我當幹部或帶頭的。</span>
+        <span class="en">{len(evs)} picks; on {lead} of them I was a lead or officer.</span></p></div>
+    <ul class="tks">{cards}</ul>
+  </section>
+<style>
+.tks{{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}}
+.tk{{position:relative;display:grid;grid-template-columns:96px 1fr;min-height:118px;background:var(--card);border:1.5px solid var(--ink);border-radius:14px;
+  box-shadow:0 3px 0 var(--rule)}}
+.tk::before,.tk::after{{content:"";position:absolute;left:84px;width:24px;height:24px;border-radius:50%;background:var(--page);border:1.5px solid var(--ink)}}
+.tk::before{{top:-13px;clip-path:inset(50% 0 0 0)}}.tk::after{{bottom:-13px;clip-path:inset(0 0 50% 0)}}
+.tk-s{{display:flex;flex-direction:column;align-items:center;justify-content:center;border-right:2px dashed var(--rule);padding:10px 6px}}
+.tk-s b{{font-size:30px;line-height:1;font-weight:800;letter-spacing:-.02em}}.tk-s span{{margin-top:6px;font-size:12px;letter-spacing:.16em;color:var(--muted)}}
+.tk-b{{position:relative;padding:18px 18px 46px 22px}}
+.tk-n{{margin:0;font-weight:700;font-size:16.5px;line-height:1.45}}
+.tk-res{{margin:6px 0 0;font-size:13px;color:var(--ink-2)}}
+.tk-st{{position:absolute;right:14px;bottom:12px;padding:3px 12px;border:2px solid #e0714f;border-radius:6px;color:#e0714f;font-weight:700;font-size:13.5px;
+  transform:rotate(-6deg);background:var(--card)}}
+.tk:not(.tk-lead) .tk-st{{border-color:var(--muted);color:var(--muted)}}
+@media (max-width:760px){{.tks{{grid-template-columns:1fr}}.tk{{grid-template-columns:84px 1fr}}.tk::before,.tk::after{{left:72px}}.tk-s b{{font-size:26px}}}}
+</style>"""
+
+
+def _all_rows():
+    from openpyxl import load_workbook
+    ws = load_workbook(XLSX, data_only=True, read_only=True)["總表"]
+    it = ws.iter_rows(values_only=True)
+    head = [str(h).split("（")[0] for h in next(it)]
+    for r in it:
+        x = {h: ("" if v is None else str(v).strip()) for h, v in zip(head, r)}
+        if x.get("id") and x.get("公開") == "是":
+            yield x

@@ -20,7 +20,7 @@ _sys.path.insert(0, str(_pl.Path(__file__).resolve().parent))
 from theme import BACK_JS  # noqa: E402
 from eggs import EGG  # noqa: E402
 from mascot import mascot  # noqa: E402
-from journey import journey_html, postcard_html  # noqa: E402
+from journey import journey_html, postcard_html, traits_html, events_html  # noqa: E402
 from skill_en import SKILL_EN  # noqa: E402
 import argparse
 import json
@@ -1123,7 +1123,9 @@ def home(d, orgs, caps, featured, rest, now):
       <p class="ab-go"><a href="https://www.linkedin.com/in/sheng-lan-fu" target="_blank" rel="noopener"><span class="zh">LinkedIn 上的完整經歷 ↗</span><span class="en">Full history on LinkedIn ↗</span></a></p>
     </div>
     <dl class="ab-r">{"".join(f'<dt>{bi(r["k"])}</dt><dd>{bi(r["v"])}</dd>' for r in ab["rows"])}</dl>
+    {traits_html(bi)}
   </section>
+  {events_html(bi, esc)}
 
 </main>
 <section class="dk" id="where">
