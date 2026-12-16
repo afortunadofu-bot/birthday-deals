@@ -2337,7 +2337,7 @@ GAL_LOGO = {  # 單位中文名 → img/logo/ 檔名；沒有的就只放文字
     "集星資通": "justxtar.svg", "AirQuant": "airquant.png", "燦通國際資產管理": "cryptodam.png", "小數據所": "smalldata.svg",
     "國立清華大學": "nthu.png", "梅竹工作會": "meichu.png", "Google Play": "googleplay.png",
     "新竹市政府勞工局": "hccg.svg", "新竹市政府": "hccg.svg", "玉山銀行": "esun.png", "科學月刊": "scimonth.png",
-    "美國伊利諾大學": "illinois.png", "風神祭": "windtop.png", "Google": "google.svg", "台灣電力公司": "taipower.svg", "桃園市政府": "tycg.png", "台灣水泥": "taiwancement.svg", "伊甸基金會": "eden.svg", "COMPUTEX 台北國際電腦展": "computex.svg", "永豐金控": "sinopac.svg", "Chrome 線上應用程式商店": "chromewebstore.svg", "清大科技管理學院": "nthu.png", "清大人文社會學院": "nthu.png",
+    "美國伊利諾大學": "illinois.png", "風神祭": "windtop.png", "Google": "google.svg", "台灣電力公司": "taipower.svg", "桃園市政府": "tycg.png", "台灣水泥": "taiwancement.svg", "伊甸基金會": "eden.svg", "COMPUTEX 台北國際電腦展": "computex.svg", "永豐金控": "sinopac.svg", "Chrome 線上應用程式商店": "chromewebstore.svg", "清大科技管理學院": "nthu.png", "清大人文社會學院": "nthu.png", "白晝之夜": "nuitblanche.png",
 }
 
 
