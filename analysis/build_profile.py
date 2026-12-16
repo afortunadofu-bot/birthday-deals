@@ -1062,8 +1062,11 @@ def home(d, orgs, caps, featured, rest, now):
                 _notes[p] = (body, strip(h1), strip(h1e), strip(sub), strip(sube))
         return p, _notes[p]
 
+    # 筆記裡用的是別的說法的技能，補幾個同義詞讓它找得到對的那頁
+    ALIAS = {"個資合規": ["隱私", "法遵"]}
+
     def terms(s):
-        out = [_re.sub(r"\s*\(.*?\)", "", s).strip()]
+        out = [_re.sub(r"\s*\(.*?\)", "", s).strip()] + ALIAS.get(s, [])
         out += _re.findall(r"\((.*?)\)", s)
         return [x for x in out if x]
 
