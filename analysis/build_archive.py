@@ -345,7 +345,8 @@ def main():
     body = f"""
 <style>{bp.HOME_CSS}{bp.CASE_CSS}{CSS}{bp.GAL_CSS}
 .ar-live-w{{padding-top:40px}}.ar-after{{padding-top:64px}}.ar-live-w .nb{{margin-top:14px}}.ar-gal{{padding:8px 24px 30px}}.ar-gal summary{{cursor:pointer;font-size:15px;font-weight:600;padding:14px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}}
-.ar-gal details[open] summary{{margin-bottom:24px}}</style>
+.ar-gal details[open] summary{{margin-bottom:24px}}
+.wrap,main.wrap.case{{max-width:1180px;margin-left:auto;margin-right:auto;box-sizing:border-box}}</style>
 <section class="cx">
   <div class="cx-in">
     <a class="back" href="{MAIN}"><span class="zh">← 回作品集</span><span class="en">← Portfolio</span></a>
