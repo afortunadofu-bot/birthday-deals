@@ -1,5 +1,5 @@
 """行銷、公關、社群：給接案客戶看的作品集頁（celine.fu/marketing.html）。
-每一條都有出處：作品總表（act-meichu-sp、act-meichu-run、act-play、act-camp、club-econ、act-econnight、club-pop、mk-brand、mk-viral）、
+每一條都有出處：作品總表（act-meichu-sp、act-meichu-run、act-play、act-camp、club-econ、act-econnight、club-pop、mk-brand）；脆爆文實驗室她要求不放公開頁、
 profile.json 的 m-sponsor／m-event、壽星日案例。2026-12-16 她同意把個人 Threads 帳號的流量和洞察截圖放到這頁，當小編能力的證明。"""
 
 SERVICES = [
@@ -8,8 +8,7 @@ SERVICES = [
          proof=[("清大經濟系學會行銷組：新生茶會、聖誕舞會的宣傳和粉專貼文", "NTHU Economics Society: promotion and Facebook posts for freshman tea and the Christmas ball"),
                 ("潛力新苗營：粉專貼文、獎狀和營手冊都是我做的", "Business-school camp: I made the Facebook posts, certificates and camp handbook"),
                 ("個人 Threads 帳號三篇貼文破萬讚，近 90 天 281 萬次瀏覽（見下方洞察截圖）", "Three posts on my own Threads account passed 10K likes; 2.81M views in 90 days (Insights below)"),
-                ("經營自己的品牌帳號「小數據所」Threads @dayscount", "I run my own brand account, Small Data Lab, on Threads (@dayscount)"),
-                ("做了「脆爆文實驗室」：用台灣 Threads 的真實貼文當樣本，從六個面向替貼文打分", "Built a tool that scores Threads posts on six dimensions, trained on real Taiwanese posts")]),
+                ("經營自己的品牌帳號「小數據所」Threads @dayscount", "I run my own brand account, Small Data Lab, on Threads (@dayscount)")]),
     dict(k="02", zh="活動行銷與贊助提案", en="Event marketing and sponsorship",
          do=("寫贊助提案、談贊助，活動宣傳從頭排到尾。", "Sponsorship proposals and negotiation; event promotion from start to finish."),
          proof=[("梅竹音樂祭行銷長：募到 60 萬，現金 30 萬來自 4 家以上機構，另外 30 萬是資源交換", "Mei-Chu music festival, head of marketing: raised NT$600K, NT$300K cash from 4+ organisations and NT$300K in kind"),

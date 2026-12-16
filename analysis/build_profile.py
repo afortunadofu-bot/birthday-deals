@@ -2487,7 +2487,7 @@ def gallery_page(d, now, featured_all=()):
 
 def marketing_page(d, now, featured_all=()):
     import marketing as mk
-    b = f"<style>{HOME_CSS}{CASE_CSS}{mk.CSS}</style>" + mk.body(esc, d["contact"]["email"], IMG_UP, threads_block(json.loads(Path("C:/Users/user/Desktop/工作/9私/履歷/threads.json").read_text(encoding="utf-8")), IMG_UP)) + f"<script>{HOME_JS}</script>"
+    b = f"<style>{HOME_CSS}{CASE_CSS}{mk.CSS}</style>" + mk.body(esc, d["contact"]["email"], IMG_UP, threads_block({k: v for k, v in json.loads(Path("C:/Users/user/Desktop/工作/9私/履歷/threads.json").read_text(encoding="utf-8")).items() if k != "lab"}, IMG_UP)) + f"<script>{HOME_JS}</script>"
     return shell(title="行銷、公關與社群作品｜傅聖嵐", title_en="Marketing, PR and social | Fu Sheng-Lan",
                  desc="傅聖嵐的社群小編、活動行銷與贊助提案、公關聯繫與成效報表作品，可遠端接案。",
                  desc_en="Social media, event marketing and sponsorship, PR and reporting work by Fu Sheng-Lan (Celine Fu). Available for remote freelance work.",
