@@ -2399,12 +2399,30 @@ def design_page(d, now, featured_all=()):
                  f'<div class="shots dz-g{" dz-g-sq" if s["id"] == "brand" else " dz-m"}">{figs}</div></section>')
     demos = "".join(device(x) for x in d.get("demos", []) if x.get("frame") != "phone")
     chips = "".join(f'<span class="sk">{sk(s)}</span>' for s in ds["skills"])
+    def proc(a):
+        cards = "".join(f'<div class="up-c"><p class="up-k">{bi(c["k"])}</p><ul>' + "".join(f'<li>{bi(v)}</li>' for v in c["v"]) + '</ul></div>'
+                        for c in a.get("process", []))
+        ch = a.get("changes", [])
+        rows = "".join(f'<li><span class="up-b">{bi(ch[i])}</span><span class="up-ar" aria-hidden="true">→</span><span class="up-a">{bi(ch[i + 1])}</span></li>'
+                       for i in range(0, len(ch) - 1, 2))
+        out = ""
+        if cards:
+            out += (f'<details class="up" open><summary><span class="zh">設計之前</span><span class="en">Before the screens</span></summary>'
+                    f'<div class="up-g">{cards}</div></details>')
+        if rows:
+            out += (f'<details class="up"><summary><span class="zh">改版時改了什麼（{len(ch) // 2} 處）</span><span class="en">What changed between versions ({len(ch) // 2})</span></summary>'
+                    f'<p class="up-hd"><span><span class="zh">改之前</span><span class="en">Before</span></span><span></span><span><span class="zh">改之後</span><span class="en">After</span></span></p>'
+                    f'<ul class="up-ch">{rows}</ul></details>')
+        return out
     apps = "".join(
         f'<div class="ua"><div class="ua-h"><h3>{bi(a)}</h3><p>{bi(a["note"])}</p></div>'
         '<div class="shots ua-s">' + "".join(
             f'<figure><img src="{IMG_UP}{esc(x["img"])}" alt="{esc(a["zh"])}：{esc(x["zh"])}" loading="lazy">'
-            f'<figcaption>{bi(x)}</figcaption></figure>' for x in a["shots"]) + '</div></div>'
+            f'<figcaption>{bi(x)}</figcaption></figure>' for x in a["shots"]) + '</div>' + proc(a) + '</div>'
         for a in ds.get("apps", []))
+    think = "".join(f'<li><b>{bi(x["k"])}</b><p>{bi(x["v"])}</p></li>' for x in ds.get("ui_think", []))
+    think = (f'<div class="ut"><p class="ut-h"><span class="zh">做畫面前，我先想這三件事</span><span class="en">Three things I settle before drawing a screen</span></p>'
+             f'<ol>{think}</ol></div>') if think else ""
     body = f"""
 <style>{HOME_CSS}{CASE_CSS}</style>
 <section class="cx">
@@ -2428,6 +2446,7 @@ def design_page(d, now, featured_all=()):
   {secs}
   <section class="blk dz-s" id="ui"><div class="bh"><h2><span class="zh">介面設計</span><span class="en">UI design</span></h2>
     <p class="bn"><span class="zh">畫面、程式和商店截圖都是我做的。手機畫面可以左右滑，網站可以直接點開。</span><span class="en">I designed and built these, store screenshots included. Swipe the phone screens; the sites open live.</span></p></div>
+    {think}
     {apps}
     <h3 class="ua-web"><span class="zh">RelateStats 畫面怎麼連在一起</span><span class="en">How RelateStats screens connect</span></h3>
     {rs_flow()}
@@ -2436,6 +2455,31 @@ def design_page(d, now, featured_all=()):
   <p class="dz-f"><span class="zh">作品裡的照片與設計稿版權屬於作者，請勿轉載。</span><span class="en">All photographs and designs © the author.</span></p>
 </main>
 <style>
+.ut{{margin:6px 0 48px;padding:28px 30px;background:#15140f;color:#f3efe6;border-radius:6px}}
+.ut-h{{margin:0 0 18px;font:500 12px/1 "IBM Plex Mono",monospace;letter-spacing:.16em;color:#e0ad3a}}
+.ut ol{{list-style:none;counter-reset:u;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px}}
+.ut li{{counter-increment:u;border-top:1px solid #3a372f;padding-top:16px}}
+.ut li::before{{content:"0" counter(u);display:block;font-family:"Archivo Black",sans-serif;font-size:28px;line-height:1;color:transparent;-webkit-text-stroke:1px #e0ad3a;margin-bottom:12px}}
+.ut b{{display:block;font-family:var(--serif);font-weight:900;font-size:18px;margin-bottom:8px}}
+.ut p{{margin:0;font-size:14px;line-height:1.75;color:#cfc9bb}}
+.up{{margin:22px 0 0;border-top:1px solid var(--line)}}
+.up>summary{{list-style:none;cursor:pointer;padding:16px 0;font-weight:700;font-size:15px;display:flex;align-items:center;gap:10px}}
+.up>summary::-webkit-details-marker{{display:none}}
+.up>summary::after{{content:"+";margin-left:auto;width:28px;height:28px;border:1px solid var(--line);border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:400;transition:transform .3s}}
+.up[open]>summary::after{{transform:rotate(45deg);border-color:var(--gold)}}
+.up-g{{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;padding-bottom:10px}}
+.up-c{{background:var(--card,#fff);border:1px solid var(--line);border-radius:6px;padding:18px 20px}}
+.up-k{{margin:0 0 10px;font:500 11.5px/1 "IBM Plex Mono",monospace;letter-spacing:.14em;color:var(--gold-d,var(--gold))}}
+.up-c ul{{margin:0;padding:0 0 0 1.1em;display:flex;flex-direction:column;gap:9px}}
+.up-c li{{font-size:14px;line-height:1.7}}
+.up-hd,.up-ch li{{display:grid;grid-template-columns:1fr 28px 1fr;gap:10px;align-items:start}}
+.up-hd{{margin:0 0 6px;font:500 11px/1 "IBM Plex Mono",monospace;letter-spacing:.14em;color:var(--muted)}}
+.up-ch{{list-style:none;margin:0;padding:0 0 12px}}
+.up-ch li{{padding:12px 0;border-top:1px dashed var(--line);font-size:14px;line-height:1.65}}
+.up-b{{color:var(--muted);text-decoration:line-through;text-decoration-color:rgba(160,150,130,.5)}}
+.up-ar{{color:var(--gold);text-align:center;font-weight:700}}
+.up-a{{font-weight:600}}
+@media (max-width:760px){{.ut{{padding:22px 20px}}.ut ol{{grid-template-columns:1fr;gap:18px}}.up-hd{{display:none}}.up-ch li{{grid-template-columns:1fr;gap:4px}}.up-ar{{text-align:left}}}}
 .fb{{outline:none}}
 .fb-book{{position:relative;margin:0 auto;max-width:960px;aspect-ratio:1224/792;perspective:2200px;display:grid;grid-template-columns:1fr 1fr;
   filter:drop-shadow(0 18px 30px rgba(40,30,10,.22))}}
