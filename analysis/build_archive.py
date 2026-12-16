@@ -157,7 +157,7 @@ CSS = """
 .ar-intro b{display:block;font-family:var(--serif);font-weight:900;font-size:34px;line-height:1}
 .ar-intro span{font-size:13.5px;color:var(--ink-2)}
 @media (max-width:640px){.ar-intro{grid-template-columns:1fr 1fr}}
-.ar-cert{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:baseline;margin:14px 0 0;font-size:14.5px}.ar-cert>b{font-size:12px;letter-spacing:.12em;color:var(--gold-d)}.ar-cc small{color:var(--muted);font-size:12px}
+.ar-cert{display:grid;grid-template-columns:auto 1fr;gap:8px 22px;align-items:baseline;margin:14px 0 0;padding:4px 0 14px;font-size:14.5px;border-bottom:1px solid var(--line)}.ar-cert>b{grid-column:1;grid-row:1 / span 9;font-size:12px;letter-spacing:.12em;color:var(--gold-d)}.ar-cc{grid-column:2}@media (max-width:520px){.ar-cert{grid-template-columns:1fr}.ar-cert>b{grid-row:auto}.ar-cc{grid-column:1}}.cx-in{padding-left:24px!important;padding-right:24px!important}.ar-cc small{color:var(--muted);font-size:12px}
 .ar-sub{margin:10px 0 0;font-size:14px;color:rgba(244,239,228,.6)}
 .cx-l a{color:inherit}
 .ar-how{margin:26px 0 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;max-width:1100px}
@@ -241,6 +241,39 @@ def resume_label(f):
     return n + (f"（{lang}）" if lang else ""), f.suffix.lower()[1:].upper()
 
 
+# 2026-12-16 她要求：每種職缺只留最新一份，設計、攝影各一份，另外放接案用的履歷。舊檔留在 履歷/，只是不放進 vault。
+RESUME_ROLE = {"技術專案經理": ("求職", "產品／技術專案經理"), "產品經理": ("求職", "產品／技術專案經理"),
+               "專案經理": ("求職", "專案經理"), "專案管理履歷": ("求職", "專案經理"),
+               "商業分析": ("求職", "商業分析"), "分析師": ("求職", "商業分析"), "顧問": ("求職", "顧問"),
+               "Freelance Engineering": ("接案", "工程文書：送審、計價、比價"),
+               "Freelance Data": ("接案", "資料分析與報表"), "Freelance Web App": ("接案", "網站與 App 開發"),
+               "簡訊設計": ("設計與攝影", "設計履歷")}
+RESUME_CATS = [("求職", "Jobs"), ("接案", "Freelance"), ("設計與攝影", "Design & photography")]
+
+
+def resume_pick():
+    """每個職缺取最新日期那一批（中英文都留）；通用版、104 匯出這類舊格式不放。"""
+    best = {}
+    for date, fs in resume_files():
+        for f in fs:
+            lab, kind = resume_label(f)
+            base = lab.split("（")[0].removesuffix("・完整版")
+            if base not in RESUME_ROLE:
+                continue
+            cat, role = RESUME_ROLE[base]
+            lang = lab[len(lab.split("（")[0]):]
+            if role not in best or date > best[role][0]:
+                best[role] = (date, [])
+            if best[role][0] == date:
+                best[role][1].append(dict(f=f, cat=cat, role=role, lang=lang, date=date, kind=kind))
+    port = RESUME_DIR / "傅聖嵐 設計攝影作品集.pdf"
+    if port.exists():
+        from datetime import datetime as _dt
+        best["設計與攝影作品集"] = ("", [dict(f=port, cat="設計與攝影", role="設計與攝影作品集", lang="", kind="PDF",
+                                          date=_dt.fromtimestamp(port.stat().st_mtime).strftime("%Y.%m.%d"))])
+    return [x for _, xs in best.values() for x in sorted(xs, key=lambda x: x["lang"])]
+
+
 def write_resumes():
     """每份履歷各自用 AES-GCM 加密成 vault/r/*.bin。金鑰只寫在加密過的頁面裡，所以要先輸對暗號才拿得到。
     金鑰和 iv 由暗號＋檔案內容雜湊導出：檔案沒變，密文就不變，重建時 git 不會多出一堆差異。"""
@@ -250,39 +283,39 @@ def write_resumes():
     outdirs = [VAULT.parent / "r", SITE2 / "r"]
     for o in outdirs:
         o.mkdir(parents=True, exist_ok=True)
-    keep, groups = set(), []
-    for date, fs in resume_files():
-        items = []
-        for f in fs:
-            raw = f.read_bytes()
-            h = hashlib.sha256(raw).digest()
-            key = hmac.new(pw, b"key" + h, "sha256").digest()
-            iv = hmac.new(pw, b"iv" + h, "sha256").digest()[:12]
-            name = hashlib.sha256(key).hexdigest()[:16] + ".bin"
-            ct = AESGCM(key).encrypt(iv, raw, None)
-            for o in outdirs:
-                t = o / name
-                if not t.exists() or t.read_bytes() != ct:
-                    t.write_bytes(ct)
-            keep.add(name)
-            lab, kind = resume_label(f)
-            items.append(dict(href="r/" + name, k=base64.b64encode(key).decode(), iv=base64.b64encode(iv).decode(),
-                              mime=MIME_DOC[f.suffix.lower()], fn=f.name, lab=lab, kind=kind, kb=max(1, len(raw) // 1024)))
-        groups.append((date, items))
+    keep, items = set(), []
+    for x in resume_pick():
+        f = x["f"]
+        raw = f.read_bytes()
+        h = hashlib.sha256(raw).digest()
+        key = hmac.new(pw, b"key" + h, "sha256").digest()
+        iv = hmac.new(pw, b"iv" + h, "sha256").digest()[:12]
+        name = hashlib.sha256(key).hexdigest()[:16] + ".bin"
+        ct = AESGCM(key).encrypt(iv, raw, None)
+        for o in outdirs:
+            t = o / name
+            if not t.exists() or t.read_bytes() != ct:
+                t.write_bytes(ct)
+        keep.add(name)
+        items.append(dict(x, href="r/" + name, k=base64.b64encode(key).decode(), iv=base64.b64encode(iv).decode(),
+                          mime=MIME_DOC[f.suffix.lower()], fn=f.name, kb=max(1, len(raw) // 1024)))
     for o in outdirs:
         for old in o.glob("*.bin"):
             if old.name not in keep:
                 old.unlink()
     import html as _h
     e = _h.escape
-    rows_ = "".join(
-        f'<div class="rv-g"><p class="rv-d">{date}</p><ul>' + "".join(
+    rows_ = ""
+    for cat, cat_en in RESUME_CATS:
+        xs = [i for i in items if i["cat"] == cat]
+        if not xs:
+            continue
+        rows_ += (f'<div class="rv-g"><p class="rv-d"><span class="zh">{cat}</span><span class="en">{cat_en}</span></p><ul>' + "".join(
             f'<li><a class="rv" href="{i["href"]}" data-k="{i["k"]}" data-iv="{i["iv"]}" data-m="{i["mime"]}" data-fn="{e(i["fn"])}">'
-            f'{e(i["lab"])}</a><small>{i["kind"]} · {i["kb"]:,} KB</small></li>' for i in items) + '</ul></div>'
-        for date, items in groups)
-    n = sum(len(i) for _, i in groups)
-    return n, f"""<section class="wrap rv-w"><details><summary><span class="zh">履歷各版本（{n} 份）</span><span class="en">Every résumé version ({n})</span></summary>
-<p class="rv-n"><span class="zh">每一份投過、改過的履歷，照日期排。點了在新分頁打開。</span><span class="en">Every version I've sent or revised, by date. Opens in a new tab.</span></p>
+            f'{e(i["role"] + i["lang"])}</a><small>{i["date"]} · {i["kind"]} · {i["kb"]:,} KB</small></li>' for i in xs) + '</ul></div>')
+    n = len(items)
+    return n, f"""<section class="wrap rv-w"><details><summary><span class="zh">履歷（{n} 份）</span><span class="en">Résumés ({n})</span></summary>
+<p class="rv-n"><span class="zh">每種職缺只留最新一版，另外有接案用的履歷和設計攝影作品集。點了在新分頁打開。</span><span class="en">The latest version for each kind of role, plus freelance résumés and the design and photo portfolio. Opens in a new tab.</span></p>
 {rows_}</details></section>
 <style>.rv-w{{padding:8px 24px 10px}}.rv-w summary{{cursor:pointer;font-size:15px;font-weight:600;padding:14px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}}
 .rv-n{{font-size:13px;color:var(--muted);margin:14px 0 6px}}
