@@ -20,6 +20,7 @@ _sys.path.insert(0, str(_pl.Path(__file__).resolve().parent))
 from theme import BACK_JS  # noqa: E402
 from eggs import EGG  # noqa: E402
 from mascot import mascot  # noqa: E402
+from journey import journey_html, postcard_html  # noqa: E402
 from skill_en import SKILL_EN  # noqa: E402
 import argparse
 import json
@@ -1131,8 +1132,7 @@ def home(d, orgs, caps, featured, rest, now):
       <p class="dk-en">EXPERIENCE</p></div>
     <div class="tlw"><span class="tl-rail"></span><span class="tl-fill" id="tlFill"></span>
       <ol class="tl">{tl}</ol></div>
-    <h3 class="exs-h"><span class="zh">社團與志工</span><span class="en">Clubs and volunteering</span></h3>
-    <ul class="exs">{extras}</ul>
+    {journey_html(bi, esc)}
   </div>
 </section>
 <div class="wrap">
@@ -1213,6 +1213,7 @@ button.sk2:hover,button.sk2[aria-expanded=true]{{border-color:var(--gold);color:
       <a class="fc-go" href="photo.html"><span class="zh">看攝影 →</span><span class="en">Photography →</span></a></p></div>
   </section>
 
+  {postcard_html(c["email"], esc, IMG_UP)}
   <section class="blk ct" id="contact">
     <div class="ct-l">
       <h2><span class="zh">聯絡與履歷</span><span class="en">Contact and résumé</span></h2>
