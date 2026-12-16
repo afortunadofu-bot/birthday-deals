@@ -1,4 +1,4 @@
-"""首頁「大學四年」時間軸＋「寄張明信片給我」。
+"""首頁「大學時期」時間軸（預設收起）＋「約杯咖啡」點單。
 
 時間軸的資料來源跟私人作品庫一樣是 履歷/作品總表.xlsx：
 只取「時期＝大學」「公開＝是」的列，照年份由新到舊排，上面一排分類可以篩。
@@ -24,19 +24,6 @@ KINDS = [  # 類別、英文、點的顏色
 ]
 KIND_EN = {k: e for k, e, _ in KINDS}
 KIND_C = {k: c for k, _, c in KINDS}
-
-# Canva 畢業紀念冊「我的四年」那頁，挑不會誤會的幾條
-YEARBOOK = [
-    ("諾貝爾文學獎讀者", "Reader of Nobel laureates"),
-    ("現任 Spotify 訂閱制會員", "Current Spotify Premium member"),
-    ("熬夜協會榮譽會員", "Honorary member, Society of Staying Up Late"),
-    ("111–114 年共中 11 次統一發票", "Won the receipt lottery 11 times, 2022–2025"),
-    ("Threads 海巡協會常任理事", "Standing director, Threads Coast Guard"),
-    ("曾參與傳說對決、雀魂麻將等戰役", "Veteran of Arena of Valor and Mahjong Soul"),
-    ("蝦皮銀蝦資深免運獵人", "Senior free-shipping hunter, Shopee Silver tier"),
-    ("社群演算法迷因傳播數據分析師", "Analyst of meme spread through social algorithms"),
-]
-
 
 def _rows():
     from openpyxl import load_workbook
@@ -93,14 +80,14 @@ def journey_html(bi, esc):
         f'<div class="jy-g"><p class="jy-y">{y if y else "<span class=zh>大學期間</span><span class=en>Undated</span>"}</p>'
         f'<ul>{"".join(li(i) for i in g)}</ul></div>' for y, g in groups)
 
-    yb = "".join(f'<li>{bi({"zh": z, "en": e})}</li>' for z, e in YEARBOOK)
     return f"""
-    <h3 class="exs-h"><span class="zh">大學四年，一路走來</span><span class="en">University years</span></h3>
-    <div class="jy-cs" role="group" aria-label="篩選">{"".join(chips)}</div>
-    <div class="jy">{body}</div>
-    <details class="yb"><summary><span class="zh">另一份履歷：畢業紀念冊版 →</span><span class="en">The other résumé: yearbook edition →</span></summary>
-      <div class="yb-c"><p class="yb-k">NTHU · 2021—2025 · <span class="zh">我的四年</span><span class="en">My four years</span></p><ul>{yb}</ul>
-      <p class="yb-n"><span class="zh">畢業紀念冊上自己寫的，請不要當真。</span><span class="en">From my yearbook page. Not to be taken seriously.</span></p></div></details>
+    <details class="jy-w">
+      <summary><h3 class="exs-h"><span class="zh">大學時期</span><span class="en">At university</span></h3>
+        <span class="jy-s"><span class="zh">社團、競賽、志工 {len(items)} 筆</span><span class="en">{len(items)} clubs, competitions and volunteer roles</span>
+        <b class="jy-o"><span class="zh">展開</span><span class="en">Show</span></b><b class="jy-x"><span class="zh">收起</span><span class="en">Hide</span></b></span></summary>
+      <div class="jy-cs" role="group" aria-label="篩選">{"".join(chips)}</div>
+      <div class="jy">{body}</div>
+    </details>
 <style>
 .jy-cs{{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 22px}}
 .jy-c{{font:inherit;font-size:13px;display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 13px;border-radius:999px;
@@ -119,11 +106,14 @@ def journey_html(bi, esc):
 .jy-n{{margin:0;font-weight:600;color:var(--cream);line-height:1.5}}.jy-r{{font-weight:400;color:var(--dim)}}
 .jy-m{{margin:2px 0 0;font-size:12.5px;color:var(--dim);display:flex;gap:10px}}.jy-k{{color:var(--c)}}
 .jy-d{{display:block;margin-top:4px;font-size:13px;line-height:1.65;color:#cfc9bb}}.jy-d b{{color:var(--gold);font-weight:500}}
-.yb{{margin-top:26px}}.yb summary{{cursor:pointer;color:var(--gold);font-size:14px;list-style:none}}.yb summary::-webkit-details-marker{{display:none}}
-.yb-c{{margin-top:14px;max-width:520px;padding:22px 24px;background:var(--cream);color:#15140f;border-radius:4px;transform:rotate(-1deg);box-shadow:0 10px 30px rgba(0,0,0,.35)}}
-.yb-k{{margin:0 0 10px;font-size:12px;letter-spacing:.12em;color:#8a5a2b}}
-.yb-c ul{{margin:0;padding-left:1.1em;display:grid;gap:4px;font-family:var(--serif);font-size:15px}}
-.yb-n{{margin:12px 0 0;font-size:12px;color:#6b665a}}
+.jy-w>summary{{list-style:none;cursor:pointer;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px;padding:14px 0;border-top:1px solid #3a372f;border-bottom:1px solid #3a372f}}
+.jy-w>summary::-webkit-details-marker{{display:none}}
+.jy-w>summary .exs-h{{margin:0}}
+.jy-s{{display:flex;align-items:baseline;gap:14px;font-size:13.5px;color:var(--dim)}}
+.jy-s b{{font-weight:600;color:var(--gold);font-size:13.5px}}.jy-s b::after{{content:" ↓"}}.jy-x::after{{content:" ↑"!important}}
+.jy-x,.jy-w[open] .jy-o{{display:none}}.jy-w[open] .jy-x{{display:inline}}
+.jy-w>summary:hover b{{text-decoration:underline}}
+.jy-w[open]>summary{{border-bottom:0;margin-bottom:6px}}
 @media (max-width:620px){{.jy-g{{grid-template-columns:1fr;gap:10px}}.jy-y{{font-size:28px}}}}
 </style>
 <script>(function(){{
