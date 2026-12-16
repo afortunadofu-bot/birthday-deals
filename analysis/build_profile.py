@@ -2253,27 +2253,35 @@ def dp_tabs(cur):
 GAL_ORGS = [  # (中文, 英文, 關係中文, 關係英文)
     ("集星資通", "Justxtar", "工作", "Work"), ("AirQuant", "AirQuant", "工作", "Work"),
     ("燦通國際資產管理", "CrypToDAM", "實習", "Internship"), ("小數據所", "Small Data Office", "自己的品牌", "My studio"),
+    ("台灣電力公司", "Taipower", "客戶 · 停車場系統送審", "Client · parking-system submittal"),
+    ("桃園市政府", "Taoyuan City Government", "客戶 · 公共工程送審", "Client · public-works submittals"),
+    ("台灣水泥", "Taiwan Cement", "客戶", "Client"),
+    ("伊甸基金會", "Eden Social Welfare Foundation", "客戶", "Client"),
+    ("COMPUTEX 台北國際電腦展", "COMPUTEX Taipei", "智慧廁所展出專案", "Smart-restroom showcase"),
     ("國立清華大學", "National Tsing Hua University", "經濟學系", "B.A. Economics"),
     ("梅竹工作會", "NTHU Meichu Games Committee", "總召", "Lead organiser"),
-    ("Google Play", "Google Play", "上架兩支 app", "Two apps published"),
+    ("清大科技管理學院", "NTHU College of Technology Management", "百人營隊副召集人", "Deputy lead, 100-camper camp"),
+    ("清大人文社會學院", "NTHU College of Humanities and Social Sciences", "公演公關長", "Head of PR, annual production"),
     ("新竹市政府勞工局", "Hsinchu City Labor Affairs Dept.", "專案", "Project"),
     ("新竹市政府", "Hsinchu City Government", "黑客松題目", "Hackathon brief"),
     ("玉山銀行", "E.SUN Bank", "校園競賽", "Campus competition"),
-    ("科學月刊", "Science Monthly", "個案競賽", "Case competition"),
-    ("風神祭", "Fengshen Festival", "志工", "Volunteer"),
-]
-GAL_ORGS_PRIVATE = [
     ("永豐金控", "SinoPac Holdings", "校園競賽", "Campus competition"),
+    ("科學月刊", "Science Monthly", "個案競賽", "Case competition"),
     ("美國伊利諾大學", "University of Illinois", "合辦研討會", "Joint conference"),
+    ("Google", "Google", "GA4、CM360、Gemini 證照", "GA4, CM360 and Gemini certifications"),
+    ("Google Play", "Google Play", "上架兩支 app", "Two apps published"),
+    ("Chrome 線上應用程式商店", "Chrome Web Store", "上架 Costline", "Costline published"),
+    ("風神祭", "Fengshen Festival", "志工", "Volunteer"),
     ("白晝之夜", "Nuit Blanche Taipei", "志工", "Volunteer"),
 ]
+GAL_ORGS_PRIVATE = []
 
 
 GAL_LOGO = {  # 單位中文名 → img/logo/ 檔名；沒有的就只放文字
     "集星資通": "justxtar.svg", "AirQuant": "airquant.png", "燦通國際資產管理": "cryptodam.png", "小數據所": "smalldata.svg",
     "國立清華大學": "nthu.png", "梅竹工作會": "meichu.png", "Google Play": "googleplay.png",
     "新竹市政府勞工局": "hccg.svg", "新竹市政府": "hccg.svg", "玉山銀行": "esun.png", "科學月刊": "scimonth.png",
-    "美國伊利諾大學": "illinois.png", "風神祭": "windtop.png",
+    "美國伊利諾大學": "illinois.png", "風神祭": "windtop.png", "Google": "google.svg",
 }
 
 
@@ -2295,9 +2303,13 @@ def gallery_covers(d):
            ("img/jx-billing.jpg", "機電案請款與現金流", "MEP billing and cash flow", "work/billing-forecast.html"),
            ("img/jx-spec.jpg", "材料送審", "Material submittals", pick("j-public")),
            ("img/demo/helper.jpg", "工務幫手", "Engineering helper", pick("s-helper")),
+           ("img/demo/helper-demo.jpg", "工程成本控管試用版", "Construction cost control demo", "https://engineering-helper-tw.netlify.app/demo/?demo"),
+           ("img/demo/ops-demo.jpg", "資金流量表試用版", "Cash-flow forecast demo", "https://ops-helper-tw.netlify.app/demo/?demo"),
+           ("work/img/bi/powerbi.jpg", "Power BI 儀表板", "Power BI dashboard", "work/bi-dashboards.html"),
+           ("work/img/bi/tableau.jpg", "Tableau 儀表板", "Tableau dashboard", "work/bi-dashboards.html"),
            ("img/demo/costline.jpg", "Costline", "Costline", "index.html#demos"),
            ("img/demo/brand.jpg", "小數據所", "Small Data Office", "https://afortunadofu-bot.github.io/celinefubrandpage/")]
-    for it in [i for s_ in d.get("design", {}).get("sections", []) for i in s_["items"]][:6]:
+    for it in [i for s_ in d.get("design", {}).get("sections", []) for i in s_["items"]][:10]:
         out.append((it["img"], it["zh"], it["en"], "design.html"))
     ph = {x["img"].rsplit("/", 1)[-1][:-4]: x for x in d.get("photos", [])}
     for k in PHOTO_BEST:
@@ -2312,7 +2324,7 @@ GAL_CSS = """
 .gl-orgs li{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:26px 20px 20px;min-height:116px;display:flex;flex-direction:column;justify-content:flex-start}
 .gl-lg{height:64px;display:flex;align-items:center;margin-bottom:16px}
 .gl-lg img{max-height:64px;max-width:150px;width:auto;height:auto;object-fit:contain;display:block;border-radius:6px}
-.gl-lg.nl{display:none}
+.gl-mono i{width:64px;height:64px;display:flex;align-items:center;justify-content:center;border:1.5px solid var(--gold);border-radius:6px;font-style:normal;font-family:var(--serif);font-weight:900;font-size:28px;color:var(--gold-d,var(--gold));background:rgba(224,173,58,.07)}
 :root[data-theme="dark"] .gl-lg img{background:#fff;padding:4px}
 .gl-orgs b{font-family:var(--serif);font-size:18px;line-height:1.3;font-weight:900;letter-spacing:.01em}
 .gl-orgs b .en{font-family:"Archivo Black",sans-serif;font-weight:400;font-size:17px;letter-spacing:0}
@@ -2339,7 +2351,7 @@ def gallery_block(d, up="", private=False):
     def logo(zh):
         f = GAL_LOGO.get(zh)
         return (f'<span class="gl-lg"><img src="{pre}img/logo/{f}" alt="{esc(zh)} logo" loading="lazy"></span>' if f
-                else '<span class="gl-lg nl"></span>')
+                else f'<span class="gl-lg gl-mono" aria-hidden="true"><i>{esc(zh[0])}</i></span>')
     lis = "".join(f'<li>{logo(zh)}<b><span class="zh">{zh}</span><span class="en">{en}</span></b>'
                   f'<small><span class="zh">{rz}</span><span class="en">{re_}</span></small></li>' for zh, en, rz, re_ in orgs)
     def href(h):
