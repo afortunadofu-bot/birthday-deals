@@ -1272,10 +1272,10 @@ button.sk2:hover,button.sk2[aria-expanded=true]{{border-color:var(--gold);color:
 
   {events_html(bi, esc)}
   <div class="dk jy-panel">{journey_html(bi, esc)}</div>
-  {postcard_html(c["email"], esc, IMG_UP)}
   <section class="blk ct" id="contact">
     <div class="ct-l">
       <h2><span class="zh">聯絡與履歷</span><span class="en">Contact and résumé</span></h2>
+      <p class="ct-in"><span class="zh">找工作、接案、合作、演講，或只是想約杯咖啡認識一下，都歡迎寫給我，我會回信。</span><span class="en">A job, a freelance project, working together, a talk, or just a coffee. Write me a line and I'll write back.</span></p>
       <a class="ct-mail" href="mailto:{esc(c["email"])}">{esc(c["email"])}</a>
       <p class="ct-m"><a href="tel:{esc(c["phone"].replace("-", ""))}">{esc(c["phone"])}</a><span>·</span>{bi(c["location"])}</p>
       <div class="btns ct-btns">
@@ -1308,10 +1308,12 @@ button.sk2:hover,button.sk2[aria-expanded=true]{{border-color:var(--gold);color:
   }});
 }})();
 </script>
+      <p class="ct-k ct-k2"><span class="zh">我做事的習慣</span><span class="en">How I work</span></p>
+      {ap}
     </div>
     <div class="ct-r">
-      <p class="ct-k"><span class="zh">我做事的習慣</span><span class="en">How I work</span></p>
-      {ap}
+      <p class="ct-k"><span class="zh">或直接填這張點單</span><span class="en">Or fill in this order slip</span></p>
+      {postcard_html(c["email"], esc, IMG_UP)}
     </div>
     <div class="ct-lk"><p class="ct-k"><span class="zh">其他找得到我的地方</span><span class="en">Elsewhere</span></p>{link_cards()}</div>
   </section>
@@ -1414,7 +1416,7 @@ details.row>summary{padding:14px 44px 14px 0}
 .exs-h{margin:56px 0 16px;font-size:15px;letter-spacing:.08em;color:var(--gold)}
 .dk .exs li{border-color:#3a372f}.dk .ex-k{color:var(--gold)}.dk .ex-o{color:var(--cream)}.dk .ex-r,.dk .ex-n{color:var(--dim)}
 .ct{display:grid;grid-template-columns:1fr 1.1fr;gap:56px;align-items:start}
-.ct h2{margin:0 0 18px}
+.ct h2{margin:0 0 18px}.ct>*{min-width:0}.ct-r .pc{max-width:100%;box-sizing:border-box}.ct-in{margin:-6px 0 18px;font-size:15px;line-height:1.7;color:var(--ink-2)}.ct-k2{margin-top:30px}
 .ct-mail{display:inline-block;font-family:var(--serif);font-size:clamp(22px,3vw,30px);text-decoration:none;border-bottom:2px solid var(--gold);color:inherit;word-break:break-all}
 .ct-m{margin:14px 0 22px;font-size:14.5px;color:var(--muted)}.ct-m span{margin:0 8px}.ct-m a{color:inherit}
 .ct-k{font-size:12px;letter-spacing:.12em;color:var(--gold-d);margin:6px 0 10px;text-transform:uppercase}

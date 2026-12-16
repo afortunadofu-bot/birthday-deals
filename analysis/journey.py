@@ -160,19 +160,12 @@ def postcard_html(email, esc, up=""):
                  f'<span class="pc-tn"><span class="zh">{z}</span><span class="en">{e}</span></span><span class="pc-dots" aria-hidden="true"></span><span class="pc-qty">×1</span></label>'
                  for z, e in TOPICS)
     return f"""
-  <section class="blk" id="postcard">
-    <div class="bh"><h2><span class="zh">約杯咖啡</span><span class="en">Grab a coffee</span></h2></div>
-    <div class="pc-w">
-      <div class="pc-l">
-        <p class="pc-msg"><span class="zh">找工作、接案、合作、演講，或只是想認識一下，都歡迎寫給我，我會回信。</span>
-          <span class="en">A job, a freelance project, working together, a talk, or just saying hello. Write me a line and I'll write back.</span></p>
-        <p class="pc-sig">— Celine</p>
-      </div>
+  <div class="pc-w" id="postcard">
       <div class="pc-p"><form class="pc" id="pcForm" data-to="{esc(email)}" data-ep="{esc(FORM_ENDPOINT)}">
         <p class="pc-hd"><b>CELINE.FU</b><span class="zh">點單</span><span class="en">ORDER</span></p>
         <p class="pc-no" aria-hidden="true"><span>TABLE 01</span><span id="pcDate">2026</span></p>
         <fieldset class="pc-ts"><legend><span class="zh">想聊什麼（可以複選）</span><span class="en">What to talk about</span></legend>{tp}</fieldset>
-        <label class="pc-f"><span class="zh">備註</span><span class="en">Notes</span><textarea name="m" rows="3" required></textarea></label>
+        <label class="pc-f"><span class="zh">備註</span><span class="en">Notes</span><textarea name="m" rows="2" required></textarea></label>
         <label class="pc-f pc-in"><span class="zh">稱呼</span><span class="en">Name</span><input name="n" autocomplete="name" required></label>
         <label class="pc-f pc-in"><span>Email</span><input name="e" type="email" autocomplete="email"></label>
         <p class="pc-sum"><span class="zh">小計</span><span class="en">Subtotal</span><span class="pc-dots" aria-hidden="true"></span><b>$0</b></p>
@@ -180,8 +173,7 @@ def postcard_html(email, esc, up=""):
         <p class="pc-ok" id="pcOk" aria-live="polite"></p>
         <p class="pc-bc" aria-hidden="true"><i></i><span>THANK YOU · 謝謝光臨</span></p>
       </form></div>
-    </div>
-  </section>
+  </div>
 <style>
 .pc-w{{display:grid;grid-template-columns:1fr minmax(320px,400px);gap:56px;align-items:center}}
 .pc-msg{{margin:0;font-family:var(--serif);font-weight:900;font-size:clamp(22px,2.4vw,30px);line-height:1.6;color:var(--ink)}}
@@ -215,7 +207,13 @@ def postcard_html(email, esc, up=""):
 .pc-bc{{margin:6px 0 0;text-align:center;font-size:10.5px;letter-spacing:.14em;color:#6b6556}}
 .pc-bc i{{display:block;height:34px;margin:0 auto 6px;width:78%;
   background:repeating-linear-gradient(90deg,#15140f 0 2px,transparent 2px 4px,#15140f 4px 5px,transparent 5px 8px,#15140f 8px 11px,transparent 11px 12px,#15140f 12px 13px,transparent 13px 17px)}}
-@media (max-width:820px){{.pc-w{{grid-template-columns:1fr;gap:26px}}.pc-p{{transform:none}}}}
+.pc-w{{display:block}}
+@media (max-width:820px){{.pc-p{{transform:none}}}}
+/* 手機：點單壓短，選項排兩欄、拿掉桌號和條碼 */
+@media (max-width:620px){{.pc{{padding:18px 16px 26px}}.pc-no,.pc-bc i{{display:none}}.pc-hd b{{font-size:19px}}
+  .pc-ts{{display:grid;grid-template-columns:1fr 1fr;column-gap:10px;padding:10px 0 8px}}.pc-ts legend{{grid-column:1/-1}}
+  .pc-t{{padding:4px 0;gap:7px;font-size:12.5px}}.pc-dots,.pc-qty{{display:none}}
+  .pc-f{{margin-top:9px}}.pc-f textarea{{min-height:58px}}.pc-sum{{margin-top:12px;padding-top:9px}}.pc-go{{height:42px;margin-top:12px}}.pc-bc{{margin-top:8px}}}}
 </style>
 <script>(function(){{
   var f=document.getElementById("pcForm"); if(!f) return;
