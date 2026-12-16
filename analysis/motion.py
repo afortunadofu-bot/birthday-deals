@@ -54,5 +54,29 @@ MOTION = r"""
   document.querySelectorAll("[data-mo]").forEach(function(el){ io.observe(el); });
   // 已經在畫面上方（重新整理停在中間）的直接顯示，不要往回播
   document.querySelectorAll("[data-mo]").forEach(function(el){ if(el.getBoundingClientRect().bottom<0) el.classList.add("mo-in"); });
+  // 作品卡的整頁長圖：進到畫面就自己慢慢往下捲，到底停一下再回頂端；滑鼠移上去暫停，自己動過就交給使用者
+  document.querySelectorAll(".bw-scroll").forEach(function(b){
+    var on=false, hold=false, done=false, wait=1200, last=0, pos=0;
+    function step(t){
+      if(!on||done){ last=0; return; }
+      var dt=last?Math.min(t-last,250):16; last=t;
+      if(!hold){
+        if(wait>0){ wait-=dt; }
+        else{
+          var max=b.scrollHeight-b.clientHeight;
+          if(max<=4){ done=true; return; }
+          if(pos>=max-1){ wait=1800; pos=0; b.scrollTo({top:0,behavior:"smooth"}); }
+          else{ pos=Math.min(max,pos+dt*.06); b.scrollTop=pos; }
+        }
+      }
+      requestAnimationFrame(step);
+    }
+    new IntersectionObserver(function(es){ es.forEach(function(e){
+      var was=on; on=e.isIntersecting; if(on&&!was) requestAnimationFrame(step);
+    }); },{threshold:.45}).observe(b);
+    b.addEventListener("pointerenter",function(){ hold=true; });
+    b.addEventListener("pointerleave",function(){ hold=false; wait=800; pos=b.scrollTop; });
+    ["wheel","touchstart","keydown"].forEach(function(ev){ b.addEventListener(ev,function(){ done=true; },{passive:true}); });
+  });
 })();</script>
 """
