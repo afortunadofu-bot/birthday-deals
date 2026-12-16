@@ -1967,7 +1967,7 @@ a{color:inherit}
 .menu-list li{border-top:1px solid var(--line)}
 .menu-list a{display:block;padding:12px 0;text-decoration:none;font-size:15px;color:var(--ink-2)}
 .menu-list a:hover{color:var(--ink)}
-@media (max-width:760px){.menu-in{grid-template-columns:1fr;gap:34px}}
+@media (max-width:760px){.menu-in{grid-template-columns:1fr;gap:28px;padding-top:30px}.menu-col-2{order:-1}.menu-col-2 .menu-list{display:grid;grid-template-columns:1fr 1fr;gap:8px}.menu-col-2 .menu-list li{border:0}.menu-col-2 .menu-list a{padding:11px 12px!important;border:1px solid var(--line);border-radius:6px;font-size:14px;color:var(--ink);line-height:1.35}.menu-cases a{padding:12px 0;font-size:17px}}
 .bar{position:sticky;top:0;z-index:18;background:color-mix(in srgb,var(--page) 88%,transparent);
   backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 .bar-in{display:flex;align-items:center;justify-content:space-between;padding:13px 24px}
