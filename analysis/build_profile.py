@@ -1126,7 +1126,6 @@ def home(d, orgs, caps, featured, rest, now):
     <dl class="ab-r">{"".join(f'<dt>{bi(r["k"])}</dt><dd>{bi(r["v"])}</dd>' for r in ab["rows"])}</dl>
     {traits_html(bi)}
   </section>
-  {events_html(bi, esc)}
 
 </main>
 <section class="dk" id="where">
@@ -1135,7 +1134,6 @@ def home(d, orgs, caps, featured, rest, now):
       <p class="dk-en">EXPERIENCE</p></div>
     <div class="tlw"><span class="tl-rail"></span><span class="tl-fill" id="tlFill"></span>
       <ol class="tl">{tl}</ol></div>
-    {journey_html(bi, esc)}
   </div>
 </section>
 <div class="wrap">
@@ -1216,6 +1214,8 @@ button.sk2:hover,button.sk2[aria-expanded=true]{{border-color:var(--gold);color:
       <a class="fc-go" href="photo.html"><span class="zh">看攝影 →</span><span class="en">Photography →</span></a></p></div>
   </section>
 
+  {events_html(bi, esc)}
+  <div class="dk jy-panel">{journey_html(bi, esc)}</div>
   {postcard_html(c["email"], esc, IMG_UP)}
   <section class="blk ct" id="contact">
     <div class="ct-l">
@@ -1562,6 +1562,7 @@ body:has(.hx,.cx) .prog{background:var(--gold)}
 .fc.rv.in:hover{transform:translate(-5px,-5px);box-shadow:7px 7px 0 var(--ink);border-color:var(--ink)}
 .fc .kicker{color:var(--gold-d)}
 .dk{background:var(--night);color:var(--cream);margin-top:110px;padding:96px 0 104px}
+.dk.jy-panel{margin:26px 0 0;padding:6px 26px 10px;border-radius:6px}.dk.jy-panel .jy-w>summary{border-top:0}.dk.jy-panel .jy-w:not([open])>summary{border-bottom:0}
 .dk .bh h2{color:var(--cream);font-size:clamp(28px,3.4vw,40px);font-weight:900;margin:0}
 .dk-en{font:15px/1 "Archivo Black",sans-serif;color:var(--gold);letter-spacing:.06em;margin:10px 0 0}
 .tlw{position:relative;margin-top:44px;padding-left:46px}
