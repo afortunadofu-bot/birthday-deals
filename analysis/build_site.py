@@ -323,6 +323,9 @@ def birthday_deals(con, f):
             + th.card("分析二：成本與可靠性", cost)
             + th.card("分析三：使用者行為", users)
             + th.card("決策紀錄（節錄）", decisions)
+            + code_card("程式碼：供需落差這一題怎麼查",
+                        "analysis/queries/10_demand_vs_supply.sql",
+                        "十一題裡跟「下一批該做什麼」最有關的一題：大家收藏的類別，跟我們做最多的類別是不是同一批。兩邊都換成占比再相減，才不會被「餐廳本來就多」蓋過去。其他十題在 SQL 報告。")
             + tools_card("birthday-deals.html")
             + links_card("birthday-deals.html")
             + th.card("這份分析的邊界", todo))
@@ -645,6 +648,10 @@ def ml_autofill():
             + th.card("結果：三個任務，差很多", result)
             + th.card("要挑的是門檻", tradeoff)
             + th.card("兩件做不起來的事，以及為什麼", honest)
+            + code_card("程式碼：模型怎麼挑、門檻怎麼定",
+                        "ml/train.py",
+                        "文字先切成 2 到 4 個字的片段（中文不用斷詞），五種模型放同一條管線比；最後一段把信心門檻從 0 拉到 0.95，看每個門檻能自動填幾成、填對幾成。",
+                        funcs=["vec", "candidates", "coverage_curve"])
             + tools_card("ml-autofill.html")
             + links_card("ml-autofill.html")
             + th.card("產品上怎麼用", use))
@@ -781,6 +788,10 @@ def venue_clusters():
             + th.card("結果", result)
             + th.card("對不上的那些，才是重點", limits)
             + th.card("資料結構：為什麼不能用暴力法", perf)
+            + code_card("程式碼：分群和驗收",
+                        "geo/cluster.py",
+                        "經緯度直接用 haversine 距離跑 DBSCAN；驗收時拿每個人工商圈去找最近的自動群，中心點落在半徑加 250 公尺內才算找到。",
+                        funcs=["run_dbscan", "match_to_manual"])
             + tools_card("venue-clusters.html")
             + links_card("venue-clusters.html")
             + th.card("產品上怎麼用", use))
@@ -1018,6 +1029,23 @@ TOOLS = {
     ],
 }
 
+
+
+def code_card(title, rel, note, funcs=None, gh=None):
+    """把原始檔裡的關鍵片段直接放進筆記（建置時從檔案抽，不會跟程式脫節）。funcs 給函式名就只抽那幾個。"""
+    import ast, html
+    src = (HERE.parent / rel).read_text(encoding="utf-8")
+    if funcs:
+        tree = ast.parse(src); lines = src.splitlines(); parts = []
+        for name in funcs:
+            n = next(x for x in tree.body if isinstance(x, ast.FunctionDef) and x.name == name)
+            parts.append("\n".join(lines[n.lineno - 1:n.end_lineno]))
+        code = "\n\n\n".join(parts)
+    else:
+        code = src.strip()
+    url = gh or f"{GH}/birthday-deals/blob/main/{rel}"
+    return th.card(title, f"<p>{note}</p><pre><code>{html.escape(code)}</code></pre>"
+                          f'<p class="note">檔案：<a href="{url}"><code>{rel}</code> ↗</a></p>')
 
 def tools_card(page):
     rows = TOOLS.get(page)

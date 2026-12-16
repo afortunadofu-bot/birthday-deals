@@ -44,7 +44,8 @@ IMG_UP = ""
 # (筆記頁, 中文說明, 英文說明)
 NOTES = {
     "s-birthday": [("work/birthday-deals.html", "壽星日：指標表、成本拆解", "Birthday Deals: metrics, cost breakdown"),
-                   ("work/sql-report.html", "SQL 十一題和查詢", "11 SQL questions with queries")],
+                   ("work/sql-report.html", "SQL 十一題和查詢", "11 SQL questions with queries"),
+                   ("work/bi-dashboards.html", "Power BI 與 Tableau 儀表板", "Power BI and Tableau dashboards")],
     "s-venues": [("work/venue-clusters.html", "自動找商圈：DBSCAN 分群，跟人工商圈對照", "Finding shopping districts: DBSCAN clustering vs hand-drawn zones")],
     "s-ml": [("work/ml-autofill.html", "投稿自動填欄位：交叉驗證、混淆矩陣", "Auto-filling submissions: cross-validation, confusion matrix")],
     "s-billing": [("work/billing-forecast.html", "現金流模型、23 家下包毛利", "Cash-flow model, margins of 23 subcontractors")],
@@ -2655,6 +2656,16 @@ BLOG_CSS = """
 .nc-th small{display:block;margin-top:5px;font-size:11.5px;line-height:1.35;color:#f3efe6}
 .nc-list h3{margin:2px 0 8px;font-family:var(--serif);font-size:17.5px;line-height:1.45;transition:color .2s}
 .nc-list p{margin:0 0 10px;font-size:13.5px;line-height:1.75;color:var(--muted)}
+.nc-st{display:block;margin:0 0 10px;font:500 11.5px/1.5 "IBM Plex Mono",monospace;color:var(--ink);opacity:.75}
+.tb{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1.6fr) auto;gap:20px 34px;align-items:center;margin:0 0 10px;padding:24px 28px;background:#15140f;color:#f3efe6;border-radius:6px}
+.tb-k{margin:0 0 8px;font:500 11.5px/1 "IBM Plex Mono",monospace;letter-spacing:.16em;color:#e0ad3a}
+.tb-t{margin:0;font-size:14px;line-height:1.75;color:#cfc9bb}
+.tb-n{list-style:none;margin:0;padding:0;display:flex;gap:26px}
+.tb-n li{display:flex;flex-direction:column;gap:4px}.tb-n b{font-family:"Archivo Black",sans-serif;font-size:30px;line-height:1;color:#e0ad3a}
+.tb-n span{font-size:12.5px;color:#cfc9bb;line-height:1.4}
+.tb-gh{justify-self:end;white-space:nowrap;padding:10px 18px;border:1px solid #e0ad3a;color:#e0ad3a;text-decoration:none;font-weight:700;border-radius:999px}
+.tb-gh:hover{background:#e0ad3a;color:#15140f}
+@media (max-width:900px){.tb{grid-template-columns:1fr}.tb-gh{justify-self:start}}
 @media (max-width:820px){.nc-list{grid-template-columns:1fr}.nc-list a{grid-template-columns:112px minmax(0,1fr)}.nc-th b{font-size:21px}}
 @media (max-width:620px){.bl-list a{grid-template-columns:1fr}}
 .post{max-width:720px;margin:0 auto}
@@ -2742,11 +2753,25 @@ def blog_pages(now, featured_all=(), d_all=None):
         "work/staffing-model.html": ("img/jx-arch.jpg", "2.5–16 人", "2.5–16", "三種規模的編制", "staff by project size"),
         "work/bandary.html": ("img/bandary-04_stats.jpg", "上架", "Live", "Google Play", "on Google Play"),
         "work/relatestats.html": ("img/ui/rs-03.jpg", "上架", "Live", "Google Play", "on Google Play"),
+        "work/bi-dashboards.html": ("work/img/bi/powerbi.jpg", "2 套", "2", "Power BI · Tableau 數字對得起來", "Power BI and Tableau, numbers reconciled"),
     }
+    STACK = {"work/sql-report.html": "SQL · SQLite · window functions · Python",
+             "work/ml-autofill.html": "Python · scikit-learn · TF-IDF · cross-validation",
+             "work/venue-clusters.html": "Python · scikit-learn DBSCAN · BallTree",
+             "work/bi-dashboards.html": "Power BI · DAX · Tableau",
+             "work/birthday-deals.html": "SQL · PostgreSQL · Python",
+             "work/billing-forecast.html": "Excel 模型 · JavaScript 互動試算",
+             "work/staffing-model.html": "Excel 模型 · JavaScript 互動試算",
+             "work/bandary.html": "Kotlin · Jetpack Compose · Firebase",
+             "work/relatestats.html": "Kotlin · Jetpack Compose"}
+    ORDER = ["work/sql-report.html", "work/ml-autofill.html", "work/venue-clusters.html", "work/bi-dashboards.html",
+             "work/birthday-deals.html", "work/billing-forecast.html", "work/staffing-model.html",
+             "work/bandary.html", "work/relatestats.html"]
     res = {w["id"]: w["result"] for w in d_all["work"]} if d_all else {}
     OWN = {"work/sql-report.html": {"zh": "十一個營運問題，每題附 SQL 和查出來的結果。", "en": "Eleven operating questions, each with its SQL and the answer it returned."},
            "work/bandary.html": {"zh": "上架之後該看哪幾個數字，為什麼是這幾個。", "en": "Which numbers to watch after launch, and why those."},
-           "work/relatestats.html": {"zh": "app 不回傳使用資料，要怎麼知道有沒有人在用。", "en": "How to tell whether people use an app that sends back no usage data."}}
+           "work/relatestats.html": {"zh": "app 不回傳使用資料，要怎麼知道有沒有人在用。", "en": "How to tell whether people use an app that sends back no usage data."},
+           "work/bi-dashboards.html": {"zh": "同一份 581 筆資料，Power BI 用多對多關聯和 DAX，Tableau 用攤平的表，兩邊數字對得起來。", "en": "The same 581 records in Power BI (many-to-many and DAX) and Tableau (a flattened table), with matching numbers."}}
     DOM = {"work/birthday-deals.html": ("產品分析 · 指標設計", "Product analytics · Metrics"),
            "work/sql-report.html": ("資料分析 · SQL", "Data analysis · SQL"),
            "work/venue-clusters.html": ("機器學習 · 空間分群", "Machine learning · Spatial clustering"),
@@ -2754,7 +2779,8 @@ def blog_pages(now, featured_all=(), d_all=None):
            "work/billing-forecast.html": ("財務分析 · 現金流模型", "Finance · Cash-flow model"),
            "work/staffing-model.html": ("營運分析 · 人力試算", "Operations · Staffing model"),
            "work/bandary.html": ("產品分析 · 指標設計", "Product analytics · Metrics"),
-           "work/relatestats.html": ("產品分析 · 隱私與衡量", "Product analytics · Privacy")}
+           "work/relatestats.html": ("產品分析 · 隱私與衡量", "Product analytics · Privacy"),
+           "work/bi-dashboards.html": ("BI · 儀表板", "BI · Dashboards")}
 
     def ncard(wid, h, zh, en):
         im, bz, be, sz, se = NC.get(h, ("", "", "", "", ""))
@@ -2765,18 +2791,30 @@ def blog_pages(now, featured_all=(), d_all=None):
               f'<small><span class="zh">{sz}</span><span class="en">{se}</span></small></span></span>') if im else ""
         return (f'<li><a href="../{h}">{th}<span>' + (f'<span class="nc-dom"><span class="zh">{dz}</span><span class="en">{de}</span></span>' if dz else "") + f'<h3><span class="zh">{esc(zh)}</span><span class="en">{esc(en)}</span></h3>'
                 f'<p><span class="zh">{esc(t(r, "zh"))}</span><span class="en">{esc(t(r, "en"))}</span></p>'
-                f'<span class="fc-go"><span class="zh">看計算過程 →</span><span class="en">See the work →</span></span></span></a></li>')
-    notes = "".join(ncard(wid, h, zh, en) for wid, items in NOTES.items() for h, zh, en in items)
+                + (f'<span class="nc-st">{esc(STACK[h])}</span>' if h in STACK else "")
+                + f'<span class="fc-go"><span class="zh">看計算過程 →</span><span class="en">See the work →</span></span></span></a></li>')
+    allnotes = {h: (wid, zh, en) for wid, items in NOTES.items() for h, zh, en in items}
+    notes = "".join(ncard(allnotes[h][0], h, allnotes[h][1], allnotes[h][2]) for h in ORDER if h in allnotes)
+    notes += "".join(ncard(w, h, zh, en) for h, (w, zh, en) in allnotes.items() if h not in ORDER)
+    GHR = "https://github.com/afortunadofu-bot/birthday-deals"
+    techbar = (f'<div class="tb"><div class="tb-l"><p class="tb-k"><span class="zh">程式碼都公開</span><span class="en">All code is public</span></p>'
+               f'<p class="tb-t"><span class="zh">SQL 查詢、Python 分析、機器學習模型和這個網站的產生程式，都在 GitHub 上，可以自己重跑。</span>'
+               f'<span class="en">The SQL, the Python analyses, the ML models and the scripts that build this site are on GitHub, ready to rerun.</span></p></div>'
+               f'<ul class="tb-n"><li><b>11</b><span><span class="zh">支 SQL 查詢</span><span class="en">SQL queries</span></span></li>'
+               f'<li><b>2</b><span><span class="zh">份機器學習：分類、分群</span><span class="en">ML notes: classification, clustering</span></span></li>'
+               f'<li><b>2</b><span><span class="zh">套 BI 儀表板</span><span class="en">BI dashboards</span></span></li></ul>'
+               f'<a class="tb-gh" href="{GHR}" target="_blank" rel="noopener">GitHub ↗</a></div>')
     body = f"""
 <style>{HOME_CSS}{CASE_CSS}{BLOG_CSS}</style>
 <section class="cx"><div class="cx-in">
   <a class="back" href="../index.html"><span class="zh">← 回首頁</span><span class="en">← Home</span></a>
   <p class="cx-k"><span class="zh">分析筆記與文章</span><span class="en">Analysis and writing</span></p>
   <h1 class="cx-h"><span class="zh">寫下來的東西</span><span class="en">Things I wrote down</span></h1>
-  <p class="cx-l"><span class="zh">先放分析筆記：每份都是真實資料，附 SQL 和程式。後面是寫給工程和營運同行的實務文章。</span>
-    <span class="en">Analysis notes first, each on real data with the SQL and code. Then practical articles for people in construction and small-business operations (in Chinese).</span></p>
+  <p class="cx-l"><span class="zh">先放分析筆記，全部用真實資料。SQL、Python 和機器學習那幾份附程式碼；財務和人力那兩份是可以自己改數字的試算模型。後面是寫給工程和營運同行的實務文章。</span>
+    <span class="en">Analysis notes first, all on real data. The SQL, Python and machine-learning ones include the code; the finance and staffing ones are models you can edit. Then practical articles for people in construction and small-business operations (in Chinese).</span></p>
 </div></section>
 <main class="wrap case" id="main">
+  {techbar}
   <p class="bl-sec"><span class="zh">分析筆記 · 附查詢和程式</span><span class="en">Analysis notes · with queries and code</span></p><ul class="nc-list">{notes}</ul>
   <p class="bl-sec"><span class="zh">實務文章 · {len(posts)} 篇</span><span class="en">Articles · {len(posts)} (in Chinese)</span></p><ul class="bl-list">{lis}</ul>
 </main>
