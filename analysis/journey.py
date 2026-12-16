@@ -144,72 +144,81 @@ TOPICS = [("工作機會", "A job opportunity"), ("約咖啡聊聊", "A coffee c
 
 
 def postcard_html(email, esc, up=""):
-    tp = "".join(f'<label class="pc-t"><input type="checkbox" name="t" value="{z}"><span><span class="zh">{z}</span><span class="en">{e}</span></span></label>'
+    tp = "".join(f'<label class="pc-t"><input type="checkbox" name="t" value="{z}"><span class="pc-box" aria-hidden="true"></span>'
+                 f'<span class="pc-tn"><span class="zh">{z}</span><span class="en">{e}</span></span><span class="pc-dots" aria-hidden="true"></span><span class="pc-qty">×1</span></label>'
                  for z, e in TOPICS)
     return f"""
   <section class="blk" id="postcard">
-    <div class="bh"><h2><span class="zh">寄張明信片給我</span><span class="en">Send me a postcard</span></h2></div>
-    <form class="pc" id="pcForm" data-to="{esc(email)}" data-ep="{esc(FORM_ENDPOINT)}">
+    <div class="bh"><h2><span class="zh">約杯咖啡</span><span class="en">Grab a coffee</span></h2></div>
+    <div class="pc-w">
       <div class="pc-l">
         <p class="pc-msg"><span class="zh">想聊工作機會、約杯咖啡，或只是想認識一下，都歡迎寫給我，我會回信。</span>
           <span class="en">A job, a coffee, or just saying hello. Write me a line and I'll write back.</span></p>
         <p class="pc-sig">— Celine</p>
       </div>
-      <div class="pc-r">
-        <div class="pc-stamp" aria-hidden="true"><img src="{up}img/icon-180.png" alt="" width="54" height="54"><span>TAIWAN</span></div>
-        <div class="pc-pm" aria-hidden="true"><b>2026</b><span>CELINE.FU</span></div>
-        <p class="pc-q"><span class="zh">想找我聊什麼？（可以複選）</span><span class="en">What would you like to talk about?</span></p>
-        <div class="pc-ts">{tp}</div>
-        <label class="pc-f"><span class="zh">寫幾句話給我</span><span class="en">A few lines</span><textarea name="m" rows="3" required></textarea></label>
-        <label class="pc-f"><span>From</span><input name="n" autocomplete="name" required></label>
-        <label class="pc-f"><span class="zh">回信地址（Email）</span><span class="en">Reply-to email</span><input name="e" type="email" autocomplete="email"></label>
-        <button class="pc-go" type="submit"><span class="zh">✉ 投進郵筒</span><span class="en">✉ Drop it in the mailbox</span></button>
+      <div class="pc-p"><form class="pc" id="pcForm" data-to="{esc(email)}" data-ep="{esc(FORM_ENDPOINT)}">
+        <p class="pc-hd"><b>CELINE.FU</b><span class="zh">點單</span><span class="en">ORDER</span></p>
+        <p class="pc-no" aria-hidden="true"><span>TABLE 01</span><span id="pcDate">2026</span></p>
+        <fieldset class="pc-ts"><legend><span class="zh">想聊什麼（可以複選）</span><span class="en">What to talk about</span></legend>{tp}</fieldset>
+        <label class="pc-f"><span class="zh">備註</span><span class="en">Notes</span><textarea name="m" rows="3" required></textarea></label>
+        <label class="pc-f pc-in"><span class="zh">稱呼</span><span class="en">Name</span><input name="n" autocomplete="name" required></label>
+        <label class="pc-f pc-in"><span>Email</span><input name="e" type="email" autocomplete="email"></label>
+        <p class="pc-sum"><span class="zh">小計</span><span class="en">Subtotal</span><span class="pc-dots" aria-hidden="true"></span><b>$0</b></p>
+        <button class="pc-go" type="submit"><span class="zh">送出點單</span><span class="en">Place order</span></button>
         <p class="pc-ok" id="pcOk" aria-live="polite"></p>
-      </div>
-    </form>
+        <p class="pc-bc" aria-hidden="true"><i></i><span>THANK YOU · 謝謝光臨</span></p>
+      </form></div>
+    </div>
   </section>
 <style>
-.pc{{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:0;padding:26px;background:var(--card);border-radius:6px;
-  border:10px solid transparent;border-image:repeating-linear-gradient(-45deg,#d9534f 0 12px,transparent 12px 20px,#3d6fd6 20px 32px,transparent 32px 40px) 10;
-  box-shadow:0 1px 0 var(--line)}}
-.pc-l{{padding:6px 26px 6px 6px;border-right:1px dashed var(--rule);display:flex;flex-direction:column;justify-content:center}}
-.pc-msg{{margin:0;font-family:var(--serif);font-size:19px;line-height:1.9;color:var(--ink)}}
-.pc-sig{{margin:18px 0 0;align-self:flex-end;font-family:var(--serif);font-style:italic;color:#d9534f;font-size:20px}}
-.pc-r{{position:relative;padding:6px 6px 6px 26px;display:flex;flex-direction:column;gap:12px}}
-.pc-stamp{{position:absolute;top:0;right:0;width:74px;padding:8px 8px 4px;background:#f6d54a;display:flex;flex-direction:column;align-items:center;gap:2px;
-  outline:2px dotted #f6d54a;outline-offset:2px;transform:rotate(3deg)}}
-.pc-stamp img{{border-radius:50%}}.pc-stamp span{{font:600 9px/1 monospace;letter-spacing:.1em;color:#15140f}}
-.pc-pm{{position:absolute;top:22px;right:62px;width:70px;height:70px;border:2px solid var(--muted);border-radius:50%;display:flex;flex-direction:column;
-  align-items:center;justify-content:center;color:var(--muted);transform:rotate(-12deg);opacity:.75;pointer-events:none}}
-.pc-pm b{{font-size:16px}}.pc-pm span{{font:9px monospace;letter-spacing:.08em}}
-.pc-q{{margin:84px 0 0;font-size:14px;font-weight:600}}
-.pc-ts{{display:flex;flex-wrap:wrap;gap:8px}}
+.pc-w{{display:grid;grid-template-columns:1fr minmax(320px,400px);gap:56px;align-items:center}}
+.pc-msg{{margin:0;font-family:var(--serif);font-weight:900;font-size:clamp(22px,2.4vw,30px);line-height:1.6;color:var(--ink)}}
+.pc-sig{{margin:16px 0 0;font-family:"IBM Plex Mono",monospace;color:var(--gold-d);font-size:15px}}
+.pc-p{{filter:drop-shadow(0 14px 22px rgba(0,0,0,.18)) drop-shadow(0 0 1px rgba(0,0,0,.35));transform:rotate(1.2deg)}}
+.pc{{--pp:#fffdf7;position:relative;margin:0;padding:26px 26px 34px;background:var(--pp);color:#15140f;font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:13px;
+  
+  -webkit-mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/14px 100%;mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/14px 100%}}
+.pc-hd{{margin:0;display:flex;justify-content:center;align-items:baseline;gap:10px}}
+.pc-hd b{{font-family:"Archivo Black",sans-serif;font-size:22px;letter-spacing:.02em}}.pc-hd span{{font-size:12px;letter-spacing:.2em}}
+.pc-no{{display:flex;justify-content:space-between;margin:10px 0 0;padding-bottom:12px;border-bottom:1.5px dashed #15140f;font-size:11.5px;letter-spacing:.08em;color:#6b6556}}
+.pc-ts{{border:0;margin:0;padding:14px 0 10px;border-bottom:1.5px dashed #15140f}}
+.pc-ts legend{{padding:0;margin-bottom:8px;font-size:11.5px;color:#6b6556}}
+.pc-t{{position:relative;display:flex;align-items:center;gap:10px;padding:5px 0;cursor:pointer}}
 .pc-t input{{position:absolute;opacity:0;pointer-events:none}}
-.pc-t>span{{display:inline-block;padding:6px 13px;border:1px solid var(--rule);border-radius:999px;font-size:13px;cursor:pointer;user-select:none}}
-.pc-t input:checked+span{{background:var(--ink);color:var(--page);border-color:var(--ink)}}
-.pc-t input:focus-visible+span{{outline:2px solid var(--gold)}}
-.pc-f{{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--muted)}}
-.pc-f input,.pc-f textarea{{font:inherit;font-size:15px;color:var(--ink);background:transparent;border:0;border-bottom:1px solid var(--rule);padding:6px 2px;resize:vertical}}
-.pc-f input:focus,.pc-f textarea:focus{{outline:0;border-bottom-color:var(--gold)}}
-.pc-go{{align-self:flex-start;font:inherit;font-size:14px;font-weight:600;height:42px;padding:0 20px;border:0;border-radius:999px;background:#d9534f;color:#fff;cursor:pointer}}
-.pc-go:hover{{filter:brightness(1.07)}}
-.pc-ok{{margin:0;min-height:1.3em;font-size:13px;color:var(--good)}}
-@media (max-width:760px){{.pc{{grid-template-columns:1fr;padding:18px}}.pc-l{{border-right:0;border-bottom:1px dashed var(--rule);padding:0 0 18px}}.pc-r{{padding:18px 0 0}}
-  .pc-msg{{font-size:17px}}.pc-stamp{{top:14px}}.pc-pm{{top:34px}}}}
+.pc-box{{flex:none;width:14px;height:14px;border:1.5px solid #15140f;display:grid;place-items:center}}
+.pc-t input:checked~.pc-box{{background:#15140f}}.pc-t input:checked~.pc-box::after{{content:"";width:6px;height:6px;background:#e0ad3a}}
+.pc-t input:focus-visible~.pc-box{{outline:2px solid #e0ad3a;outline-offset:2px}}
+.pc-dots{{flex:1;min-width:16px;border-bottom:1.5px dotted #b9b2a2;transform:translateY(-3px)}}
+.pc-qty{{color:#b9b2a2}}.pc-t input:checked~.pc-qty{{color:#15140f;font-weight:600}}
+.pc-f{{display:flex;flex-direction:column;gap:4px;margin-top:12px;font-size:11.5px;color:#6b6556}}
+.pc-in{{flex-direction:row;align-items:baseline;gap:10px}}.pc-in>span{{flex:none;width:4.5em}}
+.pc-f input,.pc-f textarea{{font:inherit;font-size:14px;color:#15140f;background:transparent;border:0;border-bottom:1.5px solid #d9d2c2;padding:5px 2px;resize:vertical;width:100%}}
+.pc-f textarea{{border:1.5px solid #d9d2c2;padding:8px}}
+.pc-f input:focus,.pc-f textarea:focus{{outline:0;border-color:#15140f}}
+.pc-sum{{display:flex;align-items:baseline;gap:10px;margin:16px 0 0;padding-top:12px;border-top:1.5px dashed #15140f;font-weight:600}}
+.pc-sum b{{font-family:"Archivo Black",sans-serif;font-size:18px}}
+.pc-go{{display:block;width:100%;margin-top:16px;height:46px;font:600 14px/1 "IBM Plex Mono",monospace;letter-spacing:.12em;border:0;background:#15140f;color:#e0ad3a;cursor:pointer}}
+.pc-go:hover{{background:#2b2920}}
+.pc-ok{{margin:8px 0 0;min-height:1.3em;font-size:12px;color:#3f7a4f}}
+.pc-bc{{margin:6px 0 0;text-align:center;font-size:10.5px;letter-spacing:.14em;color:#6b6556}}
+.pc-bc i{{display:block;height:34px;margin:0 auto 6px;width:78%;
+  background:repeating-linear-gradient(90deg,#15140f 0 2px,transparent 2px 4px,#15140f 4px 5px,transparent 5px 8px,#15140f 8px 11px,transparent 11px 12px,#15140f 12px 13px,transparent 13px 17px)}}
+@media (max-width:820px){{.pc-w{{grid-template-columns:1fr;gap:26px}}.pc-p{{transform:none}}}}
 </style>
 <script>(function(){{
   var f=document.getElementById("pcForm"); if(!f) return;
+  var d=new Date(), dd=document.getElementById("pcDate"); if(dd) dd.textContent=d.getFullYear()+"."+("0"+(d.getMonth()+1)).slice(-2)+"."+("0"+d.getDate()).slice(-2);
   f.addEventListener("submit",function(ev){{
     ev.preventDefault();
     var zh=document.documentElement.dataset.lang!=="en";
     var t=[].map.call(f.querySelectorAll("input[name=t]:checked"),function(x){{return x.value;}});
     var n=f.n.value.trim(), m=f.m.value.trim(), e=f.e.value.trim();
-    var subj="[明信片] "+(t.length?t.join("、"):"打聲招呼")+" — "+n;
-    var body=m+"\\n\\n— "+n+(e?"\\n回信地址："+e:"")+"\\n（從 celine.fu 的明信片寄出）";
+    var subj="[約咖啡] "+(t.length?t.join("、"):"打聲招呼")+" — "+n;
+    var body=m+"\\n\\n— "+n+(e?"\\n回信地址："+e:"")+"\\n（從 celine.fu 的點單寄出）";
     var ok=document.getElementById("pcOk");
     if(f.dataset.ep){{
       fetch(f.dataset.ep,{{method:"POST",headers:{{"Accept":"application/json"}},body:new FormData(f)}})
-        .then(function(r){{ if(!r.ok) throw 0; ok.textContent=zh?"寄出去了，謝謝你！":"Sent. Thank you!"; f.reset(); }})
+        .then(function(r){{ if(!r.ok) throw 0; ok.textContent=zh?"收到點單了，謝謝你！":"Order received. Thank you!"; f.reset(); }})
         .catch(function(){{ location.href="mailto:"+f.dataset.to+"?subject="+encodeURIComponent(subj)+"&body="+encodeURIComponent(body); }});
       return;
     }}
@@ -221,40 +230,44 @@ def postcard_html(email, esc, up=""):
 
 # ── 關於我：一堆可以抓起來的貼紙 ───────────────────────────────
 # 每一張都有出處：補充資料 PDF 的「專長與能力」、作品集、畢冊那頁
-TRAITS = [
-    ("活動企劃", "Event planning", "#f6d54a", "pill"), ("拉贊助", "Sponsorship", "#f3c9b6", "dot"),
-    ("專案管理", "Project management", "#8fd3a8", "pill"), ("比價議價", "Negotiation", "#b9c8f5", "dot"),
-    ("寫程式", "Coding", "#c9b6f3", "pill"), ("做網站", "Building sites", "#8fd3a8", "pill"),
-    ("數據分析", "Data analysis", "#9fb8f0", "pill"), ("攝影", "Photography", "#f3c9b6", "dot"),
-    ("平面設計", "Graphic design", "#f6d54a", "dot"), ("行銷文案", "Copywriting", "#f2a0b8", "pill"),
-    ("跨領域", "Cross-disciplinary", "#f3c9b6", "dot"), ("AI 應用", "Applied AI", "#f2a0b8", "pill"),
-    ("音樂祭", "Music festivals", "#9fb8f0", "dot"), ("玻璃工藝", "Glass craft", "#d9f0e2", "dot"),
-    ("夜貓子", "Night owl", "#efe9f9", "dot"), ("免運獵人", "Free-shipping hunter", "#f6d54a", "dot"),
-    ("Threads 海巡", "Threads lurker", "#e8eef9", "dot"), ("經濟系", "Economics", "#f08a5d", "pill"),
+TRAITS = [  # (中文, English, 款式 c=奶油 g=金 k=黑, 大小 l/m/s)
+    ("活動企劃", "Event planning", "k", "l"), ("拉贊助", "Sponsorship", "g", "m"),
+    ("專案管理", "Project management", "c", "l"), ("比價議價", "Negotiation", "c", "m"),
+    ("寫程式", "Coding", "g", "l"), ("做網站", "Building sites", "c", "m"),
+    ("數據分析", "Data analysis", "k", "l"), ("攝影", "Photography", "c", "s"),
+    ("平面設計", "Graphic design", "c", "m"), ("行銷文案", "Copywriting", "g", "m"),
+    ("跨領域", "Cross-disciplinary", "c", "s"), ("AI 應用", "Applied AI", "k", "m"),
+    ("音樂祭", "Music festivals", "g", "s"), ("玻璃工藝", "Glass craft", "c", "s"),
+    ("夜貓子", "Night owl", "k", "s"), ("免運獵人", "Free-shipping hunter", "c", "s"),
+    ("Threads 海巡", "Threads lurker", "c", "s"), ("經濟系", "Economics", "g", "m"),
 ]
 
 
 def traits_html(bi):
     tags = "".join(
-        f'<span class="tr tr-{s}" style="--b:{c}">{bi({"zh": z, "en": e})}</span>' for z, e, c, s in TRAITS)
+        f'<span class="tr tr-{c} tr-{z2}"><i>{i + 1:02d}</i>{bi({"zh": z, "en": e})}</span>'
+        for i, (z, e, c, z2) in enumerate(TRAITS))
     return f"""
-    <div class="trs-w"><div class="trs" id="trs" aria-label="特質貼紙">{tags}</div>
-      <p class="trs-n"><button type="button" id="trsShake"><span class="zh">搖一搖</span><span class="en">Shake</span></button>
-      <span class="zh">貼紙可以抓起來丟。</span><span class="en">Grab a sticker and toss it.</span></p></div>
+    <div class="trs-w"><div class="trs" id="trs" aria-label="特質吊牌">{tags}</div>
+      <p class="trs-n"><button type="button" id="trsShake"><span class="zh">再倒一次</span><span class="en">Pour again</span></button>
+      <span class="zh">吊牌可以抓起來丟。</span><span class="en">Grab a tag and toss it.</span></p></div>
 <style>
 .trs-w{{grid-column:1/-1;margin-top:8px}}
-.trs{{position:relative;height:340px;border:1.5px solid var(--ink);border-radius:18px;overflow:hidden;touch-action:none;
-  background:var(--card) radial-gradient(circle,var(--rule) 1px,transparent 1.5px) 0 0/22px 22px}}
-.tr{{position:absolute;left:0;top:0;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:700;color:#15140f;
-  background:var(--b);cursor:grab;user-select:none;-webkit-user-select:none;box-shadow:0 2px 0 rgba(0,0,0,.18);will-change:transform;
+.trs{{position:relative;height:340px;border-radius:4px;overflow:hidden;touch-action:none;background-color:#15140f;
+  background-image:linear-gradient(rgba(224,173,58,.09) 1px,transparent 1px),linear-gradient(90deg,rgba(224,173,58,.09) 1px,transparent 1px);background-size:28px 28px}}
+.tr{{position:absolute;left:0;top:0;display:flex;align-items:center;gap:8px;padding:0 16px 0 30px;font-weight:700;white-space:nowrap;
+  clip-path:polygon(14px 0,100% 0,100% 100%,14px 100%,0 50%);cursor:grab;user-select:none;-webkit-user-select:none;will-change:transform;
   transition:transform .7s cubic-bezier(.3,1.25,.5,1)}}
-.tr.drag{{cursor:grabbing;transition:none;z-index:9;box-shadow:0 10px 22px rgba(0,0,0,.25)}}
-.tr-pill{{height:56px;padding:0 24px;border-radius:999px;font-size:18px;border:2px solid rgba(0,0,0,.55)}}
-.tr-dot{{width:104px;height:104px;padding:10px;border-radius:50%;font-size:16px;line-height:1.25;border:2px dashed rgba(0,0,0,.5)}}
+.tr::before{{content:"";position:absolute;left:13px;top:50%;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;background:#15140f}}
+.tr i{{font:500 10px/1 "IBM Plex Mono",monospace;font-style:normal;opacity:.55;letter-spacing:.04em}}
+.tr-c{{background:#f3efe6;color:#15140f}}.tr-g{{background:#e0ad3a;color:#15140f}}
+.tr-k{{background:#2e2b23;color:#f3efe6;box-shadow:inset 0 0 0 1.5px #e0ad3a}}.tr-k::before{{background:#15140f}}
+.tr-l{{height:52px;font-size:19px}}.tr-m{{height:44px;font-size:16px}}.tr-s{{height:36px;font-size:13.5px;padding-left:26px}}
+.tr.drag{{cursor:grabbing;transition:none;z-index:9;filter:drop-shadow(0 10px 14px rgba(0,0,0,.5))}}
 .trs-n{{display:flex;gap:12px;align-items:center;margin:10px 0 0;font-size:12.5px;color:var(--muted)}}
-.trs-n button{{font:inherit;font-size:12.5px;padding:4px 12px;border:1px solid var(--rule);border-radius:999px;background:transparent;color:var(--ink);cursor:pointer}}
-@media (max-width:620px){{.trs{{height:400px}}.tr-pill{{height:40px;font-size:14px;padding:0 15px}}.tr-dot{{width:70px;height:70px;font-size:12.5px}}}}
-html[data-lang=en] .tr-dot{{font-size:13px;line-height:1.15}}
+.trs-n button{{font:500 12px "IBM Plex Mono",monospace;padding:5px 12px;border:1px solid var(--ink);border-radius:0;background:transparent;color:var(--ink);cursor:pointer}}
+.trs-n button:hover{{background:var(--ink);color:var(--page)}}
+@media (max-width:620px){{.trs{{height:400px}}.tr-l{{height:44px;font-size:16px}}.tr-m{{height:38px;font-size:14px}}.tr-s{{height:32px;font-size:12.5px}}}}
 @media (prefers-reduced-motion:reduce){{.tr{{transition:none}}}}
 </style>
 <script>(function(){{
@@ -269,7 +282,7 @@ html[data-lang=en] .tr-dot{{font-size:13px;line-height:1.15}}
         for(var g=0;g<60;g++){{ var hit=put.some(function(p){{return x<p.x+p.w-12&&x+w-12>p.x&&y<p.y+p.h-12&&y+h-12>p.y;}}); if(!hit) break; y-=10; }}
         if(!best||y>best.y) best={{x:x,y:Math.max(0,y)}};
       }}
-      var r=(Math.random()-.5)*(el.classList.contains("tr-pill")?70:40);
+      var r=(Math.random()-.5)*50;
       put.push({{x:best.x,y:best.y,w:w,h:h}});
       var s={{el:el,x:best.x,y:best.y,r:r}}; st[els.indexOf(el)]=s;
       if(anim){{ el.style.transition="none"; el.style.transform="translate("+best.x+"px,"+(-h-40-Math.random()*200)+"px) rotate("+r+"deg)"; el.offsetWidth; el.style.transition=""; }}
@@ -325,32 +338,36 @@ def events_html(bi, esc):
         r0 = x["角色"].split(" · ")[0]
         stamp = {"zh": r0, "en": roles.get(x["角色"], r0).split(" · ")[0]}
         is_lead = any(k in x["角色"] for k in LEAD)
-        cards += (f'<li class="tk{" tk-lead" if is_lead else ""}"><div class="tk-s"><b>{esc(yr) or "—"}</b><span>{mo}</span></div>'
-                  f'<div class="tk-b"><p class="tk-n">{bi({"zh": nz, "en": ne})}</p>'
-                  + (f'<p class="tk-res">{bi({"zh": x["成果"], "en": en.get(x["id"], {}).get("r") or x["成果"]})}</p>' if x["成果"] else "")
-                  + f'<span class="tk-st">{bi(stamp)}</span></div></li>')
+        mm = (a[5:7] if len(a) >= 7 else "")
+        cards += (f'<li class="bd{" bd-lead" if is_lead else ""}"><span class="bd-slot" aria-hidden="true"></span>'
+                  f'<p class="bd-top"><b>STAFF</b><span>{esc(yr)}{"." + mm if mm else ""}</span></p>'
+                  f'<p class="bd-n">{bi({"zh": nz, "en": ne})}</p>'
+                  + (f'<p class="bd-res">{bi({"zh": x["成果"], "en": en.get(x["id"], {}).get("r") or x["成果"]})}</p>' if x["成果"] else "")
+                  + f'<p class="bd-r"><span>ROLE</span>{bi(stamp)}</p></li>')
     return f"""
   <section class="blk" id="events">
     <div class="bh"><h2><span class="zh">辦過的活動</span><span class="en">Events I've worked on</span></h2>
       <p class="bn"><span class="zh">精選 {len(evs)} 場，其中 {lead} 場是我當幹部或帶頭的。</span>
         <span class="en">{len(evs)} picks; on {lead} of them I was a lead or officer.</span></p></div>
-    <ul class="tks">{cards}</ul>
+    <ul class="bds">{cards}</ul>
   </section>
 <style>
-.tks{{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}}
-.tk{{position:relative;display:grid;grid-template-columns:96px 1fr;min-height:118px;background:var(--card);border:1.5px solid var(--ink);border-radius:14px;
-  box-shadow:0 3px 0 var(--rule)}}
-.tk::before,.tk::after{{content:"";position:absolute;left:84px;width:24px;height:24px;border-radius:50%;background:var(--page);border:1.5px solid var(--ink)}}
-.tk::before{{top:-13px;clip-path:inset(50% 0 0 0)}}.tk::after{{bottom:-13px;clip-path:inset(0 0 50% 0)}}
-.tk-s{{display:flex;flex-direction:column;align-items:center;justify-content:center;border-right:2px dashed var(--rule);padding:10px 6px}}
-.tk-s b{{font-size:30px;line-height:1;font-weight:800;letter-spacing:-.02em}}.tk-s span{{margin-top:6px;font-size:12px;letter-spacing:.16em;color:var(--muted)}}
-.tk-b{{position:relative;padding:18px 18px 46px 22px}}
-.tk-n{{margin:0;font-weight:700;font-size:16.5px;line-height:1.45}}
-.tk-res{{margin:6px 0 0;font-size:13px;color:var(--ink-2)}}
-.tk-st{{position:absolute;right:14px;bottom:12px;padding:3px 12px;border:2px solid #e0714f;border-radius:6px;color:#e0714f;font-weight:700;font-size:13.5px;
-  transform:rotate(-6deg);background:var(--card)}}
-.tk:not(.tk-lead) .tk-st{{border-color:var(--muted);color:var(--muted)}}
-@media (max-width:760px){{.tks{{grid-template-columns:1fr}}.tk{{grid-template-columns:84px 1fr}}.tk::before,.tk::after{{left:72px}}.tk-s b{{font-size:26px}}}}
+.bds{{list-style:none;margin:0;padding:8px 0 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:26px 18px}}
+.bd{{position:relative;display:flex;flex-direction:column;padding:0 0 14px;background:var(--card);border:1.5px solid var(--ink);border-radius:12px;overflow:hidden;
+  transform:rotate(var(--tilt,0deg));transition:transform .25s}}
+.bd:nth-child(3n+1){{--tilt:-1.2deg}}.bd:nth-child(3n+2){{--tilt:.8deg}}.bd:hover{{--tilt:0deg;transform:translateY(-3px)}}
+.bd-slot{{position:absolute;top:9px;left:50%;width:30px;height:7px;margin-left:-15px;border-radius:4px;background:var(--page);box-shadow:inset 0 0 0 1.5px var(--ink);z-index:1}}
+.bd-top{{display:flex;justify-content:space-between;align-items:flex-end;margin:0;padding:26px 14px 10px;background:#15140f;color:#f3efe6}}
+.bd-top b{{font-family:"Archivo Black",sans-serif;font-size:20px;letter-spacing:.04em;line-height:1}}
+.bd-top span{{font:500 12px/1 "IBM Plex Mono",monospace;opacity:.8}}
+.bd-lead .bd-top{{background:#e0ad3a;color:#15140f}}
+.bd-n{{margin:14px 14px 0;font-family:var(--serif);font-weight:900;font-size:16.5px;line-height:1.45;color:var(--ink)}}
+.bd-res{{margin:6px 14px 0;font-size:12.5px;color:var(--muted)}}
+.bd-r{{margin:auto 14px 0;padding-top:12px;display:flex;flex-direction:column;gap:3px;font-weight:700;font-size:14px;color:var(--ink)}}
+.bd-r>span{{font:500 10px/1 "IBM Plex Mono",monospace;letter-spacing:.14em;color:var(--muted)}}
+.bd-n+.bd-r,.bd-res+.bd-r{{border-top:1px dashed var(--rule);margin-top:14px}}
+@media (max-width:1000px){{.bds{{grid-template-columns:repeat(3,minmax(0,1fr))}}}}
+@media (max-width:760px){{.bds{{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 12px}}.bd-top b{{font-size:16px}}.bd-n{{font-size:15px}}.bd-r{{font-size:13px}}}}
 </style>"""
 
 
