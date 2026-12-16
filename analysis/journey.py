@@ -14,16 +14,17 @@ PRIV = Path("C:/Users/user/Desktop/工作/9私/履歷")
 XLSX = PRIV / "作品總表.xlsx"
 FORM_ENDPOINT = ""  # 空字串＝用 mailto
 
-KINDS = [  # 類別、英文、點的顏色
-    ("學業", "Education", "#8a5a2b"),
-    ("獲獎與競賽", "Awards", "#e0ad3a"),
-    ("活動與社團", "Clubs and events", "#5b8def"),
-    ("志工與服務", "Volunteering", "#4caf7a"),
-    ("寫作與編輯", "Writing", "#c46ad6"),
-    ("設計與攝影", "Design and photo", "#e0714f"),
+KINDS = [  # 總表的類別、網頁上顯示的中文、英文、顏色
+    ("學業", "學業", "Education", "#c9a46a"),
+    ("獲獎與競賽", "比賽與獲獎", "Competitions", "#e0ad3a"),
+    ("活動與社團", "社團與活動", "Clubs and events", "#8fa7d6"),
+    ("志工與服務", "志工", "Volunteering", "#8fbf9f"),
+    ("寫作與編輯", "寫作", "Writing", "#c49ad1"),
+    ("設計與攝影", "設計與攝影", "Design and photo", "#d98f6f"),
 ]
-KIND_EN = {k: e for k, e, _ in KINDS}
-KIND_C = {k: c for k, _, c in KINDS}
+KIND_ZH = {k: z for k, z, _, _ in KINDS}
+KIND_EN = {k: e for k, _, e, _ in KINDS}
+KIND_C = {k: c for k, _, _, c in KINDS}
 
 def _rows():
     from openpyxl import load_workbook
@@ -59,11 +60,13 @@ def journey_html(bi, esc):
         groups.append(("", undated))
 
     chips = [f'<button type="button" class="jy-c on" data-k="all"><span class="zh">全部</span><span class="en">All</span><i>{len(items)}</i></button>']
-    for k, ke, c in KINDS:
+    bar = ""
+    for k, kz, ke, c in KINDS:
         n = sum(1 for i in items if i["k"] == k)
         if n:
             chips.append(f'<button type="button" class="jy-c" data-k="{k}" style="--c:{c}">'
-                         f'<span class="zh">{k}</span><span class="en">{ke}</span><i>{n}</i></button>')
+                         f'<span class="zh">{kz}</span><span class="en">{ke}</span><i>{n}</i></button>')
+            bar += f'<i style="--c:{c};flex:{n}" title="{kz} {n}"></i>'
 
     def li(i):
         sub = (f'<span class="jy-r"> — {bi(i["r"])}</span>' if i["r"] else "")
@@ -73,7 +76,7 @@ def journey_html(bi, esc):
                 (" " if i["d"] else "") + f'<b>{bi(i["res"])}</b>' if i["res"] else "") + "</small>"
         return (f'<li data-k="{i["k"]}" style="--c:{KIND_C[i["k"]]}"><span class="jy-dot" aria-hidden="true"></span>'
                 f'<div><p class="jy-n">{bi(i["n"])}{sub}</p>'
-                f'<p class="jy-m">{esc(i["per"])}<span class="jy-k"><span class="zh">{i["k"]}</span><span class="en">{KIND_EN[i["k"]]}</span></span></p>'
+                f'<p class="jy-m">{esc(i["per"])}<span class="jy-k"><span class="zh">{KIND_ZH[i["k"]]}</span><span class="en">{KIND_EN[i["k"]]}</span></span></p>'
                 f'{more}</div></li>')
 
     body = "".join(
@@ -82,23 +85,50 @@ def journey_html(bi, esc):
 
     return f"""
     <details class="jy-w">
-      <summary><h3 class="exs-h"><span class="zh">大學時期</span><span class="en">At university</span></h3>
-        <span class="jy-s"><span class="zh">社團、競賽、志工 {len(items)} 筆</span><span class="en">{len(items)} clubs, competitions and volunteer roles</span>
-        <b class="jy-o"><span class="zh">展開</span><span class="en">Show</span></b><b class="jy-x"><span class="zh">收起</span><span class="en">Hide</span></b></span></summary>
-      <div class="jy-cs" role="group" aria-label="篩選">{"".join(chips)}</div>
-      <div class="jy">{body}</div>
+      <summary>
+        <span class="jy-hd">
+          <span class="jy-kk">NTHU · 2021 — 2025</span>
+          <h3 class="jy-t"><span class="zh">課堂之外</span><span class="en">Outside the classroom</span></h3>
+          <span class="jy-sub"><span class="zh">四年裡的社團、比賽和志工，一共 {len(items)} 件。</span><span class="en">Clubs, competitions and volunteering over four years: {len(items)} in all.</span></span>
+          <span class="jy-bar" aria-hidden="true">{bar}</span>
+        </span>
+        <span class="jy-tog" aria-hidden="true"></span>
+        <span class="sr"><span class="zh">展開或收起</span><span class="en">Show or hide</span></span>
+      </summary>
+      <div class="jy-body">
+        <div class="jy-cs" role="group" aria-label="篩選">{"".join(chips)}</div>
+        <div class="jy">{body}</div>
+      </div>
     </details>
 <style>
-.jy-cs{{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 22px}}
-.jy-c{{font:inherit;font-size:13px;display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 13px;border-radius:999px;
-  border:1px solid #4a463c;background:transparent;color:var(--cream);cursor:pointer}}
-.jy-c::before{{content:"";width:7px;height:7px;border-radius:50%;background:var(--c,var(--gold))}}
+.jy-w>summary{{list-style:none;cursor:pointer;display:grid;grid-template-columns:1fr auto;align-items:center;gap:24px;padding:26px 0}}
+.jy-w>summary::-webkit-details-marker{{display:none}}
+.jy-hd{{display:flex;flex-direction:column;gap:8px;min-width:0}}
+.jy-kk{{font:500 11.5px/1 "IBM Plex Mono",monospace;letter-spacing:.16em;color:var(--gold)}}
+.jy-t{{margin:0;font-family:var(--serif);font-weight:900;font-size:clamp(24px,2.6vw,32px);line-height:1.2;color:var(--cream)}}
+.jy-sub{{font-size:14px;color:var(--dim)}}
+.jy-bar{{display:flex;gap:3px;height:6px;max-width:420px;margin-top:6px}}
+.jy-bar i{{display:block;background:var(--c);border-radius:1px;transform-origin:left;transition:transform .9s cubic-bezier(.2,.8,.2,1)}}
+.mo .jy-w:not(.mo-in) .jy-bar i{{transform:scaleX(0)}}
+.jy-tog{{position:relative;flex:none;width:48px;height:48px;border:1px solid #5a5446;border-radius:50%;transition:background .25s,border-color .25s,transform .35s cubic-bezier(.3,1.4,.5,1)}}
+.jy-tog::before,.jy-tog::after{{content:"";position:absolute;left:50%;top:50%;width:16px;height:1.5px;margin:-.75px 0 0 -8px;background:var(--cream)}}
+.jy-tog::after{{transform:rotate(90deg)}}
+.jy-w>summary:hover .jy-tog{{border-color:var(--gold);background:rgba(224,173,58,.12)}}
+.jy-w[open] .jy-tog{{transform:rotate(45deg);border-color:var(--gold)}}
+.jy-w>summary:focus-visible{{outline:2px solid var(--gold);outline-offset:6px}}
+.sr{{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}
+.jy-w[open] .jy-body{{animation:jyIn .5s cubic-bezier(.2,.8,.2,1)}}
+@keyframes jyIn{{from{{opacity:0;transform:translateY(-8px)}}}}
+.jy-cs{{display:flex;flex-wrap:wrap;gap:4px 22px;margin:0 0 8px;padding:14px 0;border-top:1px solid #3a372f;border-bottom:1px solid #3a372f}}
+.jy-c{{font:inherit;font-size:13.5px;display:inline-flex;align-items:baseline;gap:7px;padding:4px 0;border:0;border-bottom:1.5px solid transparent;background:none;color:var(--dim);cursor:pointer;transition:color .2s,border-color .2s}}
+.jy-c::before{{content:"";align-self:center;width:6px;height:6px;border-radius:50%;background:var(--c,var(--gold))}}
 .jy-c[data-k=all]::before{{display:none}}
-.jy-c i{{font-style:normal;font-size:11px;color:var(--dim)}}
-.jy-c.on{{background:var(--cream);color:#15140f;border-color:var(--cream)}}.jy-c.on i{{color:#6b665a}}
-.jy-g{{display:grid;grid-template-columns:110px 1fr;gap:18px;padding:18px 0;border-top:1px solid #3a372f}}
+.jy-c i{{font:500 10.5px "IBM Plex Mono",monospace;font-style:normal;color:#7d776a}}
+.jy-c:hover{{color:var(--cream)}}
+.jy-c.on{{color:var(--cream);border-bottom-color:var(--c,var(--gold))}}.jy-c.on i{{color:var(--gold)}}
+.jy-g{{display:grid;grid-template-columns:110px 1fr;gap:18px;padding:22px 0;border-top:1px solid #2c2a23}}.jy-g:first-child{{border-top:0}}
 .jy-g[hidden]{{display:none}}
-.jy-y{{margin:0;font-family:var(--serif);font-size:34px;font-weight:700;line-height:1;color:var(--cream)}}
+.jy-y{{margin:0;font-family:"Archivo Black",sans-serif;font-size:30px;line-height:1;color:transparent;-webkit-text-stroke:1px var(--gold)}}
 .jy-y .zh,.jy-y .en{{font-size:16px}}
 .jy ul{{list-style:none;margin:0;padding:0;display:grid;gap:14px}}
 .jy li{{display:grid;grid-template-columns:10px 1fr;gap:12px}}.jy li[hidden]{{display:none}}
@@ -106,15 +136,7 @@ def journey_html(bi, esc):
 .jy-n{{margin:0;font-weight:600;color:var(--cream);line-height:1.5}}.jy-r{{font-weight:400;color:var(--dim)}}
 .jy-m{{margin:2px 0 0;font-size:12.5px;color:var(--dim);display:flex;gap:10px}}.jy-k{{color:var(--c)}}
 .jy-d{{display:block;margin-top:4px;font-size:13px;line-height:1.65;color:#cfc9bb}}.jy-d b{{color:var(--gold);font-weight:500}}
-.jy-w>summary{{list-style:none;cursor:pointer;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px;padding:14px 0;border-top:1px solid #3a372f;border-bottom:1px solid #3a372f}}
-.jy-w>summary::-webkit-details-marker{{display:none}}
-.jy-w>summary .exs-h{{margin:0}}
-.jy-s{{display:flex;align-items:baseline;gap:14px;font-size:13.5px;color:var(--dim)}}
-.jy-s b{{font-weight:600;color:var(--gold);font-size:13.5px}}.jy-s b::after{{content:" ↓"}}.jy-x::after{{content:" ↑"!important}}
-.jy-x,.jy-w[open] .jy-o{{display:none}}.jy-w[open] .jy-x{{display:inline}}
-.jy-w>summary:hover b{{text-decoration:underline}}
-.jy-w[open]>summary{{border-bottom:0;margin-bottom:6px}}
-@media (max-width:620px){{.jy-g{{grid-template-columns:1fr;gap:10px}}.jy-y{{font-size:28px}}}}
+@media (max-width:620px){{.jy-g{{grid-template-columns:1fr;gap:10px}}.jy-y{{font-size:26px}}.jy-w>summary{{gap:14px;padding:20px 0}}.jy-tog{{width:40px;height:40px}}}}
 </style>
 <script>(function(){{
   var cs=document.querySelectorAll(".jy-c");

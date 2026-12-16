@@ -1562,7 +1562,7 @@ body:has(.hx,.cx) .prog{background:var(--gold)}
 .fc.rv.in:hover{transform:translate(-5px,-5px);box-shadow:7px 7px 0 var(--ink);border-color:var(--ink)}
 .fc .kicker{color:var(--gold-d)}
 .dk{background:var(--night);color:var(--cream);margin-top:110px;padding:96px 0 104px}
-.dk.jy-panel{margin:26px 0 0;padding:6px 26px 10px;border-radius:6px}.dk.jy-panel .jy-w>summary{border-top:0}.dk.jy-panel .jy-w:not([open])>summary{border-bottom:0}
+.dk.jy-panel{margin:34px 0 0;padding:4px 32px 8px;border-radius:6px}
 .dk .bh h2{color:var(--cream);font-size:clamp(28px,3.4vw,40px);font-weight:900;margin:0}
 .dk-en{font:15px/1 "Archivo Black",sans-serif;color:var(--gold);letter-spacing:.06em;margin:10px 0 0}
 .tlw{position:relative;margin-top:44px;padding-left:46px}
