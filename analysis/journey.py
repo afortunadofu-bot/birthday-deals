@@ -151,8 +151,9 @@ def journey_html(bi, esc):
 }})();</script>"""
 
 
-TOPICS = [("工作機會", "A job opportunity"), ("接案", "Freelance work"), ("合作", "Working together"),
-          ("演講或分享", "A talk or workshop"), ("約咖啡聊聊", "A coffee chat"), ("其他想法", "Something else")]
+TOPICS = [("工作機會", "A job opportunity"), ("接案", "Freelance work"), ("找我辦活動", "Running an event"),
+          ("找我當顧問", "Advising"), ("合作", "Working together"), ("演講或分享", "A talk or workshop"),
+          ("約咖啡聊聊", "A coffee chat"), ("其他想法", "Something else")]
 
 
 def postcard_html(email, esc, up=""):
@@ -165,13 +166,16 @@ def postcard_html(email, esc, up=""):
         <p class="pc-hd"><b>CELINE.FU</b><span class="zh">點單</span><span class="en">ORDER</span></p>
         <p class="pc-no" aria-hidden="true"><span>TABLE 01</span><span id="pcDate">2026</span></p>
         <fieldset class="pc-ts"><legend><span class="zh">想聊什麼（可以複選）</span><span class="en">What to talk about</span></legend>{tp}</fieldset>
+        <p class="pc-tip"><span class="zh">先勾一項，下面就會出現留言欄。</span><span class="en">Tick one and the note fields appear.</span></p>
+        <div class="pc-more" id="pcMore">
         <label class="pc-f"><span class="zh">備註</span><span class="en">Notes</span><textarea name="m" rows="2" required></textarea></label>
         <label class="pc-f pc-in"><span class="zh">稱呼</span><span class="en">Name</span><input name="n" autocomplete="name" required></label>
         <label class="pc-f pc-in"><span>Email</span><input name="e" type="email" autocomplete="email"></label>
         <p class="pc-sum"><span class="zh">小計</span><span class="en">Subtotal</span><span class="pc-dots" aria-hidden="true"></span><b>$0</b></p>
         <button class="pc-go" type="submit"><span class="zh">送出點單</span><span class="en">Place order</span></button>
+        </div>
         <p class="pc-ok" id="pcOk" aria-live="polite"></p>
-        <p class="pc-bc" aria-hidden="true"><i></i><span>THANK YOU · 謝謝光臨</span></p>
+        <p class="pc-bc" aria-hidden="true"><i></i><span>THANK YOU · 謝謝光臨</span><em class="pc-bye">In case I don't see you, good afternoon, good evening, and good night.</em></p>
       </form></div>
   </div>
 <style>
@@ -208,6 +212,11 @@ def postcard_html(email, esc, up=""):
 .pc-bc i{{display:block;height:34px;margin:0 auto 6px;width:78%;
   background:repeating-linear-gradient(90deg,#15140f 0 2px,transparent 2px 4px,#15140f 4px 5px,transparent 5px 8px,#15140f 8px 11px,transparent 11px 12px,#15140f 12px 13px,transparent 13px 17px)}}
 .pc-w{{display:block}}
+.pc-more{{max-height:0;overflow:hidden;opacity:0;visibility:hidden;transition:max-height .5s ease,opacity .35s,visibility 0s .5s}}
+.pc.has .pc-more{{max-height:640px;opacity:1;visibility:visible;transition:max-height .5s ease,opacity .35s}}
+.pc.has .pc-tip{{display:none}}
+.pc-tip{{margin:12px 0 0;font-size:12px;color:#6b6556;text-align:center}}
+.pc-bye{{display:block;margin-top:6px;font-style:italic;font-size:11px;letter-spacing:0;text-transform:none;color:#6b6556}}
 @media (max-width:820px){{.pc-p{{transform:none}}}}
 /* 手機：點單壓短，選項排兩欄、拿掉桌號和條碼 */
 @media (max-width:620px){{.pc{{padding:18px 16px 26px}}.pc-no,.pc-bc i{{display:none}}.pc-hd b{{font-size:19px}}
@@ -217,6 +226,7 @@ def postcard_html(email, esc, up=""):
 </style>
 <script>(function(){{
   var f=document.getElementById("pcForm"); if(!f) return;
+  f.addEventListener("change",function(){{ f.classList.toggle("has", !!f.querySelector("input[name=t]:checked")); }});
   var d=new Date(), dd=document.getElementById("pcDate"); if(dd) dd.textContent=d.getFullYear()+"."+("0"+(d.getMonth()+1)).slice(-2)+"."+("0"+d.getDate()).slice(-2);
   f.addEventListener("submit",function(ev){{
     ev.preventDefault();
@@ -260,7 +270,8 @@ def traits_html(bi):
     return f"""
     <div class="trs-w"><div class="trs" id="trs" aria-label="特質吊牌">{tags}</div>
       <p class="trs-n"><button type="button" id="trsShake"><span class="zh">再倒一次</span><span class="en">Pour again</span></button>
-      <span class="zh">抓起來丟，或點一下。</span><span class="en">Grab and toss one, or tap it.</span></p></div>
+      <span class="zh">點一下碰在一起的同色吊牌就會消掉，消掉的會記在下面。也可以抓起來丟。</span><span class="en">Tap a tag touching others of the same colour to clear them. Cleared ones are listed below. You can also throw them.</span></p>
+      <p class="trs-got" id="trsGot" aria-live="polite"></p></div>
 <style>
 .trs-w{{grid-column:1/-1;margin-top:8px}}
 .trs{{position:relative;height:300px;transition:height .4s;border-radius:4px;overflow:hidden;touch-action:pan-y;background-color:#15140f;
@@ -276,6 +287,12 @@ def traits_html(bi):
 .trs-n{{display:flex;gap:12px;align-items:center;margin:10px 0 0;font-size:12.5px;color:var(--muted)}}
 .trs-n button{{font:500 12px "IBM Plex Mono",monospace;padding:5px 12px;border:1px solid var(--ink);border-radius:0;background:transparent;color:var(--ink);cursor:pointer}}
 .trs-n button:hover{{background:var(--ink);color:var(--page)}}
+.tr.pop{{transition:transform .32s cubic-bezier(.5,-.6,.6,1),opacity .32s;opacity:0;pointer-events:none}}
+.trs-got{{margin:10px 0 0;font-size:13.5px;line-height:1.9;color:var(--ink-2);min-height:1.9em}}
+.trs-got b{{color:var(--gold-d);font-weight:700;margin-right:6px}}
+.trs-got span.t{{display:inline-block;margin:0 6px 4px 0;padding:1px 9px;border:1px solid var(--line);border-radius:999px;font-size:12.5px}}
+.trs-boom{{position:absolute;pointer-events:none;font:800 15px var(--sans);color:#e0ad3a;animation:trsUp .8s ease-out forwards;z-index:10}}
+@keyframes trsUp{{to{{transform:translateY(-34px);opacity:0}}}}
 @media (max-width:620px){{.trs{{height:300px}}.tr{{gap:5px;padding:0 10px 0 22px;clip-path:polygon(10px 0,100% 0,100% 100%,10px 100%,0 50%)}}.tr::before{{left:9px;width:6px;height:6px;margin-top:-3px}}.tr i{{font-size:8.5px}}.tr-l{{height:34px;font-size:14px}}.tr-m{{height:30px;font-size:12.5px}}.tr-s{{height:26px;font-size:11.5px;padding-left:20px}}}}
 </style>
 <script>(function(){{
@@ -288,7 +305,7 @@ def traits_html(bi):
     els.forEach(function(el){{ var w=el.offsetWidth; rh=Math.max(rh,el.offsetHeight); if(rw+w+pad>W){{ rows++; rw=pad; }} rw+=w+gap; }});
     H=Math.round(pad*2+rows*(rh+(nar?3:6))+(nar?36:60)); box.style.height=H+"px";
   }}
-  function body(el){{ return {{el:el,w:el.offsetWidth,h:el.offsetHeight,x:0,y:0,vx:0,vy:0,r:0,rest:(Math.random()-.5)*5}}; }}
+  function body(el){{ return {{el:el,w:el.offsetWidth,h:el.offsetHeight,x:0,y:0,vx:0,vy:0,r:0,rest:(Math.random()-.5)*4,c:(" "+el.className+" ").match(/ tr-([cgk]) /)[1]}}; }}
   function draw(b){{ b.el.style.transform="translate3d("+b.x.toFixed(1)+"px,"+b.y.toFixed(1)+"px,0) rotate("+b.r.toFixed(2)+"deg)"; }}
   function tidy(){{
     // 不動的版本：從底部一層層排好
@@ -296,7 +313,7 @@ def traits_html(bi):
     order.forEach(function(b){{ if(x+b.w+pad>W){{ x=pad; y-=rowH+6; rowH=0; }} b.x=x; b.y=y-b.h; b.r=b.rest; rowH=Math.max(rowH,b.h); x+=b.w+gap; draw(b); }});
   }}
   function pour(){{
-    B.forEach(function(b,i){{ b.x=16+Math.random()*Math.max(1,W-b.w-32); b.y=-b.h-40-i*38-Math.random()*30; b.vx=(Math.random()-.5)*160; b.vy=0; b.r=(Math.random()-.5)*40; draw(b); }});
+    B.forEach(function(b,i){{ b.x=16+Math.random()*Math.max(1,W-b.w-32); b.y=-b.h-40-i*38-Math.random()*30; b.vx=(Math.random()-.5)*160; b.vy=0; b.r=(Math.random()-.5)*16; draw(b); }});
     go();
   }}
   function go(){{ if(!raf&&!still){{ last=0; raf=requestAnimationFrame(tick); }} }}
@@ -331,24 +348,48 @@ def traits_html(bi):
       }}
     }}
     B.forEach(function(b){{
-      var target=b===drag?Math.max(-28,Math.min(28,b.vx*.03)):(Math.abs(b.vy)>30||Math.abs(b.vx)>30?Math.max(-20,Math.min(20,b.vx*.02))+b.r*.0:b.rest);
+      var target=b===drag?Math.max(-12,Math.min(12,b.vx*.02)):(Math.abs(b.vy)>30||Math.abs(b.vx)>30?Math.max(-10,Math.min(10,b.vx*.015)):b.rest);
       b.r+=(target-b.r)*(b===drag?.25:.12);
       if(b!==drag&&(Math.abs(b.vx)>4||Math.abs(b.vy)>4||Math.abs(target-b.r)>.2)) moving=true;
       if(b!==drag&&Math.abs(b.vx)<4) b.vx=0;
       draw(b);
     }});
+    // 疊太高、有吊牌卡在框外：滑回整齊排好的位置，全部看得到
+    if(!moving&&!drag&&B.length&&Math.min.apply(null,B.map(function(b){{return b.y;}}))<0){{
+      B.forEach(function(b){{ b.el.style.transition="transform .55s cubic-bezier(.3,1.3,.5,1)"; }}); tidy();
+      setTimeout(function(){{ B.forEach(function(b){{ b.el.style.transition=""; }}); }},600);
+    }}
     raf=moving?requestAnimationFrame(tick):0;
   }}
-  function init(){{ size(); B=els.map(body); tidy(); }}
+  var ALL=[], got=[], gotEl=document.getElementById("trsGot"), zhOn=function(){{return document.documentElement.dataset.lang!=="en";}};
+  function init(){{ size(); ALL=els.map(body); B=ALL.slice(); tidy(); }}
+  function revive(){{ size(); got=[]; listGot(); B=ALL.slice(); B.forEach(function(b){{ b.el.classList.remove("pop"); b.el.style.opacity=""; }}); }}
+  function name(b){{ var z=b.el.querySelector(".zh"), e=b.el.querySelector(".en"); return [z?z.textContent:"", e?e.textContent:""]; }}
+  function listGot(){{
+    if(!gotEl) return; if(!got.length){{ gotEl.innerHTML=""; return; }}
+    var done=got.length===ALL.length;
+    gotEl.innerHTML='<b><span class="zh">'+(done?"全部消完了！":"已消掉 "+got.length+" / "+ALL.length)+'</span><span class="en">'+(done?"All cleared!":"Cleared "+got.length+" / "+ALL.length)+'</span></b>'+
+      got.map(function(n){{ return '<span class="t"><span class="zh">'+n[0]+'</span><span class="en">'+n[1]+'</span></span>'; }}).join("");
+  }}
+  function touch(a,b){{ var t=8; return a.x<b.x+b.w+t&&b.x<a.x+a.w+t&&a.y<b.y+b.h+t&&b.y<a.y+a.h+t; }}
+  function group(s){{ var g=[s], q=[s]; while(q.length){{ var x=q.pop(); B.forEach(function(o){{ if(o.c===s.c&&g.indexOf(o)<0&&touch(x,o)){{ g.push(o); q.push(o); }} }}); }} return g; }}
+  function pop(s){{
+    var g=group(s);
+    if(g.length<2){{ s.vy=-620-Math.random()*200; s.vx=(Math.random()-.5)*240; go(); return; }}
+    g.forEach(function(b){{ b.el.classList.add("pop"); b.el.style.transform+=" scale(1.4)"; got.push(name(b)); }});
+    B=B.filter(function(b){{ return g.indexOf(b)<0; }});
+    var f=document.createElement("span"); f.className="trs-boom"; f.textContent="+"+g.length*(g.length-1)*10; f.style.left=(s.x+s.w/2)+"px"; f.style.top=s.y+"px"; box.appendChild(f); setTimeout(function(){{ f.remove(); }},900);
+    listGot(); go();
+  }}
   init();
   new IntersectionObserver(function(es,o){{ if(es[0].isIntersecting&&!seen){{ seen=true; o.disconnect(); if(!still) pour(); }} }},{{threshold:.3}}).observe(box);
-  document.getElementById("trsShake").addEventListener("click",function(){{ if(still) tidy(); else pour(); }});
+  document.getElementById("trsShake").addEventListener("click",function(){{ revive(); if(still) tidy(); else pour(); }});
   var rz=0; addEventListener("resize",function(){{ clearTimeout(rz); rz=setTimeout(function(){{ if(box.clientWidth!==W){{ size(); B.forEach(function(b){{ b.x=Math.min(b.x,W-b.w); }}); still?tidy():go(); }} }},200); }});
   // 拖曳：手指／滑鼠跟著走，放開時帶著最後的速度飛出去
   var ox=0, oy=0, hist=[], downAt=0, moved=0;
   box.addEventListener("pointerdown",function(e){{
-    var el=e.target.closest(".tr"); if(!el||still) return; e.preventDefault();
-    drag=B[els.indexOf(el)]; el.classList.add("drag"); el.setPointerCapture(e.pointerId);
+    var el=e.target.closest(".tr"); if(!el) return; if(still){{ var sb=ALL[els.indexOf(el)]; if(B.indexOf(sb)>=0) pop(sb); return; }} e.preventDefault();
+    drag=ALL[els.indexOf(el)]; if(B.indexOf(drag)<0){{ drag=null; return; }} el.classList.add("drag"); el.setPointerCapture(e.pointerId);
     var r=box.getBoundingClientRect(); ox=e.clientX-r.left-drag.x; oy=e.clientY-r.top-drag.y;
     hist=[[e.timeStamp,e.clientX,e.clientY]]; downAt=e.timeStamp; moved=0; drag.vx=drag.vy=0; go();
   }});
@@ -363,7 +404,7 @@ def traits_html(bi):
   function up(e){{
     if(!drag) return; var b=drag; drag=null; b.el.classList.remove("drag");
     if(e&&e.timeStamp-hist[hist.length-1][0]>80){{ b.vx=0; b.vy=0; }}
-    if(moved<4){{ b.vy=-620-Math.random()*200; b.vx=(Math.random()-.5)*240; }}
+    if(moved<4){{ b.vx=0; b.vy=0; pop(b); return; }}
     b.vx=Math.max(-2600,Math.min(2600,b.vx)); b.vy=Math.max(-2600,Math.min(2600,b.vy)); go();
   }}
   box.addEventListener("pointerup",up); box.addEventListener("pointercancel",up); box.addEventListener("lostpointercapture",up);
@@ -371,7 +412,7 @@ def traits_html(bi):
 
 
 # ── 辦過的活動：票根卡片 ──────────────────────────────────────
-EVENTS = ["act-meichu", "act-meichu-run", "act-techart", "act-play", "act-playweek", "act-camp", "act-econnight",
+EVENTS = ["act-meichu", "act-meichu-run", "act-techart", "act-dino", "act-gradsong", "hs-grad", "hs-mv", "act-play", "act-playweek", "act-camp", "act-econnight",
           "act-camp4", "club-lanyang", "vol-charlie", "vol-permaculture", "vol-fengshen", "vol-nuit", "act-illinois"]
 EVENT_NAME = {"club-lanyang": ("蘭陽校友會「蘭陽周」", "Lanyang Week, Yilan alumni association")}
 LEAD = ("總召", "召集人", "主要策劃", "統籌", "長", "活動策畫", "籌辦")
@@ -404,6 +445,7 @@ def events_html(bi, esc):
     <div class="bh"><h2><span class="zh">辦過的活動</span><span class="en">Events I've worked on</span></h2>
       <p class="bn"><span class="zh">精選 {len(evs)} 場，其中 {lead} 場是我當幹部或帶頭的。</span>
         <span class="en">{len(evs)} picks; on {lead} of them I was a lead or officer.</span></p></div>
+    <p class="swipe-h" aria-hidden="true"><span class="zh">左右滑看更多 →</span><span class="en">Swipe for more →</span></p>
     <ul class="bds">{cards}</ul>
   </section>
 <style>

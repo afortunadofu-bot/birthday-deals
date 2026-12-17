@@ -11,8 +11,7 @@ SERVICES = [
                 ("經營自己的品牌帳號「小數據所」Threads @dayscount", "I run my own brand account, Small Data Lab, on Threads (@dayscount)")]),
     dict(k="02", zh="活動行銷與贊助提案", en="Event marketing and sponsorship",
          do=("寫贊助提案、談贊助，活動宣傳從頭排到尾。", "Sponsorship proposals and negotiation; event promotion from start to finish."),
-         proof=[("梅竹音樂祭行銷長：募到 60 萬，現金 30 萬來自 4 家以上機構，另外 30 萬是資源交換", "Mei-Chu music festival, head of marketing: raised NT$600K, NT$300K cash from 4+ organisations and NT$300K in kind"),
-                ("每家贊助商分開看它要的受眾和 KPI，改寫提案後活動成本降 30%", "Rewrote the deck per sponsor around its audience and KPIs; event costs fell 30%"),
+         proof=[("每家贊助商分開看它要的受眾和 KPI，改寫提案後活動成本降 30%", "Rewrote the deck per sponsor around its audience and KPIs; event costs fell 30%"),
                 ("梅竹校園路跑：拉到自強基金會、新竹市政府青年局、紅牛、雪坊優格等贊助", "Campus fun run: sponsors included the Tzu-Chiang Foundation, Hsinchu City Youth Affairs, Red Bull and a local yogurt brand"),
                 ("音樂文化發展社：有一場快閃活動來了預期的三倍人", "Music culture club: one pop-up event drew three times the expected crowd")]),
     dict(k="03", zh="公關與對外聯繫", en="PR and outreach",
@@ -77,7 +76,7 @@ def body(esc, email, img="", extra=""):
     <p class="bn">{z("每一類下面列的是做過的事。", "Under each one is what I have actually done.")}</p></div>
     <div class="mk-sv">{cards}</div>
     <div class="mk-go"><a href="index.html#r-m-sponsor">{z("梅竹音樂祭贊助的完整經過 →", "The full sponsorship story →")}</a>
-      <a href="index.html#r-m-event">{z("梅竹音樂祭總召 →", "Running the festival →")}</a>
+      <a href="index.html#r-m-event">{z("梅竹音樂祭 →", "The music festival →")}</a>
       <a href="case/s-birthday.html">{z("壽星日：從 0 到 30 萬次瀏覽 →", "Birthday Deals: 0 to 300K views →")}</a></div>
   </section>
   {extra}

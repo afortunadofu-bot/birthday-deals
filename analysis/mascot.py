@@ -20,13 +20,13 @@ img.msc-peek,img.msc-sleep,img.msc-hug,img.msc-flat{width:auto!important;max-wid
 .msc-hug,.msc-flat{height:62px;margin:18px 6px -14px auto;transform-origin:50% 100%}
 .msc-on{animation:mscHop .5s ease}
 @keyframes mscHop{30%{transform:translateY(-8px) rotate(-4deg)}60%{transform:translateY(0) rotate(3deg)}}
-.msc-peek:hover,.msc-hug:hover{animation:mscTilt .7s ease-in-out}
+.msc-peek:hover,.msc-hug:hover,.msc-flat:hover,.msc-sleep:hover{animation:mscTilt .7s ease-in-out}
 @keyframes mscTilt{30%{transform:rotate(-5deg)}70%{transform:rotate(4deg)}}
 :root[data-theme="dark"] [class^="msc-"]:not(.msc-box){filter:drop-shadow(0 0 .7px #f4efe4) drop-shadow(0 0 .7px #f4efe4)}
 @media (prefers-color-scheme:dark){:root:not([data-theme]) [class^="msc-"]:not(.msc-box){filter:drop-shadow(0 0 .7px #f4efe4) drop-shadow(0 0 .7px #f4efe4)}}
 @media (max-width:640px){.msc-hug,.msc-flat,.msc-peek{height:48px}}
 @media print{[class^="msc-"]{display:none!important}}
-@media (prefers-reduced-motion:reduce){.msc-on,.msc-peek:hover,.msc-hug:hover{animation:none}}
+@media (prefers-reduced-motion:reduce){.msc-on,.msc-peek:hover,.msc-hug:hover,.msc-flat:hover,.msc-sleep:hover{animation:none}}
 </style>
 <div id="mscBank" hidden>""" + img("hug", "peek") + img("flat", "flat") + """</div>
 <script>

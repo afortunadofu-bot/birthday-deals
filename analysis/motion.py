@@ -24,6 +24,7 @@ MOTION = r"""
 .mo .pc-p[data-mo].mo-in .pc{clip-path:inset(0 0 -40px 0)}
 @media (max-width:820px){.mo .pc-p[data-mo]{transform:none}}
 /* 技能標籤一顆顆彈出 */
+.mo .rows>[data-mo]{transition-duration:.3s,.35s;transition-delay:calc(var(--mi,0)*22ms)}
 .mo .sks>[data-mo]{transition-duration:.45s,.5s;transition-timing-function:ease,cubic-bezier(.34,1.6,.6,1);transition-delay:calc(var(--mi,0)*28ms)}
 @media (prefers-reduced-motion:reduce){.mo [data-mo],.mo .bds>li[data-mo]{opacity:1!important;transform:none!important;transition:none!important}
   .mo .pc-p[data-mo] .pc{clip-path:none!important}.mo .mo-h::after{transform:none;transition:none}}

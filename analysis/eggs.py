@@ -41,6 +41,7 @@ html.egg-gray body{filter:grayscale(1) contrast(.9);transition:filter .4s}
   var still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   var T = document.getElementById("eggT"), tm;
   function en() { return document.documentElement.getAttribute("data-lang") === "en"; }
+  window.__eggSay = function (z, e) { say(z, e); };
   function say(zh, e) {
     T.textContent = en() && e ? e : zh; T.classList.add("on");
     clearTimeout(tm); tm = setTimeout(function () { T.classList.remove("on"); }, 3200);
@@ -258,3 +259,69 @@ html.egg-gray body{filter:grayscale(1) contrast(.9);transition:filter .4s}
   }, { passive: true });
 })();
 </script>"""
+
+
+# 2026-12-17 她要的：蓋印章（點過的區塊蓋一個章，重整就歸零）、頁尾「你已經停留了幾秒」、「?」提示哪裡有彩蛋
+HINTS = [
+    ("在頁面上（不是輸入框）直接打 sql、hire、cake、coffee、figma 這幾個字", "Type sql, hire, cake, coffee or figma anywhere on the page (not in a box)"),
+    ("鍵盤：↑↑↓↓←→←→ B A", "Keyboard: ↑↑↓↓←→←→ B A"),
+    ("深淺色開關連按好幾下", "Flick the light/dark switch a few times"),
+    ("首頁大頭照連點五下", "Tap the home-page photo five times"),
+    ("頁尾「內容由 data/profile.json 產生」連點三下", "Triple-tap the footer line about profile.json"),
+    ("打開開發者工具看 console", "Open the developer console"),
+    ("首頁吊牌：點碰在一起的同色吊牌", "Home page tags: tap same-colour tags that touch"),
+    ("單位與作品牆最下面有一台扭蛋機", "There's a capsule machine at the bottom of the Gallery"),
+    ("點過的區塊會蓋章，蓋滿看看", "Every section you click gets stamped. Try to fill them all"),
+    ("還有幾個不說，自己找", "A few more I won't tell you about"),
+]
+
+STAMP = r"""<style>
+.stp{position:absolute;right:10px;top:10px;z-index:3;width:74px;height:74px;border-radius:50%;border:3px double #c2412b;color:#c2412b;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;font:800 13px/1.15 var(--sans,sans-serif);letter-spacing:.08em;
+  transform:rotate(var(--sr,-12deg)) scale(1);opacity:.78;pointer-events:none;mix-blend-mode:multiply;animation:stpIn .35s cubic-bezier(.3,1.6,.5,1)}
+.stp small{font:600 8.5px/1 "IBM Plex Mono",monospace;letter-spacing:.06em;margin-top:3px}
+:root[data-theme="dark"] .stp{mix-blend-mode:normal;color:#ff7a5c;border-color:#ff7a5c}
+@keyframes stpIn{from{transform:rotate(var(--sr,-12deg)) scale(2.2);opacity:0}}
+.stp-host{position:relative}
+.stay{display:flex;justify-content:center;align-items:center;gap:10px;margin:22px auto 0;font-size:13px;color:var(--muted,#8a8478)}
+.stay b{font:600 13px "IBM Plex Mono",monospace;color:var(--ink,#15140f);min-width:3ch;display:inline-block;text-align:right}
+.stay-q{width:24px;height:24px;border-radius:50%;border:1px solid currentColor;background:transparent;color:inherit;font:700 12px/1 var(--sans,sans-serif);cursor:pointer}
+.stay-q[aria-expanded="true"]{background:var(--gold,#e0ad3a);color:#15140f;border-color:var(--gold,#e0ad3a)}
+.stay-p{max-width:560px;margin:12px auto 0;padding:16px 20px;border:1px dashed var(--line,#ccc);border-radius:10px;font-size:13.5px;line-height:1.75;color:var(--ink-2,#333);text-align:left}
+.stay-p ol{margin:6px 0 0;padding-left:20px}.stay-p p{margin:0;font-weight:700}
+@media (prefers-reduced-motion:reduce){.stp{animation:none}}
+</style>
+<script>
+(function () {
+  var en = function () { return document.documentElement.getAttribute("data-lang") === "en"; };
+  // 1. 點過的區塊蓋章（只記在這一頁，重整就歸零）
+  var secs = [].slice.call(document.querySelectorAll("main section[id], main > .blk, section.blk"));
+  var done = 0, total = secs.length, cnt = document.getElementById("stpN");
+  function upd() { if (cnt) cnt.textContent = done + " / " + total; }
+  document.addEventListener("click", function (e) {
+    var s = e.target.closest && e.target.closest("main section[id], section.blk"); if (!s || s.dataset.stamped) return;
+    s.dataset.stamped = 1; done++; upd();
+    if (getComputedStyle(s).position === "static") s.classList.add("stp-host");
+    var st = document.createElement("span"); st.className = "stp"; st.setAttribute("aria-hidden", "true");
+    st.style.setProperty("--sr", (Math.random() * 30 - 22).toFixed(0) + "deg");
+    st.innerHTML = (en() ? "SEEN" : "看過") + "<small>" + String(done).padStart(2, "0") + "</small>";
+    s.appendChild(st);
+    if (done === total && total > 2 && window.__eggSay) window.__eggSay("整頁都蓋滿章了。你比我的主管還認真。", "Every section stamped. More thorough than my manager.");
+  });
+  upd();
+  // 2. 停留秒數
+  var t0 = Date.now(), el = document.getElementById("staySec");
+  if (el) setInterval(function () { var s = Math.floor((Date.now() - t0) / 1000);
+    var v = s < 60 ? s : Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); el.textContent = v; var e2 = document.getElementById("staySec2"); if (e2) e2.textContent = v; }, 1000);
+  var q = document.getElementById("stayQ"), p = document.getElementById("stayP");
+  if (q) q.addEventListener("click", function () { var o = q.getAttribute("aria-expanded") === "true"; q.setAttribute("aria-expanded", !o); p.hidden = o; });
+})();
+</script>"""
+
+
+def stay_html():
+    li = "".join(f'<li><span class="zh">{z}</span><span class="en">{e}</span></li>' for z, e in HINTS)
+    return (f'<p class="stay"><span class="zh">你已經停留了 <b id="staySec">0</b> 秒 · 蓋了 <b id="stpN">0</b> 個章</span>'
+            f'<span class="en">You\'ve been here <b id="staySec2">0</b>s</span>'
+            f'<button type="button" class="stay-q" id="stayQ" aria-expanded="false" aria-controls="stayP" title="哪裡有彩蛋？">?</button></p>'
+            f'<div class="stay-p" id="stayP" hidden><p><span class="zh">這個網站藏了一些彩蛋</span><span class="en">Things hidden on this site</span></p><ol>{li}</ol></div>')

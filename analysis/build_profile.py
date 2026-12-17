@@ -18,7 +18,7 @@
 import sys as _sys, pathlib as _pl
 _sys.path.insert(0, str(_pl.Path(__file__).resolve().parent))
 from theme import BACK_JS  # noqa: E402
-from eggs import EGG  # noqa: E402
+from eggs import EGG, STAMP, stay_html  # noqa: E402
 from mascot import mascot  # noqa: E402
 from motion import MOTION  # noqa: E402
 from journey import journey_html, postcard_html, traits_html, events_html  # noqa: E402
@@ -326,6 +326,7 @@ def shell(*, title, desc, body, depth=0, now=None, cases=(), cur=None, title_en=
     <a href="https://afortunadofu-bot.github.io/celinefubrandpage/"><span class="zh">小數據所</span><span class="en">Small Data Office</span></a>
   </p>
   <p class="foot-soc">{"".join(f'<a href="{esc(x["href"])}"' + ("" if x["href"].startswith("mailto:") else ' target="_blank" rel="noopener"') + f' aria-label="{esc(x["zh"])}" title="{esc(x["zh"])}">{ICONS.get(x["k"], "")}</a>' for x in social() if x["sub"] != "@dayscount")}</p>
+  {stay_html()}
   <p class="foot-note"><span class="zh">內容由 <code>data/profile.json</code> 產生</span>
      <span class="en">Generated from <code>data/profile.json</code></span>　·　{now:%Y-%m-%d}</p>
 </footer>
@@ -582,7 +583,7 @@ def shell(*, title, desc, body, depth=0, now=None, cases=(), cur=None, title_en=
   }}
 }})();
 </script>
-{EGG}
+{EGG}{STAMP}
 {mascot(up + IMG_UP + "img/mascot/")}
 {BACK_JS}
 </body></html>"""
@@ -1118,7 +1119,7 @@ def home(d, orgs, caps, featured, rest, now):
       <div class="btns hx-btns">
         <a class="btn zh" href="{esc(cv.get("zh", ""))}" download>下載履歷 PDF</a>
         <a class="btn en" href="{esc(cv.get("en", ""))}" download>Download résumé (PDF)</a>
-        <a class="btn ghost" href="#contact"><span class="zh">聯絡我</span><span class="en">Get in touch</span></a>
+        <a class="btn ghost" href="#postcard"><span class="zh">留言給我</span><span class="en">Leave me a note</span></a>
         <a class="btn ghost" href="work/"><span class="zh">分析筆記 →</span><span class="en">Analysis notes →</span></a>
       </div>
     </div>
@@ -1154,6 +1155,7 @@ def home(d, orgs, caps, featured, rest, now):
     <div class="bh"><h2><span class="zh">我能幫你做什麼</span><span class="en">What I can do for you</span></h2>
       <p class="bn"><span class="zh">不管你在哪一行，碰到這幾種事可以找我。每一條都有做過的案子可以看。</span>
         <span class="en">Whatever your field, these are the problems I can take on. Each one links to work I've done.</span></p></div>
+    <p class="swipe-h" aria-hidden="true"><span class="zh">左右滑看更多 →</span><span class="en">Swipe for more →</span></p>
     <div class="hp">{"".join(f'<a class="hp-c" href="{esc(x["href"])}"><p class="hp-k">{bi(x["k"])}</p><p class="hp-v">{bi(x["v"])}</p><span class="hp-go"><span class="zh">看做過的 →</span><span class="en">See the work →</span></span></a>' for x in d.get("help", []))}</div>
   </section>
 <style>
@@ -1170,6 +1172,7 @@ def home(d, orgs, caps, featured, rest, now):
     <div class="bh"><h2><span class="zh">精選案例</span><span class="en">Selected cases</span></h2>
       <p class="bn"><span class="zh">挑 4 件寫最多的。點進去看當時卡在哪、我怎麼處理、最後的數字。</span>
         <span class="en">Four, written up in full: where it was stuck, what I did, how it ended.</span></p></div>
+    <p class="swipe-h" aria-hidden="true"><span class="zh">左右滑看更多 →</span><span class="en">Swipe for more →</span></p>
     <div class="fcs">{''.join(cards)}</div>
   </section>
 
@@ -1233,6 +1236,7 @@ button.sk2:hover,button.sk2[aria-expanded=true]{{border-color:var(--gold);color:
     <div class="bh"><h2><span class="zh">可以直接點開來用的</span><span class="en">Things you can open and use</span></h2>
       <p class="bn"><span class="zh">都是還在線上的網站、試用版和上架的 app。框裡就能操作，要看大一點就開新分頁。</span>
         <span class="en">Live sites, demos and published apps. Scroll and click right inside each frame, or open it in a new tab.</span></p></div>
+    <p class="swipe-h" aria-hidden="true"><span class="zh">左右滑看更多 →</span><span class="en">Swipe for more →</span></p>
     <div class="dms">{demos}</div>
   </section>
 
@@ -1614,6 +1618,9 @@ body:has(.hx,.cx) .prog{background:var(--gold)}
 .nb-n{display:block;color:var(--muted);font-size:12.5px;margin-top:4px;line-height:1.6}
 @media (max-width:760px){.nb{grid-template-columns:1fr 1fr}.nb-c{border-right:0;border-bottom:1px solid var(--line);padding:22px 12px 18px 0}
   .nb-c+.nb-c{padding-left:0}.nb-c:nth-child(even){padding-left:16px;border-left:1px solid var(--line)}}
+/* 手機：長的卡片區改成左右滑，首頁不用滑那麼久 */
+@media (max-width:620px){.fcs,.dms,.bds,.hp{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto;scroll-snap-type:x mandatory;gap:14px!important;margin-left:-24px;margin-right:-24px;padding:8px 24px 16px!important;scrollbar-width:none;-webkit-overflow-scrolling:touch}.fcs::-webkit-scrollbar,.dms::-webkit-scrollbar,.bds::-webkit-scrollbar,.hp::-webkit-scrollbar{display:none}.fcs>*,.dms>*,.bds>*,.hp>*{flex:0 0 84%!important;max-width:84%;scroll-snap-align:center;margin:0!important}.swipe-h{display:flex!important}#skills .sks{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;padding-bottom:4px;margin-right:-24px;padding-right:24px}#skills .sks>*{flex:none}#skills .skg{margin-bottom:14px}}
+.swipe-h{display:none;justify-content:flex-end;align-items:center;gap:6px;margin:-4px 0 4px;font-size:12px;color:var(--muted)}
 .rv{opacity:0;transform:translateY(34px);transition:opacity .8s,transform .8s cubic-bezier(.2,.8,.2,1)}
 .rv.in{opacity:1;transform:none}
 .fc{transition:transform .3s,box-shadow .3s,border-color .3s,opacity .8s}
@@ -1964,12 +1971,13 @@ a{color:inherit}
   font-family:var(--sans);font-weight:400;font-size:12px;color:var(--muted);margin-right:14px;
   font-variant-numeric:tabular-nums}
 .menu-cases a:hover{color:var(--accent)}
+.menu-cases a{display:grid;grid-template-columns:30px 1fr;align-items:baseline}.menu-cases a::before{grid-row:1/span 4;margin-right:0}
 .mc-k{display:block;font-family:var(--sans);font-weight:400;font-size:12.5px;color:var(--muted);margin:4px 0 0 28px;letter-spacing:.02em}
 .menu-list{list-style:none;margin:0;padding:0}
 .menu-list li{border-top:1px solid var(--line)}
 .menu-list a{display:block;padding:12px 0;text-decoration:none;font-size:15px;color:var(--ink-2)}
 .menu-list a:hover{color:var(--ink)}
-@media (max-width:760px){.menu-in{grid-template-columns:1fr;gap:28px;padding-top:30px}.menu-col-2{order:-1}.menu-col-2 .menu-list{display:grid;grid-template-columns:1fr 1fr;gap:8px}.menu-col-2 .menu-list li{border:0}.menu-col-2 .menu-list a{padding:11px 12px!important;border:1px solid var(--line);border-radius:6px;font-size:14px;color:var(--ink);line-height:1.35}.menu-cases a{padding:12px 0;font-size:17px}}
+@media (max-width:760px){.menu-in{grid-template-columns:1fr;gap:28px;padding-top:30px}.menu-col-2{order:-1}.menu-col-2 .menu-list{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:8px}.menu-col-2 .menu-list li,.menu-col-2 .menu-list a{height:100%;box-sizing:border-box}.menu-col-2 .menu-list a{display:flex!important;align-items:center}.menu-col-2 .menu-list li{border:0}.menu-col-2 .menu-list a{padding:11px 12px!important;border:1px solid var(--line);border-radius:6px;font-size:14px;color:var(--ink);line-height:1.35}.menu-cases a{padding:12px 0;font-size:17px}}
 .bar{position:sticky;top:0;z-index:18;background:color-mix(in srgb,var(--page) 88%,transparent);
   backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 .bar-in{display:flex;align-items:center;justify-content:space-between;padding:13px 24px}
@@ -2317,7 +2325,7 @@ GAL_ORGS = [  # (中文, 英文, 關係中文, 關係英文)
     ("伊甸基金會", "Eden Social Welfare Foundation", "客戶", "Client"),
     ("COMPUTEX 台北國際電腦展", "COMPUTEX Taipei", "智慧廁所展出專案", "Smart-restroom showcase"),
     ("國立清華大學", "National Tsing Hua University", "經濟學系", "B.A. Economics"),
-    ("梅竹工作會", "NTHU Meichu Games Committee", "總召", "Lead organiser"),
+    ("梅竹工作會", "NTHU Meichu Games Committee", "活動策畫 · 行銷長", "Event planning · Head of marketing"),
     ("清大科技管理學院", "NTHU College of Technology Management", "百人營隊副召集人", "Deputy lead, 100-camper camp"),
     ("清大人文社會學院", "NTHU College of Humanities and Social Sciences", "公演公關長", "Head of PR, annual production"),
     ("新竹市政府勞工局", "Hsinchu City Labor Affairs Dept.", "專案", "Project"),
@@ -2329,8 +2337,8 @@ GAL_ORGS = [  # (中文, 英文, 關係中文, 關係英文)
     ("Google", "Google", "GA4、CM360、Gemini 證照", "GA4, CM360 and Gemini certifications"),
     ("Google Play", "Google Play", "上架兩支 app", "Two apps published"),
     ("Chrome 線上應用程式商店", "Chrome Web Store", "上架 Costline", "Costline published"),
-    ("風神祭", "Fengshen Festival", "志工", "Volunteer"),
-    ("白晝之夜", "Nuit Blanche Taipei", "志工", "Volunteer"),
+    ("風神祭", "Wind Top Fest", "新竹音樂祭 · 志工", "Hsinchu music festival · Volunteer"),
+    ("白晝之夜", "Nuit Blanche Taipei", "臺北整夜藝術節 · 志工", "All-night arts festival · Volunteer"),
 ]
 GAL_ORGS_PRIVATE = []
 
@@ -2441,7 +2449,7 @@ def org_cloud(up="", private=False, inner=False):
             'c.classList.add("wait");new IntersectionObserver(function(es,o){es.forEach(function(e){if(e.isIntersecting){c.classList.add("in");o.disconnect();}});},{threshold:.15}).observe(c);})();</script>')
 
 
-def gallery_block(d, up="", private=False):
+def gallery_block(d, up="", private=False, extra=""):
     orgs = GAL_ORGS + (GAL_ORGS_PRIVATE if private else [])
     pre = up + (IMG_UP if not up else "")
     def logo(zh):
@@ -2465,6 +2473,7 @@ def gallery_block(d, up="", private=False):
             f'<div class="gl-wall">{figs}</div>'
             f'<p class="gl-h gl-th"><span class="zh">常用工具</span><span class="en">Tools I use</span></p>'
             f'<ul class="gl-tools">{"".join(f"<li><b>{n}</b><small><span class=\"zh\">{z}</span><span class=\"en\">{e}</span></small></li>" for n, z, e in GAL_TOOLS)}</ul>'
+            f'{extra}'
             f'<div class="gl-end"><p><span class="zh">想看哪一件的細節，或想聊聊，直接寫信給我。</span><span class="en">Want the detail behind any of these, or a chat? Email me.</span></p>'
             f'<a class="fc-go" href="mailto:{esc(d["contact"]["email"])}"><span class="zh">寫信給我 →</span><span class="en">Email me →</span></a>'
             f'<a class="fc-go zh" href="{up}{IMG_UP if not up else ""}{esc(d["resume"]["zh"])}" target="_blank" rel="noopener">看履歷 →</a>'
@@ -2472,8 +2481,9 @@ def gallery_block(d, up="", private=False):
 
 
 def gallery_page(d, now, featured_all=()):
+    import gacha
     body = f"""
-<style>{HOME_CSS}{CASE_CSS}{GAL_CSS}</style>
+<style>{HOME_CSS}{CASE_CSS}{GAL_CSS}{gacha.CSS}</style>
 <section class="cx"><div class="cx-in">
   <a class="back" href="index.html"><span class="zh">← 回首頁</span><span class="en">← Home</span></a>
   <p class="cx-k">GALLERY</p>
@@ -2481,7 +2491,7 @@ def gallery_page(d, now, featured_all=()):
   <p class="cx-l"><span class="zh">待過的公司、做過事的單位，和做出來的東西，一頁看完。</span>
     <span class="en">The companies and organisations I have worked with, and the things I made, on one page.</span></p>
 </div></section>
-<main class="wrap case" id="main">{gallery_block(d)}</main>
+<main class="wrap case" id="main">{gallery_block(d, extra=gacha.html())}</main>
 <script>{HOME_JS}</script>"""
     return shell(title="單位與作品牆｜傅聖嵐", title_en="Gallery | Fu Sheng-Lan",
                  desc="傅聖嵐待過的公司與參與過的單位，以及產品、分析、設計作品一覽。", desc_en="Companies and organisations Fu Sheng-Lan (Celine Fu) has worked with, and the products, analyses and design work she made.", body=body, depth=0, now=now, cases=featured_all)
@@ -2497,6 +2507,7 @@ def marketing_page(d, now, featured_all=()):
 
 
 def design_page(d, now, featured_all=()):
+    import uxkit
     ds = d["design"]
     nav = ""
     secs = ""
@@ -2542,7 +2553,7 @@ def design_page(d, now, featured_all=()):
     <p class="cx-l"><span class="zh">上半是大學時幫系學會、營隊和課堂做的簡報、海報和貼文，下半是我自己兩個 app 和幾個網站的畫面。</span>
       <span class="en">First, decks, posters and posts I made at university for my department, a youth camp and classes. Then the screens of my two apps and a few websites.</span></p>
     <div class="skills"><span class="skills-h"><span class="zh">會的</span><span class="en">Skills</span></span>{chips}</div>
-    <p class="dz-nav"><a href="#book"><span class="zh">平面設計</span><span class="en">Graphic design</span></a>{nav}<a href="#ui"><span class="zh">介面設計</span><span class="en">UI design</span></a></p>
+    <p class="dz-nav"><a href="#book"><span class="zh">平面設計</span><span class="en">Graphic design</span></a>{nav}<a href="#ui"><span class="zh">介面設計</span><span class="en">UI design</span></a><a href="#ux"><span class="zh">設計產出物（流程圖到標註）</span><span class="en">Design kit</span></a></p>
   </div>
 </section>
 <main class="wrap case dz" id="main">
@@ -2557,10 +2568,9 @@ def design_page(d, now, featured_all=()):
     <p class="bn"><span class="zh">畫面、程式和商店截圖都是我做的。手機畫面可以左右滑，網站可以直接點開。</span><span class="en">I designed and built these, store screenshots included. Swipe the phone screens; the sites open live.</span></p></div>
     {think}
     {apps}
-    <h3 class="ua-web"><span class="zh">RelateStats 畫面怎麼連在一起</span><span class="en">How RelateStats screens connect</span></h3>
-    {rs_flow()}
     <h3 class="ua-web"><span class="zh">網站</span><span class="en">Websites</span></h3>
     <div class="dms">{demos}</div></section>
+  {uxkit.section(IMG_UP)}
   <p class="dz-f"><span class="zh">作品裡的照片與設計稿版權屬於作者，請勿轉載。</span><span class="en">All photographs and designs © the author.</span></p>
 </main>
 <style>
