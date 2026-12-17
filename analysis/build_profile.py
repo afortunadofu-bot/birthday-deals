@@ -55,6 +55,9 @@ NOTES = {
 }
 
 
+# 右緣捲動條的 JS（放進每頁外框）
+SCRUB_JS = '\n(function(){\nvar R=document.documentElement; if(R.classList.contains("emb")) return;\nvar box=document.getElementById("scr"); if(!box) return;\nvar th=box.querySelector(".scr-t"), bb=box.querySelector(".scr-b"), drag=false, hideT=0, secs=[];\nfunction collect(){ secs=[].filter.call(document.querySelectorAll("section[id],.blk[id]"),function(s){ return s.querySelector("h2")&&s.offsetHeight>0; }); }\nfunction name(s){ var h=s.querySelector("h2"); return (h.innerText||h.textContent).replace(/\\s+/g," ").trim().slice(0,20); }\nfunction top0(){ var z=document.querySelector(".zh"); return z&&getComputedStyle(z).display==="none"?"Top":"開頭"; }\nfunction cur(){ var y=innerHeight*.35, c=null; secs.forEach(function(s){ if(s.getBoundingClientRect().top<=y) c=s; }); return c; }\nfunction room(){ var r=box.getBoundingClientRect(); return {top:r.top, h:Math.max(1,r.height-th.offsetHeight)}; }\nfunction draw(){ var max=R.scrollHeight-innerHeight; if(max<=0) return; var p=Math.min(1,Math.max(0,scrollY/max)), y=p*room().h;\n  th.style.transform="translateY("+y+"px)"; bb.style.transform="translateY("+y+"px)"; var c=cur(); bb.textContent=c?name(c):top0(); }\nfunction show(){ box.classList.add("on"); clearTimeout(hideT); if(!drag) hideT=setTimeout(function(){ box.classList.remove("on"); },1100); }\ncollect(); if(secs.length<3){ box.remove(); return; }\naddEventListener("scroll",function(){ draw(); show(); },{passive:true});\naddEventListener("resize",function(){ collect(); draw(); });\nfunction to(e){ var r=room(), p=Math.max(0,Math.min(1,(e.clientY-r.top-th.offsetHeight/2)/r.h)); window.__jumpT=Date.now();\n  window.scrollTo({top:p*(R.scrollHeight-innerHeight),behavior:"instant"}); }\nth.addEventListener("pointerdown",function(e){ drag=true; collect(); box.classList.add("drag"); try{ th.setPointerCapture(e.pointerId); }catch(_){ } e.preventDefault(); show(); });\nth.addEventListener("pointermove",function(e){ if(drag) to(e); });\nfunction end(){ if(!drag) return; drag=false; box.classList.remove("drag"); show(); }\nth.addEventListener("pointerup",end); th.addEventListener("pointercancel",end);\ndraw();\n})();\n'
+
 def notes_html(wid, up):
     """案例頁與「其他做過的事」底下那塊「看計算過程」。"""
     items = NOTES.get(wid)
@@ -326,6 +329,8 @@ def shell(*, title, desc, body, depth=0, now=None, cases=(), cur=None, title_en=
   <button type="button" id="toTop" title="回到最上面" aria-label="回到最上面"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 14l6-6 6 6"/></svg></button>
   <button type="button" id="toEnd" title="到最下面" aria-label="到最下面"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 10l6 6 6-6"/></svg></button>
 </div>
+<div class="scr" id="scr" aria-hidden="true"><i class="scr-t"></i><b class="scr-b"></b></div>
+<script>{SCRUB_JS}</script>
 <div class="lb" id="lb" hidden><img alt=""><p class="lb-c"></p>
   <button type="button" class="lb-x" aria-label="關閉">×</button>
   <button type="button" class="lb-n lb-p" aria-label="上一張"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 6l-6 6 6 6"/></svg></button>
@@ -1989,6 +1994,17 @@ body{margin:0;background:var(--page);color:var(--ink);font:16px/1.85 var(--sans)
 .ld-bar i{display:block;height:100%;width:100%;background:#e0ad3a;transform-origin:left;transform:scaleX(0);animation:ldbar .4s cubic-bezier(.6,.1,.2,1) forwards}
 .ld-t{font-size:12px;letter-spacing:.2em;opacity:.55;margin-top:4px}
 @keyframes ldbar{to{transform:scaleX(1)}}
+/* 右緣捲動條：上下滑時亮起來、旁邊顯示現在在哪一區；按住可以一路拖（她 2026-12-17 要的） */
+.scr{position:fixed;right:max(2px,env(safe-area-inset-right));top:84px;bottom:190px;width:26px;z-index:16;pointer-events:none;opacity:0;transition:opacity .25s}
+.scr.on,.scr.drag{opacity:1}
+.scr.on .scr-t,.scr.drag .scr-t{pointer-events:auto}
+.scr-t{position:absolute;top:0;right:0;width:26px;height:56px;cursor:grab;touch-action:none;display:block}
+.scr-t::before{content:"";position:absolute;right:5px;top:0;bottom:0;width:5px;border-radius:3px;background:#e0ad3a;box-shadow:0 0 0 1px rgba(21,20,15,.3);transition:width .15s}
+.scr.drag .scr-t::before{width:9px}
+.scr-b{position:absolute;right:34px;top:14px;white-space:nowrap;font-size:13px;font-weight:600;line-height:1;background:#15140f;color:#f4efe4;
+  padding:8px 12px;border-radius:16px;border:1px solid rgba(224,173,58,.45);box-shadow:0 6px 18px rgba(0,0,0,.22)}
+.scr-b:empty{display:none}
+@media (prefers-reduced-motion:reduce){.scr,.scr-t::before{transition:none}}
 .fab{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));
   z-index:17;display:flex;flex-direction:column;gap:10px}
 .fab button{width:46px;height:46px;border-radius:50%;border:1px solid rgba(224,173,58,.45);background:#15140f;
