@@ -2572,8 +2572,9 @@ def gallery_block(d, up="", private=False, extra=""):
             f'<p class="gl-h gl-th"><span class="zh">常用工具</span><span class="en">Tools I use</span></p>'
             f'<ul class="gl-tools">{"".join(f"<li><b>{n}</b><small><span class=\"zh\">{z}</span><span class=\"en\">{e}</span></small></li>" for n, z, e in GAL_TOOLS)}</ul>'
             f'{extra}'
-            f'<div class="gl-end"><p><span class="zh">想看哪一件的細節，或想聊聊，直接寫信給我。</span><span class="en">Want the detail behind any of these, or a chat? Email me.</span></p>'
-            f'<a class="fc-go" href="mailto:{esc(d["contact"]["email"])}"><span class="zh">寫信給我 →</span><span class="en">Email me →</span></a>'
+            f'<div class="gl-end gl-mail"><p><span class="zh">想看哪一件的細節，或想聊聊，填這張點單寄給我。</span><span class="en">Want the detail behind any of these, or a chat? Send me this slip.</span></p>'
+            f'{postcard_html(d["contact"]["email"], esc, up)}</div>'
+            f'<div class="gl-end">'
             f'<a class="fc-go zh" href="{up}{IMG_UP if not up else ""}{esc(d["resume"]["zh"])}" target="_blank" rel="noopener">看履歷 →</a>'
             f'<a class="fc-go en" href="{up}{IMG_UP if not up else ""}{esc(d["resume"]["en"])}" target="_blank" rel="noopener">Résumé →</a></div>')
 
