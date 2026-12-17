@@ -1163,7 +1163,7 @@ var c=document.getElementById("contact"),pc=document.getElementById("postcard");
 var still=matchMedia("(prefers-reduced-motion: reduce)").matches;window.__jumpT=Date.now();var R=document.documentElement,sb=R.style.scrollBehavior;R.style.scrollBehavior="auto";c.scrollIntoView({{block:"start"}});R.style.scrollBehavior=sb;c.classList.remove("ct-hi");void c.offsetWidth;c.classList.add("ct-hi");history.replaceState(null,"","#contact");
 setTimeout(function(){{pc.scrollIntoView({{behavior:still?"auto":"smooth",block:"center"}});var f=pc.querySelector(".pc")||pc;f.classList.remove("pc-hi");void f.offsetWidth;f.classList.add("pc-hi");}},still?0:1100);}});}})();</script>
       <style>.ct-hi .ct-l{{animation:hxFade .6s ease both}}.pc-hi{{animation:pcHi 1.4s cubic-bezier(.3,1.5,.5,1)}}@keyframes pcHi{{0%{{transform:translateY(40px) rotate(-3deg);opacity:.3}}45%{{transform:translateY(-8px) rotate(1.5deg);opacity:1}}70%{{transform:rotate(-.8deg)}}}}</style>
-      <dl class="hx-f">{"".join(f'<div><dt>{bi(x["k"])}</dt><dd>{bi(x["v"])}</dd></div>' for x in d.get("hero_facts", []))}</dl>
+      <dl class="hx-f">{"".join(f'<div><dt>{bi(x["k"])}</dt><dd>{(f'<a href="{x["href"]}">' + bi(x["v"]) + '</a>') if x.get("href") else bi(x["v"])}</dd></div>' for x in d.get("hero_facts", []))}</dl>
       <div class="btns hx-btns">
         <a class="btn zh" href="{esc(cv.get("zh", ""))}" download>下載履歷 PDF</a>
         <a class="btn en" href="{esc(cv.get("en", ""))}" download>Download résumé (PDF)</a>
@@ -1634,7 +1634,7 @@ body:has(.hx,.cx) .prog{background:var(--gold)}
 .hx-s{color:var(--dim);font-size:15.5px;line-height:1.9;max-width:36em;margin:0;animation:hxFade .9s 1.1s both}
 @keyframes hxFade{from{opacity:0;transform:translateY(10px)}}
 .hx-f{display:grid;gap:6px;margin:18px 0 0;padding:12px 0 0;border-top:1px solid rgba(255,255,255,.12);font-size:14px;animation:hxFade .9s 1.3s both}
-.hx-f div{display:grid;grid-template-columns:4.5em 1fr;gap:10px}.hx-f dt{color:var(--gold);font-weight:600;letter-spacing:.06em}.hx-f dd{margin:0;color:var(--dim)}
+.hx-f div{display:grid;grid-template-columns:4.5em 1fr;gap:10px}.hx-f dt{color:var(--gold);font-weight:600;letter-spacing:.06em}.hx-f dd{margin:0;color:var(--dim)}.hx-f dd a{color:inherit;text-decoration:underline;text-decoration-color:var(--gold);text-underline-offset:3px}.hx-f dd a:hover{color:var(--gold)}
 .hx-btns{margin:30px 0 0;animation:hxFade .9s 1.25s both}
 .hx .btn{background:var(--gold);color:var(--night);border:1px solid var(--gold);font-weight:700}
 .hx .btn:hover{background:var(--cream);border-color:var(--cream)}

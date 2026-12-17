@@ -166,7 +166,7 @@ def postcard_html(email, esc, up=""):
         <p class="pc-hd"><b>CELINE.FU</b><span class="zh">點單</span><span class="en">ORDER</span></p>
         <p class="pc-no" aria-hidden="true"><span>TABLE 01</span><span id="pcDate">2026</span></p>
         <fieldset class="pc-ts"><legend><span class="zh">想聊什麼？可以勾好幾個</span><span class="en">What to talk about</span></legend>{tp}</fieldset>
-        <p class="pc-tip"><span class="zh">勾一個想聊的，再寫幾句給我。</span><span class="en">Tick one and the note fields appear.</span></p>
+        <p class="pc-tip"><span class="zh">勾一個想聊的。</span><span class="en">Tick one.</span></p>
         <div class="pc-more" id="pcMore">
         <label class="pc-f"><span class="zh">備註</span><span class="en">Notes</span><textarea name="m" rows="2" required></textarea></label>
         <label class="pc-f pc-in"><span class="zh">稱呼</span><span class="en">Name</span><input name="n" autocomplete="name" required></label>
