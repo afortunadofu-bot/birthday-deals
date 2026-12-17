@@ -1,6 +1,7 @@
 """行銷、公關、社群：給接案客戶看的作品集頁（celine.fu/marketing.html）。
 每一條都有出處：作品總表（act-meichu-sp、act-meichu-run、act-play、act-camp、club-econ、act-econnight、club-pop、mk-brand）；脆爆文實驗室她要求不放公開頁、
 profile.json 的 m-sponsor／m-event、壽星日案例。2026-12-16 她同意把個人 Threads 帳號的流量和洞察截圖放到這頁，當小編能力的證明。"""
+from journey import postcard_html  # 跟首頁同一張點單
 
 SERVICES = [
     dict(k="01", zh="社群小編", en="Social media",
@@ -86,6 +87,6 @@ def body(esc, email, img="", extra=""):
     <div class="mk-go"><a href="design.html">{z("設計作品 →", "Design work →")}</a><a href="photo.html">{z("活動與舞台攝影 →", "Event and stage photos →")}</a>
       <a href="https://afortunadofu-bot.github.io/celinefubrandpage/" target="_blank" rel="noopener">{z("小數據所品牌頁 ↗", "Small Data Lab ↗")}</a></div>
   </section>
-  <div class="mk-end"><p>{z("想找人經營社群、辦活動或寫贊助提案，寫信給我。", "Need someone for social, an event or a sponsorship deck? Write to me.")}</p>
-    <div class="mk-go"><a href="mailto:{esc(email)}">{z("寫信給我 →", "Email me →")}</a><a href="index.html#postcard">{z("用點單留言 →", "Leave a note →")}</a></div></div>
+  <div class="mk-end"><p>{z("想找人經營社群、辦活動或寫贊助提案，填這張點單寄給我。", "Need someone for social, an event or a sponsorship deck? Send me this slip.")}</p>
+    {postcard_html(email, esc)}</div>
 </main>"""
