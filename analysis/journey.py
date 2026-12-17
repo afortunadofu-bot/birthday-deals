@@ -290,6 +290,7 @@ def traits_html(bi):
         <p class="trs-ok" id="trsOk" aria-live="polite"></p></form></div>
 <style>
 .trs-w{{grid-column:1/-1;margin-top:8px}}
+.trs-w:not(.played) .trs-add{{display:none}}.trs-w.played .trs-add{{animation:trsIn .45s ease both}}@keyframes trsIn{{from{{opacity:0;transform:translateY(8px)}}}}
 .trs{{position:relative;height:300px;transition:height .4s;border-radius:4px;overflow:hidden;touch-action:pan-y;background-color:#15140f;
   background-image:linear-gradient(rgba(224,173,58,.09) 1px,transparent 1px),linear-gradient(90deg,rgba(224,173,58,.09) 1px,transparent 1px);background-size:28px 28px}}
 .tr{{position:absolute;left:0;top:0;display:flex;align-items:center;gap:8px;padding:0 16px 0 30px;font-weight:700;white-space:nowrap;
@@ -318,6 +319,7 @@ def traits_html(bi):
 .trs-got{{margin:10px 0 0;font-size:13.5px;line-height:1.9;color:var(--ink-2);min-height:1.9em}}
 .trs-got b{{color:var(--gold-d);font-weight:700;margin-right:6px}}
 .trs-got span.t{{display:inline-block;margin:0 6px 4px 0;padding:1px 9px;border:1px solid var(--line);border-radius:999px;font-size:12.5px}}
+.trs-vis{{display:block;margin-top:12px;padding:12px 14px;border-radius:10px;background:rgba(201,86,63,.08);border:1px solid rgba(201,86,63,.28)}}.trs-vis b{{display:block;color:#c9563f;margin-bottom:6px}}.trs-got span.tv{{background:#c9563f;color:#fff6ea;border-color:#c9563f}}
 .trs-boom{{position:absolute;pointer-events:none;font:800 15px var(--sans);color:#e0ad3a;animation:trsUp .8s ease-out forwards;z-index:10}}
 @keyframes trsUp{{to{{transform:translateY(-34px);opacity:0}}}}
 @media (max-width:620px){{.trs{{height:300px}}.tr{{gap:5px;padding:0 10px 0 22px;clip-path:polygon(10px 0,100% 0,100% 100%,10px 100%,0 50%)}}.tr::before{{left:9px;width:6px;height:6px;margin-top:-3px}}.tr i{{font-size:8.5px}}.tr-l{{height:34px;font-size:14px}}.tr-m{{height:30px;font-size:12.5px}}.tr-s{{height:26px;font-size:11.5px;padding-left:20px}}}}
@@ -325,6 +327,10 @@ def traits_html(bi):
 <script>(function(){{
   // 吊牌：簡單的 2D 物理（重力、牆、互相堆疊），抓起來丟會飛、點一下會跳
   var box=document.getElementById("trs"); if(!box) return;
+  // 她 2026-12-17：開始玩吊牌之後，才跳出「你覺得我還有什麼特質？」
+  function played(){{ var w=box.parentNode; if(w&&!w.classList.contains("played")) w.classList.add("played"); }}
+  box.addEventListener("pointerdown",function(e){{ if(e.target.closest(".tr")) played(); }});
+  var shk=document.getElementById("trsShake"); if(shk) shk.addEventListener("click",played);
   function mk(t,c,w){{ var el=document.createElement("span"); el.className="tr tr-v tr-s"; var i=document.createElement("i"); i.textContent=w||"你"; el.appendChild(i); el.appendChild(document.createTextNode(t)); box.appendChild(el); return el; }}
   var mine=[]; try{{ mine=JSON.parse(localStorage.getItem("cf-tags")||"[]"); }}catch(_){{}} mine.forEach(function(m){{ mk(m.t,m.c); }});
   var els=[].slice.call(box.querySelectorAll(".tr")), B=[], W=0, H=0, raf=0, drag=null, seen=false;
@@ -394,13 +400,18 @@ def traits_html(bi):
   function init(){{ size(); ALL=els.map(body); B=ALL.slice(); tidy(); mark();
     var n=document.querySelector(".trs-n"); if(n){{ scEl=document.createElement("span"); scEl.className="trs-sc"; scEl.textContent="0 pts"; n.appendChild(scEl); }} }}
   function revive(){{ size(); got=[]; sc=0; if(scEl) scEl.textContent="0 pts"; listGot(); B=ALL.slice(); B.forEach(function(b){{ b.el.classList.remove("pop"); b.el.style.opacity=""; }}); }}
-  function name(b){{ var z=b.el.querySelector(".zh"), e=b.el.querySelector(".en"); return [z?z.textContent:"", e?e.textContent:""]; }}
+  function name(b){{ var z=b.el.querySelector(".zh"), e=b.el.querySelector(".en"), t=z?z.textContent:b.el.lastChild.textContent; return [t, e?e.textContent:t, b.c]; }}
   function listGot(){{
     if(!gotEl) return; if(!got.length){{ gotEl.innerHTML=""; return; }}
     var done=got.length===ALL.length;
     gotEl.innerHTML='<b><span class="zh">'+(done?"全部消完了！":"已消掉 "+got.length+" / "+ALL.length)+'</span><span class="en">'+(done?"All cleared!":"Cleared "+got.length+" / "+ALL.length)+'</span></b>'+
-      got.map(function(n){{ return '<span class="t"><span class="zh">'+n[0]+'</span><span class="en">'+n[1]+'</span></span>'; }}).join("");
+      (done?got.filter(function(n){{ return n[2]!=="v"; }}):got).map(chip).join("");
+    // 她 2026-12-17：全部消完時，別人貼給我的標籤另外列一區
+    var vis=done?got.filter(function(n){{ return n[2]==="v"; }}):[];
+    if(vis.length) gotEl.innerHTML+='<span class="trs-vis"><b><span class="zh">別人貼給我的 · '+vis.length+'</span><span class="en">Left by visitors · '+vis.length+'</span></b>'+vis.map(chip).join("")+'</span>';
   }}
+  function esc(t){{ return String(t).replace(/[&<>"]/g,function(m){{ return {{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}}[m]; }}); }}
+  function chip(n){{ return '<span class="t'+(n[2]==="v"?" tv":"")+'"><span class="zh">'+esc(n[0])+'</span><span class="en">'+esc(n[1])+'</span></span>'; }}
   var sc=0, scEl=null, tipT=0;
   function mark(){{ var seenB=[]; B.forEach(function(b){{ b.el.classList.remove("can"); }});
     var any=false; B.forEach(function(b){{ if(seenB.indexOf(b)>=0) return; var g=group(b); g.forEach(function(x){{ seenB.push(x); }}); var solo=g.length<2&&!B.some(function(o){{ return o!==b&&o.c===b.c; }}); if(g.length>1||solo){{ any=true; g.forEach(function(x){{ x.el.classList.add("can"); }}); }} }});
@@ -475,7 +486,7 @@ LEAD = ("總召", "召集人", "主要策劃", "統籌", "長", "活動策畫", 
 # 活動照片：自己拍的／做的設計優先，沒有就用活動新聞圖（2026-12-17 她要「盡量找網路照片」）
 EVENT_IMG = {
     "act-meichu": ("img/photo/ph11.jpg", "梅竹音樂祭現場，我拍的", "At the festival, my photo"),
-    "act-meichu-run": ("img/press/meichu24.jpg", "甲辰梅竹開幕（工商時報）", "Meichu Games opening (Commercial Times)"),
+    "act-meichu-run": ("img/photo/meichu-run.jpg", "梅竹 Cheers Fun 酒精路跑現場（梅竹工作會 IG）", "Meichu Cheers Fun run (Meichu committee IG)"),
     "act-gradsong": ("img/photo/ph06.jpg", "畢業歌 MV 劇照", "MV still"),
     "act-play": ("img/photo/ph18.jpg", "公演劇照，我拍的", "Show still, my photo"),
     "act-playweek": ("img/photo/ph29.jpg", "公演週劇照，我拍的", "Show week, my photo"),
