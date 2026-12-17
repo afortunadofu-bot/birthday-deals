@@ -11,9 +11,9 @@ SCRUB_CSS = """/* 右緣捲動條：上下滑時亮起來、旁邊顯示現在�
 .scr-b{position:absolute;right:34px;top:14px;white-space:nowrap;font-size:13px;font-weight:600;line-height:1;background:#15140f;color:#f4efe4;
   padding:8px 12px;border-radius:16px;border:1px solid rgba(224,173,58,.45);box-shadow:0 6px 18px rgba(0,0,0,.22)}
 .scr-b:empty{display:none}
-.scr-b{display:flex;flex-direction:column;gap:6px;transform-origin:right center;margin-top:-18px}
+.scr-b{display:flex;flex-direction:column;gap:6px;transform-origin:right center;margin-top:-40px}
 .scr-b s,.scr-b u{text-decoration:none;display:block}
-.scr-b s{font-size:11.5px;font-weight:500;opacity:.55}
+.scr-b s{font-size:11.5px;font-weight:500;opacity:.6;max-width:62vw;overflow:hidden;text-overflow:ellipsis}.scr-b s.n2{font-size:10.5px;opacity:.38}.scr-b u{max-width:62vw;overflow:hidden;text-overflow:ellipsis}
 .scr-b u{font-size:14px;color:#e0ad3a}
 @media (prefers-reduced-motion:reduce){.scr,.scr-t::before{transition:none}}"""
 
@@ -34,8 +34,14 @@ function room(){ var r=box.getBoundingClientRect(); return {top:r.top, h:Math.ma
 function draw(){ var max=R.scrollHeight-innerHeight; if(max<=0) return; var p=Math.min(1,Math.max(0,scrollY/max)), y=p*room().h;
   th.style.transform="translateY("+y+"px)"; bb.style.transform="translateY("+y+"px)"; var c=cur(), i=c?secs.indexOf(c):-1;
   if(!secs.length){ bb.textContent=""; return; }
-  var pv=i>0?name(secs[i-1]):(i===0?top0():""), nx=i+1<secs.length?name(secs[i+1]):"";
-  bb.innerHTML=(pv?'<s>↑ '+esc(pv)+'</s>':'')+'<u>'+esc(c?name(c):top0())+'</u>'+(nx?'<s>↓ '+esc(nx)+'</s>':''); }
+  var up=[], dn=[], k;
+  for(k=i-1;k>=Math.max(0,i-2);k--) up.unshift(name(secs[k]));
+  if(i>=0&&i<2) up.unshift(top0());
+  if(up.length>2) up=up.slice(-2);
+  for(k=i+1;k<=Math.min(secs.length-1,i+2);k++) dn.push(name(secs[k]));
+  bb.innerHTML=up.map(function(t,j){ return '<s class="'+(j===up.length-1?"n1":"n2")+'">↑ '+esc(t)+'</s>'; }).join("")
+    +'<u>'+esc(c?name(c):top0())+'</u>'
+    +dn.map(function(t,j){ return '<s class="'+(j===0?"n1":"n2")+'">↓ '+esc(t)+'</s>'; }).join(""); }
 function esc(t){ return t.replace(/[&<>]/g,function(m){ return {"&":"&amp;","<":"&lt;",">":"&gt;"}[m]; }); }
 function show(){ if(R.scrollHeight-innerHeight<innerHeight*.6) return; box.classList.add("on"); clearTimeout(hideT); if(!drag) hideT=setTimeout(function(){ box.classList.remove("on"); },1100); }
 collect();
