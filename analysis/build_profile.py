@@ -1275,10 +1275,11 @@ setTimeout(function(){{pc.scrollIntoView({{behavior:still?"auto":"smooth",block:
     <div class="sku" id="sku" hidden></div>
     <button type="button" class="rows-more sk-more" onclick="this.parentNode.classList.add('sk-all');this.remove()"><span class="zh">顯示全部 {n_sk} 項技能</span><span class="en">Show all {n_sk} skills</span></button>
   </section>
-<style>#skills:not(.sk-all) .sk-x{{display:none}}.sk-top{{display:none}}
-@media (max-width:620px){{#skills .sk-top{{display:block;margin:0 0 6px}}#skills .sk-top h3{{font-size:13px;letter-spacing:.08em;color:var(--accent);margin:0 0 10px}}
+<style>#skills:not(.sk-all) .sk-x{{display:none}}
+#skills .sk-top{{display:block;margin:0 0 8px}}#skills .sk-top h3{{font-size:13px;letter-spacing:.08em;color:var(--accent);margin:0 0 10px}}
 #skills .sk-top .sks{{-webkit-mask-image:none;mask-image:none;padding-right:0;margin-right:0;flex-wrap:wrap!important;overflow:visible}}#skills .sk-top .sk2{{font-size:14.5px;padding:7px 13px}}
-#skills:not(.sk-all) .skg{{display:none!important}}#skills.sk-all .sk-top{{display:none}}}}.sk-more{{grid-column:1/-1;justify-self:start}}
+#skills:not(.sk-all) .skg{{display:none!important}}#skills.sk-all .sk-top{{display:none}}
+#skills.sk-all .skg{{animation:hxFade .45s both}}.sk-more{{grid-column:1/-1;justify-self:start}}
 button.sk2{{font:inherit;font-size:13px;background:var(--card,transparent);color:var(--ink);cursor:pointer}}
 button.sk2:hover,button.sk2[aria-expanded=true]{{border-color:var(--gold);color:var(--gold-d,var(--gold))}}
 .sku{{grid-column:1/-1;margin:6px 0 4px;padding:16px 18px;border:1px solid var(--gold);border-radius:4px;background:var(--card,transparent)}}
@@ -1292,6 +1293,11 @@ button.sk2:hover,button.sk2[aria-expanded=true]{{border-color:var(--gold);color:
     var id=h.split("#")[1], el=document.getElementById(id); if(!el) return false;
     var box2=document.querySelector(".rows"); if(box2) box2.classList.add("all");
     el.open=true; el.scrollIntoView({{behavior:"smooth",block:"start"}}); return true; }}
+  // 技能先只露用在 3 件以上的；這區在畫面上停超過 5 秒就自己全部展開（她 2026-12-17 要的）。正在看某個技能的清單時不打斷
+  (function(){{ var S=document.getElementById("skills"), btn=S&&S.querySelector(".sk-more"); if(!S||!btn||!("IntersectionObserver" in window)) return;
+    var t=null; new IntersectionObserver(function(es){{ var v=es[0].isIntersecting&&es[0].intersectionRatio>.35;
+      if(v&&!t) t=setTimeout(function go(){{ if(S.classList.contains("sk-all")) return; if(S.querySelector(".sk-top .sk2[aria-expanded=true]")){{ t=setTimeout(go,3000); return; }} btn.click(); }},5000);
+      if(!v&&t){{ clearTimeout(t); t=null; }} }},{{threshold:[0,.35,.6]}}).observe(S); }})();
   document.querySelectorAll("button.sk2").forEach(function(b){{ b.addEventListener("click",function(){{
     var k=b.dataset.sk, l=L();
     if(cur===b){{ box.hidden=true; b.setAttribute("aria-expanded","false"); cur=null; return; }}
