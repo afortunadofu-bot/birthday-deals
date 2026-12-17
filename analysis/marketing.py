@@ -68,8 +68,8 @@ def body(esc, email, img="", extra=""):
   <a class="back" href="index.html"><span class="zh">← 回首頁</span><span class="en">← Home</span></a>
   <p class="cx-k">MARKETING · PR · SOCIAL</p>
   <h1 class="cx-h">{z("行銷、公關與社群", "Marketing, PR and social")}</h1>
-  <p class="cx-l">{z("大學四年都在辦活動、拉贊助、對外聯繫和做粉專貼文，現在也經營自己的品牌帳號。這些都可以遠端接案。",
-                    "Four years of running events, raising sponsorship, outreach and social posts at university, and now my own brand account. All of it available as remote freelance work.")}</p>
+  <p class="cx-l">{z("大學四年都在辦活動、拉贊助、對外聯繫和做粉專貼文，現在也經營自己的品牌帳號。下面這些都可以接案。",
+                    "Four years of running events, raising sponsorship, outreach and social posts at university, and now my own brand account. I take freelance work in all of these.")}</p>
 </div></section>
 <main class="wrap case" id="main">
   <section class="blk" style="border-top:0;margin-top:0;padding-top:40px"><div class="bh"><h2>{z("可以接的案子", "What I can take on")}</h2>
