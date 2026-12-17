@@ -2647,6 +2647,8 @@ def design_page(d, now, featured_all=()):
 .up>summary::after{{content:"+";margin-left:auto;width:28px;height:28px;border:1px solid var(--line);border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:400;transition:transform .3s}}
 .up[open]>summary::after{{transform:rotate(45deg);border-color:var(--gold)}}
 .up-g{{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;padding-bottom:10px}}
+@media (min-width:700px){{.up-g:has(>:nth-child(4):last-child){{grid-template-columns:repeat(2,minmax(0,1fr))}}}}
+@media (min-width:1000px){{.dms:has(>:nth-child(7):last-child){{grid-template-columns:repeat(4,minmax(0,1fr))}}.dms:has(>:nth-child(7):last-child)>:first-child{{grid-column:span 2}}}}
 .up-c{{background:var(--card,#fff);border:1px solid var(--line);border-radius:6px;padding:18px 20px}}
 .up-k{{margin:0 0 10px;font:500 11.5px/1 "IBM Plex Mono",monospace;letter-spacing:.14em;color:var(--gold-d,var(--gold))}}
 .up-c ul{{margin:0;padding:0 0 0 1.1em;display:flex;flex-direction:column;gap:9px}}

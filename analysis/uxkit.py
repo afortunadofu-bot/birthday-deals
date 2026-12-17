@@ -198,6 +198,7 @@ CSS = f"""
 .ux-nd{{fill:#fff6dc;stroke:var(--gold-d);stroke-width:1.3}}
 :root[data-theme="dark"] .ux-nd{{fill:#3a3020}}
 .ux-t{{font:600 12.5px var(--sans);fill:var(--ink)}}.ux-el{{font:500 10.5px var(--sans);fill:var(--muted)}}
+.ux-flow-h{{display:none;margin:6px 0 0;text-align:center;font:500 11.5px "IBM Plex Mono",monospace;color:var(--muted)}}
 .ux-wfs{{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}}
 .ux-wf{{margin:0}}.ux-wf svg{{width:100%;height:auto;display:block}}.ux-wf figcaption{{text-align:center;font-size:13px;margin-top:8px;color:var(--muted)}}
 .wf-ph{{fill:#fafafa;stroke:#8a8a8a;stroke-width:1.5}}.wf-b{{fill:#b9b9b9}}.wf-c{{fill:#e2e2e2}}.wf-k{{fill:#fff;stroke:#c9c9c9}}.wf-b2{{fill:#ececec;stroke:#d2d2d2}}
@@ -248,7 +249,7 @@ CSS = f"""
 .pt-toast.on{{opacity:1;transform:translate(-50%,0)}}
 .pt-note ol{{margin:0;padding-left:20px;font-size:14px;line-height:1.75;color:var(--ink-2)}}.pt-sm{{font-size:12.5px;color:var(--muted);margin-top:14px}}
 @media (max-width:820px){{.ux-wfs,.ux-mk{{grid-template-columns:repeat(2,minmax(0,1fr))}}.ds,.pt{{grid-template-columns:1fr}}.pt-ph{{width:100%;max-width:300px;margin:0 auto;box-sizing:border-box}}
-  .ux-p{{padding:14px}}.ux-flow-w{{overflow-x:auto}}.ux-flow-w .ux-svg{{min-width:720px}}.ds-ty li{{grid-template-columns:90px 1fr}}.ds-ty small{{display:none}}}}
+  .ux-p{{padding:14px}}.ux-flow-w{{overflow-x:auto;-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent)}}.ux-flow-w .ux-svg{{min-width:720px}}.ux-flow-h{{display:block!important}}.ds-ty li{{grid-template-columns:90px 1fr}}.ds-ty small{{display:none}}}}
 """
 
 
@@ -258,7 +259,7 @@ def section(img_up=""):
     mk = "".join(f'<figure><img src="{img_up}{p}" alt="RelateStats {a}" loading="lazy"><figcaption>{z(a, b)}</figcaption></figure>' for p, a, b in shots)
     tabs = [("flow", "User flow", "使用者流程", "使用者從安裝到分享，會走哪幾條路；哪裡要分岔、哪裡會卡住。<b>先畫這張，才知道要做幾個畫面。</b>",
              "Every path from install to share, where it branches and where people get stuck. <b>This comes first: it tells me how many screens to make.</b>",
-             f'<div class="ux-flow-w">{flow_svg()}</div>'),
+             f'<div class="ux-flow-w">{flow_svg()}</div><p class="ux-flow-h"><span class="zh">← 圖比較寬，左右滑看完整流程 →</span><span class="en">← Swipe to see the whole flow →</span></p>'),
             ("wf", "Wireframe", "線框稿", "只排位置不上色：每個畫面放什麼、按鈕在哪、主要按鈕（CTA）只有一個。",
              "Layout only, no colour: what goes on each screen, where the buttons sit, and one primary CTA per screen.", f'<div class="ux-wfs">{wireframes()}</div>'),
             ("mk", "Mockup", "視覺設計稿", "套上暗底霓虹的品牌色和字體後的完成畫面，也是上架 Google Play 的商店截圖。",
