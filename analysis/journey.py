@@ -13,11 +13,9 @@ from pathlib import Path
 
 PRIV = Path("C:/Users/user/Desktop/工作/9私/履歷")
 XLSX = PRIV / "作品總表.xlsx"
-_cfg = (Path(__file__).resolve().parents[2] / "birthday-deals" / "config.js")
-_cfgs = _cfg.read_text(encoding="utf-8") if _cfg.exists() else ""
-# 訪客吊牌存在壽星日同一個 Supabase（public.portfolio_tags，anon 只能讀未隱藏的、只能新增）；anon key 本來就是公開值
-TAGS_URL = (re.search(r'url:\s*"([^"]+)"', _cfgs) or [None, ""])[1]
-TAGS_KEY = (re.search(r'anonKey:\s*"([^"]+)"', _cfgs) or [None, ""])[1]
+# 訪客吊牌存在作品集自己的 Supabase 專案 celine-fu（2026-12-17 從壽星日搬出來）；public.portfolio_tags，anon 只能讀未隱藏的、只能新增；publishable key 本來就是公開值
+TAGS_URL = "https://lwihahcedssmhampedqa.supabase.co"
+TAGS_KEY = "sb_publishable_qO4zIrcbZ4mha1M5tqKJjw_A4gqoPpp"
 FORM_ENDPOINT = ""  # 空字串＝用 mailto
 
 KINDS = [  # 總表的類別、網頁上顯示的中文、英文、顏色
