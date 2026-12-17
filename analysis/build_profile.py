@@ -574,7 +574,7 @@ def shell(*, title, desc, body, depth=0, now=None, cases=(), cur=None, title_en=
     var hit = document.getElementById(location.hash.slice(1));
     if (hit && hit.tagName === "DETAILS") hit.open = true;
   }}
-  // 其他案例與作品：一開始停在「資料分析」、只露 5 件（她 2026-12-17：全部攤開太長）；按「顯示全部」才整串展開
+  // 其他案例與作品：一開始停在「專案交付」、只露 5 件（她 2026-12-17：全部攤開太長）；按「顯示全部」才整串展開
   var moreBtn = document.querySelector("#rest .rows-more"), rowsBox = document.querySelector("#rest .rows");
   function cut() {{
     if (!rowsBox || !moreBtn) return;
@@ -587,7 +587,7 @@ def shell(*, title, desc, body, depth=0, now=None, cases=(), cur=None, title_en=
   if (moreBtn) moreBtn.addEventListener("click", function () {{ rowsBox.classList.add("open"); cut(); }});
   chips.forEach(function (c) {{ c.addEventListener("click", function () {{ if (rowsBox) rowsBox.classList.remove("open"); cut(); }}); }});
   if (location.hash.indexOf("#r-") === 0 && rowsBox) {{ rowsBox.classList.add("open"); cut(); }}
-  else {{ var c0 = document.querySelector('.chip[data-cap="data"]'); if (c0) c0.click(); else cut(); }}
+  else {{ var c0 = document.querySelector('.chip[data-cap="delivery"]'); if (c0) c0.click(); else cut(); }}
   addEventListener("hashchange", function () {{
     if (location.hash.indexOf("#r-") !== 0) return; var r = document.getElementById(location.hash.slice(1));
     if (!r || r.tagName !== "DETAILS") return;
