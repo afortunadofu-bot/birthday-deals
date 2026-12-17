@@ -1315,7 +1315,7 @@ button.sk2:hover,button.sk2[aria-expanded=true]{{border-color:var(--gold);color:
 }})();</script>
 
   <section class="blk" id="demos">
-    <div class="bh"><h2><span class="zh">上線中，直接點開用</span><span class="en">Things you can open and use</span></h2>
+    <div class="bh"><h2><span class="zh">可以直接試用的作品</span><span class="en">Live projects to try</span></h2>
       <p class="bn"><span class="zh">都還在線上，框裡直接玩。嫌小就開新分頁。</span>
         <span class="en">Live sites, demos and published apps. Scroll and click right inside each frame, or open it in a new tab.</span></p></div>
     <p class="swipe-h" aria-hidden="true"><span class="zh">左右滑看更多 →</span><span class="en">Swipe for more →</span></p>
