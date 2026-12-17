@@ -1197,6 +1197,7 @@ setTimeout(function(){{pc.scrollIntoView({{behavior:still?"auto":"smooth",block:
       </div>
     </div>
     <div class="hx-p" id="hxP"><img src="{IMG_UP}img/me-hero.jpg" alt="傅聖嵐" width="880" height="1100"></div>
+    <p class="hx-s hx-s2" aria-hidden="true">{bi(d["sub"])}</p>
   </div>
 </section>
 <div class="mq" aria-hidden="true"><div class="mq-t">{marquee}</div></div>
@@ -1671,7 +1672,8 @@ body:has(.hx,.cx) .prog{background:var(--gold)}
 .hx-f{display:grid;gap:6px;margin:18px 0 0;padding:12px 0 0;border-top:1px solid rgba(255,255,255,.12);font-size:14px;animation:hxFade .5s .3s both}
 .hx-f div{display:grid;grid-template-columns:4.5em 1fr;gap:10px}.hx-f dt{color:var(--gold);font-weight:600;letter-spacing:.06em}.hx-f dd{margin:0;color:var(--dim)}.hx-f dd a{color:inherit;text-decoration:underline;text-decoration-color:var(--gold);text-underline-offset:3px}.hx-f dd a:hover{color:var(--gold)}
 .hx-btns{margin:30px 0 0;animation:hxFade .5s .3s both}
-@media (max-width:620px){.hx-t{display:flex;flex-direction:column}.hx-t>.hx-btns{order:1;margin-top:20px}.hx-t>.hx-f{order:2}}
+.hx-s2{display:none}
+@media (max-width:620px){.hx-t>.hx-s{display:none}.hx-s2{display:block;margin:22px 0 0}.hx-t{display:flex;flex-direction:column}.hx-t>.hx-btns{order:1;margin-top:20px}.hx-t>.hx-f{order:2}}
 .hx .btn{background:var(--gold);color:var(--night);border:1px solid var(--gold);font-weight:700}
 .hx .btn:hover{background:var(--cream);border-color:var(--cream)}
 .hx .btn.ghost{background:none;color:var(--cream);border-color:#4d4840}
