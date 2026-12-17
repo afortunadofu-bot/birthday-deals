@@ -353,7 +353,7 @@ STAMP = r"""<style>
     if (g > 38 && Date.now() - lastShake > 2500) { lastShake = Date.now(); var b = document.getElementById("trsShake"); if (b) b.click(); say("搖得好。吊牌重新倒了一次。", "Nice shake. The tags got poured again."); } });
   // 8. 停留滿 3 分鐘
   setTimeout(function () { var w = document.querySelector(".stay"); if (w) w.classList.add("egg-gold"); say("已經三分鐘了，比一般人看履歷久很多。謝謝你。", "Three minutes. Longer than most people read a résumé. Thank you."); }, 180000);
-  // 短頁面（行銷、攝影）在首頁用彈出視窗開，不換頁
+  // 攝影頁從首頁內文點開時用彈出視窗；行銷頁和選單連結都整頁開
   if (!document.documentElement.classList.contains("emb")) {
     var dlg = document.createElement("dialog"); dlg.className = "pv-d";
     dlg.innerHTML = '<div class="pv-h"><a class="pv-o" target="_blank" rel="noopener"><span class="zh">開成整頁 ↗</span><span class="en">Open full page ↗</span></a><button type="button" class="pv-x" aria-label="關閉 Close">×</button></div><iframe title="preview"></iframe>';
@@ -364,7 +364,7 @@ STAMP = r"""<style>
     dlg.addEventListener("close", function () { fr.src = "about:blank"; document.documentElement.style.overflow = ""; });
     document.addEventListener("click", function (e) {
       var a = e.target.closest && e.target.closest('a[href]'); if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || a.target === "_blank") return;
-      var u = new URL(a.href, location.href); if (u.origin !== location.origin || !/\/(marketing|photo)\.html$/.test(u.pathname)) return;
+      var u = new URL(a.href, location.href); if (u.origin !== location.origin || !/\/photo\.html$/.test(u.pathname) || a.closest(".menu-list,nav")) return;  // 行銷頁、選單裡的連結一律整頁開（她 2026-12-17）
       e.preventDefault(); var full = u.href; u.searchParams.set("embed", "1");
       dlg.querySelector(".pv-o").href = full; fr.src = u.href; document.documentElement.style.overflow = "hidden"; dlg.showModal();
     });
