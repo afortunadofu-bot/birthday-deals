@@ -4,7 +4,7 @@
 SCRUB_CSS = """/* 右緣捲動條：上下滑時亮起來、旁邊顯示現在在哪一區；按住可以一路拖（她 2026-12-17 要的） */
 .scr{position:fixed;right:max(2px,env(safe-area-inset-right));top:84px;bottom:190px;width:26px;z-index:16;pointer-events:none;opacity:0;transition:opacity .25s}
 .scr.on,.scr.drag{opacity:1}
-.scr.long{opacity:1}.scr.long:not(.on):not(.drag) .scr-t{opacity:.35}.scr.long .scr-t{pointer-events:auto}.scr.long:not(.on):not(.drag) .scr-b{display:none}
+.scr.on .scr-t,.scr.drag .scr-t{pointer-events:auto}.scr:not(.drag) .scr-b{display:none}
 .scr-t{position:absolute;top:0;right:0;width:26px;height:56px;cursor:grab;touch-action:none;display:block}
 .scr-t::before{content:"";position:absolute;right:5px;top:0;bottom:0;width:5px;border-radius:3px;background:#e0ad3a;box-shadow:0 0 0 1px rgba(21,20,15,.3);transition:width .15s}
 .scr.drag .scr-t::before{width:9px}
@@ -53,7 +53,7 @@ function draw(){ var max=R.scrollHeight-innerHeight; if(max<=0) return; var p=Ma
     +'<u><em>'+esc(c?name(c):top0())+'</em></u>'
     +dn.map(function(t,j){ return '<s class="'+(j===0?"n1":"n2")+'"><em>'+esc(t)+'</em></s>'; }).join(""); pos(y); }
 function esc(t){ return t.replace(/[&<>]/g,function(m){ return {"&":"&amp;","<":"&lt;",">":"&gt;"}[m]; }); }
-function show(){ if(R.scrollHeight-innerHeight<innerHeight*.6) return; box.classList.add("on"); clearTimeout(hideT); if(!drag) hideT=setTimeout(function(){ box.classList.remove("on"); },1100); }
+function show(){ if(R.scrollHeight-innerHeight<innerHeight*.6) return; box.classList.add("on"); clearTimeout(hideT); if(!drag) hideT=setTimeout(function(){ box.classList.remove("on"); },1600); }
 collect();
 function longp(){ box.classList.toggle("long", R.scrollHeight-innerHeight>=innerHeight*.6); }
 longp(); addEventListener("load",function(){ collect(); longp(); draw(); });
@@ -62,7 +62,7 @@ addEventListener("scroll",function(){ draw(); show(); },{passive:true});
 addEventListener("resize",function(){ collect(); longp(); draw(); });
 function to(e){ var r=room(), p=Math.max(0,Math.min(1,(e.clientY-r.top-th.offsetHeight/2)/r.h)); window.__jumpT=Date.now();
   window.scrollTo({top:p*(R.scrollHeight-innerHeight),behavior:"instant"}); }
-th.addEventListener("pointerdown",function(e){ drag=true; collect(); box.classList.add("drag"); try{ th.setPointerCapture(e.pointerId); }catch(_){ } e.preventDefault(); show(); });
+th.addEventListener("pointerdown",function(e){ drag=true; collect(); box.classList.add("drag"); draw(); try{ th.setPointerCapture(e.pointerId); }catch(_){ } e.preventDefault(); show(); });
 th.addEventListener("pointermove",function(e){ if(drag) to(e); });
 function end(){ if(!drag) return; drag=false; box.classList.remove("drag"); show(); }
 th.addEventListener("pointerup",end); th.addEventListener("pointercancel",end);
