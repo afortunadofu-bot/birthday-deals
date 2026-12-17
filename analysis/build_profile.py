@@ -1075,7 +1075,7 @@ def home(d, orgs, caps, featured, rest, now):
     top_sk = sorted((s for s in grouped if tally[s] >= 3), key=lambda s: (-tally[s], grouped.index(s)))[:10]
     n_sk = len(set(grouped))
     if top_sk:
-        skill_all = ('<div class="sk-top"><h3><span class="zh">最常用</span><span class="en">Used most</span></h3><div class="sks">'
+        skill_all = ('<div class="sk-top"><h3><span class="zh">核心技能</span><span class="en">Core skills</span></h3><div class="sks">'
                      + "".join(f'<button type="button" class="sk2" data-sk="{esc(s)}" aria-expanded="false">{sk(s)}<i>{tally[s]}</i></button>' for s in top_sk)
                      + '</div></div>' + skill_all)
     # 點技能 → 下面跳出「用在哪幾件」，每件連到案例頁或首頁那一列
@@ -1277,7 +1277,7 @@ setTimeout(function(){{pc.scrollIntoView({{behavior:still?"auto":"smooth",block:
         <span class="en">The number is how many pieces use it. Tap a skill to see where.</span></p></div>
     {skill_all}
     <div class="sku" id="sku" hidden></div>
-    <button type="button" class="rows-more sk-more" onclick="this.parentNode.classList.add('sk-all');this.remove()"><span class="zh">顯示全部 {n_sk} 項技能</span><span class="en">Show all {n_sk} skills</span></button>
+    <button type="button" class="rows-more sk-more" onclick="this.parentNode.classList.add('sk-all');this.remove()"><span class="zh">展開全部技能</span><span class="en">Show all skills</span></button>
   </section>
 <style>#skills:not(.sk-all) .sk-x{{display:none}}
 #skills .sk-top{{display:block;margin:0 0 8px}}#skills .sk-top h3{{font-size:13px;letter-spacing:.08em;color:var(--accent);margin:0 0 10px}}
