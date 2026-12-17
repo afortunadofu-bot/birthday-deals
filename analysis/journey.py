@@ -270,7 +270,7 @@ def traits_html(bi):
     return f"""
     <div class="trs-w"><div class="trs" id="trs" aria-label="特質吊牌">{tags}</div>
       <p class="trs-n"><button type="button" id="trsShake"><span class="zh">再倒一次</span><span class="en">Pour again</span></button>
-      <span class="zh">同色黏在一起的，點一下就消掉。不想玩也可以抓起來亂丟。</span><span class="en">Tap a tag touching others of the same colour to clear them. Cleared ones are listed below. You can also throw them.</span></p>
+      <span class="zh">會閃的那些是同色又靠在一起的，點一下就消掉。不閃的，拖去貼同色的。</span><span class="en">Flashing tags are touching their own colour: tap to clear them. Drag the others next to a matching colour.</span></p>
       <p class="trs-got" id="trsGot" aria-live="polite"></p></div>
 <style>
 .trs-w{{grid-column:1/-1;margin-top:8px}}
@@ -287,6 +287,10 @@ def traits_html(bi):
 .trs-n{{display:flex;gap:12px;align-items:center;margin:10px 0 0;font-size:12.5px;color:var(--muted)}}
 .trs-n button{{font:500 12px "IBM Plex Mono",monospace;padding:5px 12px;border:1px solid var(--ink);border-radius:0;background:transparent;color:var(--ink);cursor:pointer}}
 .trs-n button:hover{{background:var(--ink);color:var(--page)}}
+.tr.can{{animation:trCan 1.1s ease-in-out infinite;cursor:pointer}}.tr.can::before{{background:#d8452f;animation:trDot 1.1s ease-in-out infinite}}
+@keyframes trCan{{50%{{filter:brightness(1.18) saturate(1.15)}}}}@keyframes trDot{{50%{{transform:scale(1.7)}}}}
+.trs-tip{{position:absolute;z-index:11;pointer-events:none;transform:translate(-50%,-100%);background:#f3efe6;color:#15140f;font-size:12px;font-weight:600;padding:4px 9px;border-radius:4px;white-space:nowrap;animation:trsUp 1.6s ease-out forwards}}
+.trs-sc{{margin-left:auto;font:600 12px "IBM Plex Mono",monospace;color:var(--gold-d)}}
 .tr.pop{{transition:transform .32s cubic-bezier(.5,-.6,.6,1),opacity .32s;opacity:0;pointer-events:none}}
 .trs-got{{margin:10px 0 0;font-size:13.5px;line-height:1.9;color:var(--ink-2);min-height:1.9em}}
 .trs-got b{{color:var(--gold-d);font-weight:700;margin-right:6px}}
@@ -359,11 +363,12 @@ def traits_html(bi):
       B.forEach(function(b){{ b.el.style.transition="transform .55s cubic-bezier(.3,1.3,.5,1)"; }}); tidy();
       setTimeout(function(){{ B.forEach(function(b){{ b.el.style.transition=""; }}); }},600);
     }}
-    raf=moving?requestAnimationFrame(tick):0;
+    raf=moving?requestAnimationFrame(tick):0; if(!raf) mark();
   }}
   var ALL=[], got=[], gotEl=document.getElementById("trsGot"), zhOn=function(){{return document.documentElement.dataset.lang!=="en";}};
-  function init(){{ size(); ALL=els.map(body); B=ALL.slice(); tidy(); }}
-  function revive(){{ size(); got=[]; listGot(); B=ALL.slice(); B.forEach(function(b){{ b.el.classList.remove("pop"); b.el.style.opacity=""; }}); }}
+  function init(){{ size(); ALL=els.map(body); B=ALL.slice(); tidy(); mark();
+    var n=document.querySelector(".trs-n"); if(n){{ scEl=document.createElement("span"); scEl.className="trs-sc"; scEl.textContent="0 pts"; n.appendChild(scEl); }} }}
+  function revive(){{ size(); got=[]; sc=0; if(scEl) scEl.textContent="0 pts"; listGot(); B=ALL.slice(); B.forEach(function(b){{ b.el.classList.remove("pop"); b.el.style.opacity=""; }}); }}
   function name(b){{ var z=b.el.querySelector(".zh"), e=b.el.querySelector(".en"); return [z?z.textContent:"", e?e.textContent:""]; }}
   function listGot(){{
     if(!gotEl) return; if(!got.length){{ gotEl.innerHTML=""; return; }}
@@ -371,15 +376,21 @@ def traits_html(bi):
     gotEl.innerHTML='<b><span class="zh">'+(done?"全部消完了！":"已消掉 "+got.length+" / "+ALL.length)+'</span><span class="en">'+(done?"All cleared!":"Cleared "+got.length+" / "+ALL.length)+'</span></b>'+
       got.map(function(n){{ return '<span class="t"><span class="zh">'+n[0]+'</span><span class="en">'+n[1]+'</span></span>'; }}).join("");
   }}
+  var sc=0, scEl=null, tipT=0;
+  function mark(){{ var seenB=[]; B.forEach(function(b){{ b.el.classList.remove("can"); }});
+    var any=false; B.forEach(function(b){{ if(seenB.indexOf(b)>=0) return; var g=group(b); g.forEach(function(x){{ seenB.push(x); }}); if(g.length>1){{ any=true; g.forEach(function(x){{ x.el.classList.add("can"); }}); }} }});
+    if(!any&&B.length&&got.length&&gotEl&&!gotEl.querySelector(".none")) gotEl.insertAdjacentHTML("afterbegin",'<b class="none"><span class="zh">沒有能消的了，拖同色的靠在一起，或按「再倒一次」。</span><span class="en">Nothing left to clear. Drag matching colours together, or pour again.</span></b><br>'); }}
+  function tip(b,z,e){{ var now=Date.now(); if(now-tipT<1200) return; tipT=now; var f=document.createElement("span"); f.className="trs-tip"; f.innerHTML='<span class="zh">'+z+'</span><span class="en">'+e+'</span>'; f.style.left=(b.x+b.w/2)+"px"; f.style.top=Math.max(24,b.y)+"px"; box.appendChild(f); setTimeout(function(){{ f.remove(); }},1600); }}
   function touch(a,b){{ var t=8; return a.x<b.x+b.w+t&&b.x<a.x+a.w+t&&a.y<b.y+b.h+t&&b.y<a.y+a.h+t; }}
   function group(s){{ var g=[s], q=[s]; while(q.length){{ var x=q.pop(); B.forEach(function(o){{ if(o.c===s.c&&g.indexOf(o)<0&&touch(x,o)){{ g.push(o); q.push(o); }} }}); }} return g; }}
   function pop(s){{
     var g=group(s);
-    if(g.length<2){{ s.vy=-620-Math.random()*200; s.vx=(Math.random()-.5)*240; go(); return; }}
+    if(g.length<2){{ tip(s,"要兩個同色碰在一起才會消","Needs a same-colour neighbour"); s.vy=-620-Math.random()*200; s.vx=(Math.random()-.5)*240; go(); return; }}
+    sc+=g.length*(g.length-1)*10; if(scEl) scEl.textContent=sc+" pts";
     g.forEach(function(b){{ b.el.classList.add("pop"); b.el.style.transform+=" scale(1.4)"; got.push(name(b)); }});
     B=B.filter(function(b){{ return g.indexOf(b)<0; }});
     var f=document.createElement("span"); f.className="trs-boom"; f.textContent="+"+g.length*(g.length-1)*10; f.style.left=(s.x+s.w/2)+"px"; f.style.top=s.y+"px"; box.appendChild(f); setTimeout(function(){{ f.remove(); }},900);
-    listGot(); go();
+    listGot(); go(); if(still) mark();
   }}
   init();
   new IntersectionObserver(function(es,o){{ if(es[0].isIntersecting&&!seen){{ seen=true; o.disconnect(); if(!still) pour(); }} }},{{threshold:.3}}).observe(box);

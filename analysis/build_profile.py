@@ -1158,11 +1158,16 @@ addEventListener("pointermove",mv);addEventListener("pointerup",up);}});}})();</
 .hx-w.hx-go~.hx-c .hx-hl{{animation:hxSweep 1s calc(var(--n,9)*75ms + 1.1s) cubic-bezier(.6,0,.2,1) both}}</style>
       <h1 class="hx-c"><span class="zh">{hl_title(d, "zh")}</span><span class="en">{hl_title(d, "en")}</span></h1>
       <p class="hx-s">{bi(d["sub"])}</p>
+      <script>(function(){{var a=document.getElementById("heroCt");if(!a)return;a.addEventListener("click",function(e){{
+var c=document.getElementById("contact"),pc=document.getElementById("postcard");if(!c||!pc)return;e.preventDefault();
+var still=matchMedia("(prefers-reduced-motion: reduce)").matches;window.__jumpT=Date.now();var R=document.documentElement,sb=R.style.scrollBehavior;R.style.scrollBehavior="auto";c.scrollIntoView({{block:"start"}});R.style.scrollBehavior=sb;c.classList.remove("ct-hi");void c.offsetWidth;c.classList.add("ct-hi");history.replaceState(null,"","#contact");
+setTimeout(function(){{pc.scrollIntoView({{behavior:still?"auto":"smooth",block:"center"}});var f=pc.querySelector(".pc")||pc;f.classList.remove("pc-hi");void f.offsetWidth;f.classList.add("pc-hi");}},still?0:1100);}});}})();</script>
+      <style>.ct-hi .ct-l{{animation:hxFade .6s ease both}}.pc-hi{{animation:pcHi 1.4s cubic-bezier(.3,1.5,.5,1)}}@keyframes pcHi{{0%{{transform:translateY(40px) rotate(-3deg);opacity:.3}}45%{{transform:translateY(-8px) rotate(1.5deg);opacity:1}}70%{{transform:rotate(-.8deg)}}}}</style>
       <dl class="hx-f">{"".join(f'<div><dt>{bi(x["k"])}</dt><dd>{bi(x["v"])}</dd></div>' for x in d.get("hero_facts", []))}</dl>
       <div class="btns hx-btns">
         <a class="btn zh" href="{esc(cv.get("zh", ""))}" download>下載履歷 PDF</a>
         <a class="btn en" href="{esc(cv.get("en", ""))}" download>Download résumé (PDF)</a>
-        <a class="btn ghost" href="#postcard"><span class="zh">留言給我</span><span class="en">Leave me a note</span></a>
+        <a class="btn ghost" href="#contact" id="heroCt"><span class="zh">聯絡我</span><span class="en">Contact me</span></a>
         <a class="btn ghost" href="work/"><span class="zh">分析筆記 →</span><span class="en">Analysis notes →</span></a>
       </div>
     </div>

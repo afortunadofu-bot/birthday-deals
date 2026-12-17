@@ -255,7 +255,7 @@ html.egg-gray body{filter:grayscale(1) contrast(.9);transition:filter .4s}
   addEventListener("scroll", function () {
     if (fasted) return;
     var n = Date.now(), dy = Math.abs(scrollY - fastY), dt = n - fastT;
-    if (dt > 400) { if (dy / dt > 9) { fasted = true; say("慢一點，作品不會跑掉。", "Slow down. The work isn't going anywhere."); } fastY = scrollY; fastT = n; }
+    if (dt > 400) { if (dy / dt > 9 && !(window.__jumpT && n - window.__jumpT < 4000)) { fasted = true; say("慢一點，作品不會跑掉。", "Slow down. The work isn't going anywhere."); } fastY = scrollY; fastT = n; }
   }, { passive: true });
 })();
 </script>"""
@@ -385,7 +385,11 @@ STAMP = r"""<style>
     if (!row || h.querySelector(".sw-b")) return;
     function cur() { var mid = row.scrollLeft + row.clientWidth / 2, best = 0, bd = 1e9;
       [].forEach.call(row.children, function (c, i) { var d = Math.abs(c.offsetLeft + c.offsetWidth / 2 - mid); if (d < bd) { bd = d; best = i; } }); return best; }
-    function to(i) { var c = row.children[i]; if (!c) return; row.scrollTo({ left: c.offsetLeft + c.offsetWidth / 2 - row.clientWidth / 2, behavior: "smooth" }); }
+    function to(i) { var c = row.children[i]; if (!c) return; var x1 = Math.max(0, Math.min(row.scrollWidth - row.clientWidth, c.offsetLeft + c.offsetWidth / 2 - row.clientWidth / 2)), x0 = row.scrollLeft, t0 = 0;
+      if (matchMedia("(prefers-reduced-motion: reduce)").matches) { row.scrollLeft = x1; return; }
+      row.style.scrollSnapType = "none";
+      requestAnimationFrame(function f(t) { if (!t0) t0 = t; var k = Math.min(1, (t - t0) / 240), q = 1 - Math.pow(1 - k, 3); row.scrollLeft = x0 + (x1 - x0) * q;
+        if (k < 1) requestAnimationFrame(f); else row.style.scrollSnapType = ""; }); }
     function step(d) { var n = row.children.length, i = cur() + d; to(i >= n ? 0 : Math.max(0, i)); }
     var a = document.createElement("button"), b = document.createElement("button");
     a.type = b.type = "button"; a.className = b.className = "sw-b"; a.textContent = "‹"; b.textContent = "›";
