@@ -7,11 +7,17 @@
 明信片沒有後端：按「投進郵筒」會開寄信程式，主旨和內文已經填好。
 以後要改成不離開網頁就送出，把 FORM_ENDPOINT 設成 Formspree 之類的網址即可。
 """
+import re
 import json
 from pathlib import Path
 
 PRIV = Path("C:/Users/user/Desktop/工作/9私/履歷")
 XLSX = PRIV / "作品總表.xlsx"
+_cfg = (Path(__file__).resolve().parents[2] / "birthday-deals" / "config.js")
+_cfgs = _cfg.read_text(encoding="utf-8") if _cfg.exists() else ""
+# 訪客吊牌存在壽星日同一個 Supabase（public.portfolio_tags，anon 只能讀未隱藏的、只能新增）；anon key 本來就是公開值
+TAGS_URL = (re.search(r'url:\s*"([^"]+)"', _cfgs) or [None, ""])[1]
+TAGS_KEY = (re.search(r'anonKey:\s*"([^"]+)"', _cfgs) or [None, ""])[1]
 FORM_ENDPOINT = ""  # 空字串＝用 mailto
 
 KINDS = [  # 總表的類別、網頁上顯示的中文、英文、顏色
@@ -272,11 +278,11 @@ def traits_html(bi):
         for i, (z, e, c, z2) in enumerate(TRAITS)) + "".join(
         f'<span class="tr tr-{c} tr-s tr-v"><i>訪</i>{bi({"zh": z, "en": e or z})}</span>' for z, e, c in VISITOR_TAGS)
     return f"""
-    <div class="trs-w"><div class="trs" id="trs" aria-label="特質吊牌">{tags}</div>
+    <div class="trs-w"><div class="trs" id="trs" aria-label="特質吊牌" data-api="{TAGS_URL}" data-key="{TAGS_KEY}">{tags}</div>
       <p class="trs-n"><button type="button" id="trsShake"><span class="zh">再倒一次</span><span class="en">Pour again</span></button>
       <span class="zh">會閃的那些是同色又靠在一起的，點一下就消掉。不閃的，拖去貼同色的。</span><span class="en">Flashing tags are touching their own colour: tap to clear them. Drag the others next to a matching colour.</span></p>
       <p class="trs-got" id="trsGot" aria-live="polite"></p>
-      <form class="trs-add" id="trsAdd" autocomplete="off"><label for="trsIn"><span class="zh">你覺得我還有什麼特質？自己貼一張上去</span><span class="en">What else am I like? Add your own tag</span></label>
+      <form class="trs-add" id="trsAdd" autocomplete="off"><label for="trsIn"><span class="zh">你覺得我還有什麼特質？自己貼一張上去，大家都看得到</span><span class="en">What else am I like? Add a tag. Everyone will see it</span></label>
         <div class="trs-ar"><input id="trsIn" name="t" maxlength="10" required placeholder="例如：很會排行程">
         <span class="trs-cl" role="radiogroup" aria-label="顏色"><label><input type="radio" name="c" value="c" checked><i class="tr-c"></i></label><label><input type="radio" name="c" value="g"><i class="tr-g"></i></label><label><input type="radio" name="c" value="k"><i class="tr-k"></i></label></span>
         <button type="submit"><span class="zh">貼上去</span><span class="en">Add</span></button></div>
@@ -318,7 +324,7 @@ def traits_html(bi):
 <script>(function(){{
   // 吊牌：簡單的 2D 物理（重力、牆、互相堆疊），抓起來丟會飛、點一下會跳
   var box=document.getElementById("trs"); if(!box) return;
-  function mk(t,c){{ var el=document.createElement("span"); el.className="tr tr-"+c+" tr-s tr-v"; var i=document.createElement("i"); i.textContent="你"; el.appendChild(i); el.appendChild(document.createTextNode(t)); box.appendChild(el); return el; }}
+  function mk(t,c,w){{ var el=document.createElement("span"); el.className="tr tr-"+c+" tr-s tr-v"; var i=document.createElement("i"); i.textContent=w||"你"; el.appendChild(i); el.appendChild(document.createTextNode(t)); box.appendChild(el); return el; }}
   var mine=[]; try{{ mine=JSON.parse(localStorage.getItem("cf-tags")||"[]"); }}catch(_){{}} mine.forEach(function(m){{ mk(m.t,m.c); }});
   var els=[].slice.call(box.querySelectorAll(".tr")), B=[], W=0, H=0, raf=0, drag=null, seen=false;
   var still=matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -437,16 +443,23 @@ def traits_html(bi):
     b.vx=Math.max(-2600,Math.min(2600,b.vx)); b.vy=Math.max(-2600,Math.min(2600,b.vy)); go();
   }}
   box.addEventListener("pointerup",up); box.addEventListener("pointercancel",up); box.addEventListener("lostpointercapture",up);
+  function drop(t,c,w){{ var el=mk(t,c,w); els.push(el); var b=body(el); ALL.push(b); B.push(b); size();
+    b.x=16+Math.random()*Math.max(1,W-b.w-32); b.y=-b.h-20-Math.random()*120; draw(b); if(still){{ tidy(); mark(); }} else if(seen) go(); }}
+  var API=box.dataset.api, KEY=box.dataset.key, H0={{apikey:KEY,Authorization:"Bearer "+KEY}};
+  if(API&&KEY) fetch(API+"/rest/v1/portfolio_tags?select=label,color&order=id.desc&limit=30",{{headers:H0,referrerPolicy:"no-referrer"}})
+    .then(function(r){{ return r.ok?r.json():[]; }}).then(function(a){{ var n=document.getElementById("trsCnt");
+      a.forEach(function(x){{ if(!/^[cgk]$/.test(x.color)) return; if(mine.some(function(m){{ return m.t===x.label&&m.c===x.color; }})) return; drop(String(x.label).slice(0,10),x.color,"訪"); }});
+      if(n&&a.length) n.textContent=a.length; }}).catch(function(){{}});
   var fa=document.getElementById("trsAdd");
   if(fa) fa.addEventListener("submit",function(e){{
-    e.preventDefault(); var t=fa.t.value.trim().slice(0,10), c=fa.c.value; if(!t) return;
-    var el=mk(t,c); els.push(el); var b=body(el); ALL.push(b); B.push(b); size();
-    b.x=16+Math.random()*Math.max(1,W-b.w-32); b.y=-b.h-20; draw(b); if(still){{ tidy(); mark(); }} else go();
-    mine.push({{t:t,c:c}}); try{{ localStorage.setItem("cf-tags",JSON.stringify(mine.slice(-12))); }}catch(_){{}}
-    var pc=document.getElementById("pcForm"), to=pc?pc.dataset.to:"", ok=document.getElementById("trsOk");
-    var mail="mailto:"+to+"?subject="+encodeURIComponent("[吊牌] "+t)+"&body="+encodeURIComponent("我想幫你貼一張吊牌："+t+"\\n\\n（從 celine.fu 的吊牌消消樂寄出）");
-    ok.innerHTML='<span class="zh">貼上去了，現在只有你看得到。<a href="'+mail+'">寄給我</a>，我看過會貼給大家看。</span><span class="en">Added. Only you can see it for now. <a href="'+mail+'">Email it to me</a> and I will add it for everyone.</span>';
-    fa.t.value="";
+    e.preventDefault(); var t=fa.t.value.replace(/\s+/g," ").trim().slice(0,10), c=fa.c.value, ok=document.getElementById("trsOk"); if(!t) return;
+    if(/https?:|www\.|\.(com|tw|net)|@/i.test(t)){{ ok.innerHTML='<span class="zh">吊牌上不能放網址或帳號。</span><span class="en">No links or handles on tags.</span>'; return; }}
+    drop(t,c); mine.push({{t:t,c:c}}); try{{ localStorage.setItem("cf-tags",JSON.stringify(mine.slice(-12))); }}catch(_){{}}
+    fa.t.value=""; ok.innerHTML='<span class="zh">貼上去了。</span><span class="en">Added.</span>';
+    if(!API||!KEY) return;
+    fetch(API+"/rest/v1/portfolio_tags",{{method:"POST",headers:Object.assign({{"Content-Type":"application/json",Prefer:"return=minimal"}},H0),referrerPolicy:"no-referrer",body:JSON.stringify({{label:t,color:c}})}})
+      .then(function(r){{ ok.innerHTML=r.ok?'<span class="zh">貼上去了，之後來的人也看得到。</span><span class="en">Added. Everyone who visits will see it.</span>':'<span class="zh">貼上去了，不過現在只有你看得到（剛剛沒存成功）。</span><span class="en">Added, but only you can see it for now.</span>'; }})
+      .catch(function(){{ ok.innerHTML='<span class="zh">貼上去了，不過現在只有你看得到（網路沒接上）。</span><span class="en">Added, but only you can see it for now.</span>'; }});
   }});
 }})();</script>"""
 
@@ -588,11 +601,19 @@ def _all_rows():
 PRESS = [  # (媒體, 年, 標題（照原文）, 連結, 圖, 標籤中文, 標籤英文, 我在裡面做什麼)
     ("工商時報", "2024", "清交年度盛事 甲辰梅竹開賽", "https://www.ctee.com.tw/news/20240301701141-431204", "img/press/meichu24.jpg",
      "梅竹音樂祭", "Meichu Music Festival", ("活動策畫 · 行銷長", "Event planning · marketing")),
-    ("清華大學新聞稿", "2024", "清交年度盛事 甲辰梅竹開賽", "https://www.nthu.edu.tw/pdf/pdf_170961111429.pdf", "",
+    ("清華大學新聞稿", "2024", "清交年度盛事 甲辰梅竹開賽", "https://www.nthu.edu.tw/hotNews/content/1165", "",
+     "梅竹音樂祭", "Meichu Music Festival", ("活動策畫 · 行銷長", "Event planning · marketing")),
+    ("聯合報", "2024", "甲辰梅竹激戰三日 陽明交大以6比4奪總錦標", "https://udn.com/news/story/6928/7806632", "",
+     "梅竹音樂祭", "Meichu Music Festival", ("活動策畫 · 行銷長", "Event planning · marketing")),
+    ("風傳媒", "2024", "高虹安見證、雙長擊鑼宣布 清交梅竹賽正式交鋒", "https://www.storm.mg/article/5037783", "",
+     "梅竹音樂祭", "Meichu Music Festival", ("活動策畫 · 行銷長", "Event planning · marketing")),
+    ("自由時報", "2024", "梅竹賽3/1開戰！清大校長訪選手 一起吃狐狸麵包「整頓交通」", "https://news.ltn.com.tw/news/life/breakingnews/4581499", "",
      "梅竹音樂祭", "Meichu Music Festival", ("活動策畫 · 行銷長", "Event planning · marketing")),
     ("陽明交大電子報", "2025", "乙巳梅竹七比三再奪總錦標", "https://ir.lib.nycu.edu.tw/handle/11536/164770", "",
      "梅竹音樂祭", "Meichu Music Festival", ("活動策畫 · 行銷長", "Event planning · marketing")),
     ("蕃新聞", "2024", "大型音樂活動x日式成年禮　新竹「風神祭」6/22南寮15組團體輪番接唱", "https://n.yam.com/Article/20240618461497", "img/press/fengshen24.jpg",
+     "風神祭", "Wind Top Fest", ("現場志工", "Volunteer crew")),
+    ("The Hub News", "2024", "風神音樂祭「一站瘋神」 獨立樂團開唱南寮", "https://www.thehubnews.net/archives/401271", "",
      "風神祭", "Wind Top Fest", ("現場志工", "Volunteer crew")),
     ("蕃新聞", "2025", "新竹大型音樂盛會6/28重磅登場　風神音樂祭多組超人氣樂團嗨翻南寮", "https://n.yam.com/Article/20250623264124", "img/press/fengshen25.jpg",
      "風神祭", "Wind Top Fest", ("現場志工", "Volunteer crew")),
@@ -602,6 +623,8 @@ PRESS = [  # (媒體, 年, 標題（照原文）, 連結, 圖, 標籤中文, 標
      "臺北白晝之夜", "Nuit Blanche Taipei", ("活動導引 · 生態講堂", "Guide · ecology talks")),
     ("中央社", "2024", "白晝之夜大安森林公園登場亮點一覽 生態走讀變裝遊行玩整晚", "https://www.cna.com.tw/news/acul/202411015009.aspx", "",
      "臺北白晝之夜", "Nuit Blanche Taipei", ("活動導引 · 生態講堂", "Guide · ecology talks")),
+    ("國家重點領域國際合作聯盟", "2025", "【研討會公告】2025年6月5日，UAAT華語教育計畫", "https://uaat.ntu.edu.tw/News_Content_n_185309_s_254847.html", "",
+     "華語教育研討會", "Mandarin education symposium", ("工作人員", "Staff")),
 ]
 
 
@@ -610,7 +633,7 @@ def press_html(esc, up=""):
     for i, (src, yr, t, href, img, tz, te, (rz, re_)) in enumerate(PRESS):
         pic = (f'<img src="{up}{img}" alt="" loading="lazy">' if img else
                f'<span class="pr-np" aria-hidden="true"><b>{esc(src)}</b><i></i><i></i><i></i><i></i><i></i><i></i></span>')
-        cards += (f'<a class="pr" href="{esc(href)}" target="_blank" rel="noopener" style="--r:{(-1.4, 1, -.6, 1.3, -1)[i % 5]}deg">'
+        cards += (f'<a class="pr{" pr-x8" if i >= 8 else ""}" href="{esc(href)}" target="_blank" rel="noopener" style="--r:{(-1.4, 1, -.6, 1.3, -1)[i % 5]}deg">'
                   f'<p class="pr-hd"><b>{esc(src)}</b><span>{yr}</span></p>{pic}<p class="pr-t">{esc(t)}</p>'
                   f'<p class="pr-ln" aria-hidden="true"><i></i><i></i><i></i></p>'
                   f'<p class="pr-tg"><span># <span class="zh">{tz}</span><span class="en">{te}</span></span>'
@@ -622,8 +645,10 @@ def press_html(esc, up=""):
         <span class="en">Coverage of events I worked on that year. Tap a clipping to read the original.</span></p></div>
     <p class="swipe-h" aria-hidden="true"><span class="zh">左右滑看更多 →</span><span class="en">Swipe for more →</span></p>
     <div class="prs">{cards}</div>
+    {f'<p class="bd-all"><button type="button" onclick="this.closest(\'section\').classList.add(\'pr-open\');this.parentNode.remove()"><span class="zh">看全部 {len(PRESS)} 則</span><span class="en">Show all {len(PRESS)}</span></button></p>' if len(PRESS) > 8 else ""}
   </section>
 <style>
+@media (min-width:621px){{#press:not(.pr-open) .pr-x8{{display:none}}}}
 .prs{{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:26px 20px;padding-top:6px;align-items:stretch}}
 .pr{{display:flex;flex-direction:column;padding:16px 16px 14px;background:#f6f0e2;color:#1b1a16;text-decoration:none;transform:rotate(var(--r));
   clip-path:polygon(0 3%,6% 0,14% 2%,24% 0,35% 2.5%,47% .5%,58% 2%,70% 0,82% 2.4%,92% .4%,100% 2%,99% 30%,100% 60%,98.5% 97%,88% 100%,76% 98%,63% 100%,50% 97.5%,38% 100%,26% 98%,13% 100%,2% 97.5%,0 70%,1% 40%);
