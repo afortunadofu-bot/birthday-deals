@@ -303,6 +303,9 @@ STAMP = r"""<style>
 .pv-o{font-size:13px;color:var(--gold,#a87b22)}.pv-x{font-size:26px;line-height:1;border:0;background:none;color:inherit;cursor:pointer;padding:2px 8px}
 .pv-d iframe{flex:1;width:100%;border:0}
 @media (max-width:620px){.pv-d{width:100vw;height:92vh;margin:auto 0 0;border-radius:14px 14px 0 0}}
+.swipe-h{gap:10px!important}.swipe-h::after{content:attr(data-n);font:500 11px "IBM Plex Mono",monospace;color:var(--muted);order:-1;margin-right:auto}
+.sw-b{width:34px;height:34px;border-radius:50%;border:1px solid var(--line,#ccc);background:var(--card,transparent);color:var(--ink);font-size:20px;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0 0 2px}
+.sw-b:disabled{opacity:.35;cursor:default}.sw-b:not(:disabled):active{transform:scale(.92)}
 .bname.egg-jump{display:inline-block;animation:eggJump .6s cubic-bezier(.3,1.8,.5,1)}
 @keyframes eggJump{30%{transform:translateY(-10px) rotate(-6deg)}60%{transform:translateY(0) rotate(4deg)}}
 .nb-v.egg-roll{display:inline-block;animation:eggRoll .7s ease}
@@ -376,6 +379,27 @@ STAMP = r"""<style>
       dlg.querySelector(".pv-o").href = full; fr.src = u.href; document.documentElement.style.overflow = "hidden"; dlg.showModal();
     });
   }
+  // 左右滑的那幾排：提示字兩邊加 ‹ › 按鈕，滑鼠也可以拖
+  [].forEach.call(document.querySelectorAll(".swipe-h"), function (h) {
+    var row = h.nextElementSibling; while (row && !/\b(hp|fcs|dms|bds|prs)\b/.test(row.className)) row = row.nextElementSibling;
+    if (!row || h.querySelector(".sw-b")) return;
+    function cur() { var mid = row.scrollLeft + row.clientWidth / 2, best = 0, bd = 1e9;
+      [].forEach.call(row.children, function (c, i) { var d = Math.abs(c.offsetLeft + c.offsetWidth / 2 - mid); if (d < bd) { bd = d; best = i; } }); return best; }
+    function to(i) { var c = row.children[i]; if (!c) return; row.scrollTo({ left: c.offsetLeft + c.offsetWidth / 2 - row.clientWidth / 2, behavior: "smooth" }); }
+    function step(d) { var n = row.children.length, i = cur() + d; to(i >= n ? 0 : Math.max(0, i)); }
+    var a = document.createElement("button"), b = document.createElement("button");
+    a.type = b.type = "button"; a.className = b.className = "sw-b"; a.textContent = "‹"; b.textContent = "›";
+    a.setAttribute("aria-label", "上一張 Previous"); b.setAttribute("aria-label", "下一張 Next");
+    a.onclick = function (e) { e.stopPropagation(); step(-1); }; b.onclick = function (e) { e.stopPropagation(); step(1); };
+    h.removeAttribute("aria-hidden"); h.insertBefore(a, h.firstChild); h.appendChild(b);
+    function sync() { var i = cur(); a.disabled = i === 0; h.setAttribute("data-n", (i + 1) + " / " + row.children.length); }
+    row.addEventListener("scroll", sync, { passive: true }); sync();
+    var x0 = null, s0 = 0, mv = 0;
+    row.addEventListener("pointerdown", function (e) { if (e.pointerType !== "mouse" || getComputedStyle(row).overflowX === "visible") return; x0 = e.clientX; s0 = row.scrollLeft; mv = 0; row.style.scrollSnapType = "none"; });
+    addEventListener("pointermove", function (e) { if (x0 === null) return; mv = e.clientX - x0; if (Math.abs(mv) > 4) row.scrollLeft = s0 - mv; });
+    addEventListener("pointerup", function () { if (x0 === null) return; x0 = null; row.style.scrollSnapType = ""; if (Math.abs(mv) > 30) step(mv < 0 ? 1 : -1); });
+    row.addEventListener("click", function (e) { if (Math.abs(mv) > 8) { e.preventDefault(); e.stopPropagation(); mv = 0; } }, true);
+  });
   var q = document.getElementById("stayQ"), p = document.getElementById("stayP");
   if (q) q.addEventListener("click", function () { var o = q.getAttribute("aria-expanded") === "true"; q.setAttribute("aria-expanded", !o); p.hidden = o; });
 })();

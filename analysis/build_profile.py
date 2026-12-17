@@ -1158,6 +1158,7 @@ addEventListener("pointermove",mv);addEventListener("pointerup",up);}});}})();</
 .hx-w.hx-go~.hx-c .hx-hl{{animation:hxSweep 1s calc(var(--n,9)*75ms + 1.1s) cubic-bezier(.6,0,.2,1) both}}</style>
       <h1 class="hx-c"><span class="zh">{hl_title(d, "zh")}</span><span class="en">{hl_title(d, "en")}</span></h1>
       <p class="hx-s">{bi(d["sub"])}</p>
+      <dl class="hx-f">{"".join(f'<div><dt>{bi(x["k"])}</dt><dd>{bi(x["v"])}</dd></div>' for x in d.get("hero_facts", []))}</dl>
       <div class="btns hx-btns">
         <a class="btn zh" href="{esc(cv.get("zh", ""))}" download>下載履歷 PDF</a>
         <a class="btn en" href="{esc(cv.get("en", ""))}" download>Download résumé (PDF)</a>
@@ -1627,6 +1628,8 @@ body:has(.hx,.cx) .prog{background:var(--gold)}
 @keyframes hxSweep{from{background-size:0 .38em}}
 .hx-s{color:var(--dim);font-size:15.5px;line-height:1.9;max-width:36em;margin:0;animation:hxFade .9s 1.1s both}
 @keyframes hxFade{from{opacity:0;transform:translateY(10px)}}
+.hx-f{display:grid;gap:6px;margin:18px 0 0;padding:12px 0 0;border-top:1px solid rgba(255,255,255,.12);font-size:14px;animation:hxFade .9s 1.3s both}
+.hx-f div{display:grid;grid-template-columns:4.5em 1fr;gap:10px}.hx-f dt{color:var(--gold);font-weight:600;letter-spacing:.06em}.hx-f dd{margin:0;color:var(--dim)}
 .hx-btns{margin:30px 0 0;animation:hxFade .9s 1.25s both}
 .hx .btn{background:var(--gold);color:var(--night);border:1px solid var(--gold);font-weight:700}
 .hx .btn:hover{background:var(--cream);border-color:var(--cream)}
