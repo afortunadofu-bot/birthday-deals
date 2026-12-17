@@ -274,6 +274,7 @@ HINTS = [
     ("點過的區塊會蓋章，蓋滿看看", "Every section you click gets stamped. Try to fill them all"),
     ("點熊貓，牠會講話", "Tap the panda. It talks"),
     ("左上角的名字連點三下", "Triple-tap the name in the top-left corner"),
+    ("首頁的 CELINE FU 大字可以抓起來拖", "Grab and drag the big CELINE FU letters"),
     ("首頁最上面的大數字點一下", "Tap a big number at the top of the home page"),
     ("在空白處點兩下", "Double-tap any empty space"),
     ("手機搖一搖（在首頁）", "Shake your phone on the home page"),
@@ -295,6 +296,13 @@ STAMP = r"""<style>
 .stay-q[aria-expanded="true"]{background:var(--gold,#e0ad3a);color:#15140f;border-color:var(--gold,#e0ad3a)}
 .stay-p{max-width:560px;margin:12px auto 0;padding:16px 20px;border:1px dashed var(--line,#ccc);border-radius:10px;font-size:13.5px;line-height:1.75;color:var(--ink-2,#333);text-align:left}
 .stay-p ol{margin:6px 0 0;padding-left:20px}.stay-p p{margin:0;font-weight:700}
+.pv-d{width:min(1000px,94vw);height:min(88vh,900px);max-width:none;max-height:none;padding:0;border:0;border-radius:14px;overflow:hidden;background:var(--bg,#fff);box-shadow:0 30px 80px rgba(0,0,0,.35);display:none;flex-direction:column}
+.pv-d[open]{display:flex;animation:pvIn .28s cubic-bezier(.2,.9,.3,1.2)}.pv-d::backdrop{background:rgba(15,14,10,.55);backdrop-filter:blur(3px)}
+@keyframes pvIn{from{transform:translateY(24px) scale(.97);opacity:0}}
+.pv-h{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line,#ddd)}
+.pv-o{font-size:13px;color:var(--gold,#a87b22)}.pv-x{font-size:26px;line-height:1;border:0;background:none;color:inherit;cursor:pointer;padding:2px 8px}
+.pv-d iframe{flex:1;width:100%;border:0}
+@media (max-width:620px){.pv-d{width:100vw;height:92vh;margin:auto 0 0;border-radius:14px 14px 0 0}}
 .bname.egg-jump{display:inline-block;animation:eggJump .6s cubic-bezier(.3,1.8,.5,1)}
 @keyframes eggJump{30%{transform:translateY(-10px) rotate(-6deg)}60%{transform:translateY(0) rotate(4deg)}}
 .nb-v.egg-roll{display:inline-block;animation:eggRoll .7s ease}
@@ -352,6 +360,22 @@ STAMP = r"""<style>
     if (g > 38 && Date.now() - lastShake > 2500) { lastShake = Date.now(); var b = document.getElementById("trsShake"); if (b) b.click(); say("搖得好。吊牌重新倒了一次。", "Nice shake. The tags got poured again."); } });
   // 8. 停留滿 3 分鐘
   setTimeout(function () { var w = document.querySelector(".stay"); if (w) w.classList.add("egg-gold"); say("已經三分鐘了，比一般人看履歷久很多。謝謝你。", "Three minutes. Longer than most people read a résumé. Thank you."); }, 180000);
+  // 短頁面（行銷、攝影）在首頁用彈出視窗開，不換頁
+  if (!document.documentElement.classList.contains("emb")) {
+    var dlg = document.createElement("dialog"); dlg.className = "pv-d";
+    dlg.innerHTML = '<div class="pv-h"><a class="pv-o" target="_blank" rel="noopener"><span class="zh">開成整頁 ↗</span><span class="en">Open full page ↗</span></a><button type="button" class="pv-x" aria-label="關閉 Close">×</button></div><iframe title="preview"></iframe>';
+    document.body.appendChild(dlg);
+    var fr = dlg.querySelector("iframe");
+    dlg.querySelector(".pv-x").onclick = function () { dlg.close(); };
+    dlg.addEventListener("click", function (e) { if (e.target === dlg) dlg.close(); });
+    dlg.addEventListener("close", function () { fr.src = "about:blank"; document.documentElement.style.overflow = ""; });
+    document.addEventListener("click", function (e) {
+      var a = e.target.closest && e.target.closest('a[href]'); if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || a.target === "_blank") return;
+      var u = new URL(a.href, location.href); if (u.origin !== location.origin || !/\/(marketing|photo)\.html$/.test(u.pathname)) return;
+      e.preventDefault(); var full = u.href; u.searchParams.set("embed", "1");
+      dlg.querySelector(".pv-o").href = full; fr.src = u.href; document.documentElement.style.overflow = "hidden"; dlg.showModal();
+    });
+  }
   var q = document.getElementById("stayQ"), p = document.getElementById("stayP");
   if (q) q.addEventListener("click", function () { var o = q.getAttribute("aria-expanded") === "true"; q.setAttribute("aria-expanded", !o); p.hidden = o; });
 })();

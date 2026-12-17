@@ -401,10 +401,33 @@ def main():
   <div class="nb-c"><span class="nb-v" data-ct="visitors">—</span><span class="nb-l"><span class="zh">位訪客（不重複瀏覽器）</span><span class="en">visitors (unique browsers)</span></span></div>
   <div class="nb-c"><span class="nb-v" data-ct="views">—</span><span class="nb-l"><span class="zh">次瀏覽</span><span class="en">page views</span></span></div>
 </div>
+<div class="nb ar-live" id="site-tm">
+  <div class="nb-c"><span class="nb-v" id="ctAvg">—</span><span class="nb-l"><span class="zh">每頁平均停留（估計）</span><span class="en">avg. time per page (estimate)</span></span></div>
+  <div class="nb-c"><span class="nb-v" id="ctLong">—</span><span class="nb-l"><span class="zh">看超過 1 分鐘的比例</span><span class="en">stayed over 1 minute</span></span></div>
+</div>
+<p class="ar-ct-n"><span class="zh">停留時間分格：</span><span class="en">Time on page:</span> <span id="ctBk">—</span></p>
+<p class="ar-ct-n"><span class="zh">最常見的頁面跳轉：</span><span class="en">Most common page jumps:</span></p><ol class="ar-jp" id="ctJp"><li>—</li></ol>
+<style>.ar-jp{{margin:4px 0 14px;padding-left:22px;font-size:14px;color:var(--muted)}}.ar-jp b{{color:var(--ink)}}</style>
 <p class="ar-ct-n"><span class="zh">2026 年 12 月 16 日開始算，你自己開過這頁的瀏覽器不算在內。更早的流量在 Google Analytics。</span><span class="en">Counted since 16 Dec 2026; browsers that opened this page are excluded. Earlier traffic is in Google Analytics.</span></p>
 <script>
 (function () {{
   try {{ localStorage.setItem("cf-me", "1"); }} catch (e) {{}}
+  var G = function (k) {{ return fetch("https://abacus.jasoncameron.dev/get/celine-fu-site/" + k, {{ referrerPolicy: "no-referrer", cache: "no-store" }})
+      .then(function (r) {{ return r.ok ? r.json() : {{ value: 0 }}; }}).then(function (j) {{ return j.value > 0 ? j.value : 0; }}).catch(function () {{ return 0; }}); }};
+  var MID = [5, 20, 45, 120, 390, 900], LB = ["<10 秒", "10–30 秒", "30–60 秒", "1–3 分", "3–10 分", "10 分以上"];
+  Promise.all([0, 1, 2, 3, 4, 5].map(function (i) {{ return G("t" + i); }})).then(function (v) {{
+    var n = v.reduce(function (a, b) {{ return a + b; }}, 0); if (!n) return;
+    var avg = v.reduce(function (a, c, i) {{ return a + c * MID[i]; }}, 0) / n;
+    document.getElementById("ctAvg").textContent = avg < 60 ? Math.round(avg) + " 秒" : (avg / 60).toFixed(1) + " 分";
+    document.getElementById("ctLong").textContent = Math.round((v[3] + v[4] + v[5]) / n * 100) + "%";
+    document.getElementById("ctBk").textContent = v.map(function (c, i) {{ return LB[i] + " " + c; }}).join("　·　");
+  }});
+  var PG = ["home", "design", "gallery", "marketing", "photo", "notes"], NM = {{ home: "首頁", design: "設計", gallery: "單位牆", marketing: "行銷", photo: "攝影", notes: "分析筆記" }}, pairs = [];
+  PG.forEach(function (a) {{ PG.concat(["marketing-pop", "photo-pop"]).forEach(function (b) {{ if (a !== b) pairs.push([a, b]); }}); }});
+  Promise.all(pairs.map(function (p) {{ return G("j-" + p[0] + "-" + p[1]); }})).then(function (v) {{
+    var r = pairs.map(function (p, i) {{ return [p, v[i]]; }}).filter(function (x) {{ return x[1]; }}).sort(function (a, b) {{ return b[1] - a[1]; }}).slice(0, 8);
+    if (r.length) document.getElementById("ctJp").innerHTML = r.map(function (x) {{ var b = x[0][1]; return "<li>" + NM[x[0][0]] + " → " + (NM[b] || NM[b.replace("-pop", "")] + "（彈出視窗）") + "　<b>" + x[1] + "</b> 次</li>"; }}).join("");
+  }});
   document.querySelectorAll("[data-ct]").forEach(function (el) {{
     fetch("https://abacus.jasoncameron.dev/get/celine-fu-site/" + el.getAttribute("data-ct"), {{ referrerPolicy: "no-referrer", cache: "no-store" }})
       .then(function (r) {{ return r.status === 404 ? {{ value: 0 }} : (r.ok ? r.json() : Promise.reject(0)); }})

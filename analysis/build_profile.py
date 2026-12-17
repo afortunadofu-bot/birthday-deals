@@ -101,6 +101,16 @@ if (!/^(localhost|127\.|\[::1\])/.test(location.hostname)) {
   var u = "https://abacus.jasoncameron.dev/hit/celine-fu-site/", o = { referrerPolicy: "no-referrer", cache: "no-store" };
   fetch(u + "views", o).catch(function () {});
   if (!localStorage.getItem("cf-v")) { localStorage.setItem("cf-v", "1"); fetch(u + "visitors", o).catch(function () {}); }
+  // 停留時間：離開這頁時，依停留秒數落在哪一格 +1（只送格子名稱，不送秒數以外的東西）
+  // 頁面跳轉：同一個分頁裡從哪頁到哪頁 +1，用 sessionStorage 記上一頁，不讀來源網址
+  var pg = (location.pathname.match(/(design|gallery|marketing|photo)\.html$/) || [, /\/(work|case)\//.test(location.pathname) ? "notes" : "home"])[1];
+  if (/[?&]embed=1/.test(location.search)) pg += "-pop";
+  var last = sessionStorage.getItem("cf-last"); sessionStorage.setItem("cf-last", pg.replace("-pop", ""));
+  if (last && last !== pg) fetch(u + "j-" + last + "-" + pg, o).catch(function () {});
+  var t0 = Date.now(), sent = 0;
+  addEventListener("pagehide", function () { if (sent++) return; var x = (Date.now() - t0) / 1000;
+    var b = x < 10 ? "t0" : x < 30 ? "t1" : x < 60 ? "t2" : x < 180 ? "t3" : x < 600 ? "t4" : "t5";
+    fetch(u + b, { referrerPolicy: "no-referrer", cache: "no-store", keepalive: true }).catch(function () {}); });
 } catch (e) {} })();
 </script>"""
 
@@ -259,7 +269,9 @@ def shell(*, title, desc, body, depth=0, now=None, cases=(), cur=None, title_en=
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="{FONTS}">
 <style>{CSS}{FX_CSS}</style>
-<script>try{{if(!sessionStorage.getItem("fsl-ld")&&!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("ld-on")}}catch(e){{}}</script>
+<script>if(/[?&]embed=1/.test(location.search))document.documentElement.classList.add("emb")</script>
+<style>.emb .bar,.emb .foot,.emb .ld,.emb .prog,.emb .skip,.emb [class^="msc-"],.emb .pill-nav,.emb .fab,.emb .stp,.emb .stay{{display:none!important}}.emb body{{padding-top:0!important}}</style>
+<script>try{{if(!document.documentElement.classList.contains("emb")&&!sessionStorage.getItem("fsl-ld")&&!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("ld-on")}}catch(e){{}}</script>
 {GA_SNIPPET if LIVE else ""}
 </head>
 <body>
@@ -1114,6 +1126,15 @@ def home(d, orgs, caps, featured, rest, now):
       <p class="hx-k"><span class="zh">傅聖嵐</span><span class="en">FU SHENG-LAN</span>
         <span class="hx-bar">｜</span>PROJECT MANAGER · PRODUCT ANALYST</p>
       <p class="hx-w" aria-hidden="true"><span><i>CELINE</i></span><span><i>FU<b>.</b></i></span></p>
+      <script>(function(){{var w=document.querySelector(".hx-w");if(!w||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+var tw=document.createTreeWalker(w,NodeFilter.SHOW_TEXT),ns=[],x;while(x=tw.nextNode())ns.push(x);
+ns.forEach(function(t){{var f=document.createDocumentFragment();t.textContent.split("").forEach(function(c){{var s=document.createElement("span");s.className="hx-ch";s.textContent=c;f.appendChild(s);}});t.parentNode.replaceChild(f,t);}});
+var moved=0;w.addEventListener("pointerdown",function(e){{var c=e.target.closest(".hx-ch");if(!c)return;e.preventDefault();var sx=e.clientX,sy=e.clientY;c.classList.add("drag");
+function mv(ev){{var dx=ev.clientX-sx,dy=ev.clientY-sy;c.style.transform="translate("+dx+"px,"+dy+"px) rotate("+(dx/12)+"deg)";}}
+function up(){{removeEventListener("pointermove",mv);removeEventListener("pointerup",up);c.classList.remove("drag");c.style.transform="";
+if(++moved===5&&window.__eggSay)window.__eggSay("字母都被你拉過一輪了。它們會自己回家。","You've pulled the letters around. They always find their way home.");}}
+addEventListener("pointermove",mv);addEventListener("pointerup",up);}});}})();</script>
+      <style>.hx-ch{{display:inline-block;cursor:grab;touch-action:none;transition:transform .7s cubic-bezier(.3,1.9,.45,1)}}.hx-ch.drag{{cursor:grabbing;transition:none;position:relative;z-index:5}}.hx-ch:hover{{transform:translateY(-4px)}}</style>
       <h1 class="hx-c"><span class="zh">{hl_title(d, "zh")}</span><span class="en">{hl_title(d, "en")}</span></h1>
       <p class="hx-s">{bi(d["sub"])}</p>
       <div class="btns hx-btns">
@@ -1621,6 +1642,9 @@ body:has(.hx,.cx) .prog{background:var(--gold)}
   .nb-c+.nb-c{padding-left:0}.nb-c:nth-child(even){padding-left:16px;border-left:1px solid var(--line)}}
 /* 手機：長的卡片區改成左右滑，首頁不用滑那麼久 */
 @media (max-width:620px){.fcs,.dms,.bds,.hp{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto;scroll-snap-type:x mandatory;gap:14px!important;margin-left:-24px;margin-right:-24px;padding:8px 24px 16px!important;scrollbar-width:none;-webkit-overflow-scrolling:touch}.fcs::-webkit-scrollbar,.dms::-webkit-scrollbar,.bds::-webkit-scrollbar,.hp::-webkit-scrollbar{display:none}.fcs>*,.dms>*,.bds>*,.hp>*{flex:0 0 84%!important;max-width:84%;scroll-snap-align:center;margin:0!important}.swipe-h{display:flex!important}#skills .sks{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;padding-bottom:4px;margin-right:-24px;padding-right:24px}#skills .sks>*{flex:none}#skills .skg{margin-bottom:14px}}
+@media (max-width:620px){#skills .skg{display:grid!important;grid-template-columns:78px 1fr;align-items:center;gap:8px;margin-bottom:0;padding:10px 0!important}#skills .skg h3{margin:0;font-size:12.5px;line-height:1.35}
+.tl .tl-i:not(.now) .tl-n{display:none}.tl .tl-pj{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-right:-24px;padding-right:24px}.tl .tl-pj>*{flex:none}.tl .tl-pj::-webkit-scrollbar{display:none}
+#about .ab-lede{font-size:16px;line-height:1.75}}
 .swipe-h{display:none;justify-content:flex-end;align-items:center;gap:6px;margin:-4px 0 4px;font-size:12px;color:var(--muted)}
 .rv{opacity:0;transform:translateY(34px);transition:opacity .8s,transform .8s cubic-bezier(.2,.8,.2,1)}
 .rv.in{opacity:1;transform:none}
