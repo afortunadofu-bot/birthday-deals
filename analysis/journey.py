@@ -165,8 +165,8 @@ def postcard_html(email, esc, up=""):
       <div class="pc-p"><form class="pc" id="pcForm" data-to="{esc(email)}" data-ep="{esc(FORM_ENDPOINT)}">
         <p class="pc-hd"><b>CELINE.FU</b><span class="zh">點單</span><span class="en">ORDER</span></p>
         <p class="pc-no" aria-hidden="true"><span>TABLE 01</span><span id="pcDate">2026</span></p>
-        <fieldset class="pc-ts"><legend><span class="zh">想聊什麼（可以複選）</span><span class="en">What to talk about</span></legend>{tp}</fieldset>
-        <p class="pc-tip"><span class="zh">先勾一項，下面就會出現留言欄。</span><span class="en">Tick one and the note fields appear.</span></p>
+        <fieldset class="pc-ts"><legend><span class="zh">想聊什麼？可以勾好幾個</span><span class="en">What to talk about</span></legend>{tp}</fieldset>
+        <p class="pc-tip"><span class="zh">勾一個想聊的，再寫幾句給我。</span><span class="en">Tick one and the note fields appear.</span></p>
         <div class="pc-more" id="pcMore">
         <label class="pc-f"><span class="zh">備註</span><span class="en">Notes</span><textarea name="m" rows="2" required></textarea></label>
         <label class="pc-f pc-in"><span class="zh">稱呼</span><span class="en">Name</span><input name="n" autocomplete="name" required></label>
@@ -270,7 +270,7 @@ def traits_html(bi):
     return f"""
     <div class="trs-w"><div class="trs" id="trs" aria-label="特質吊牌">{tags}</div>
       <p class="trs-n"><button type="button" id="trsShake"><span class="zh">再倒一次</span><span class="en">Pour again</span></button>
-      <span class="zh">點一下碰在一起的同色吊牌就會消掉，消掉的會記在下面。也可以抓起來丟。</span><span class="en">Tap a tag touching others of the same colour to clear them. Cleared ones are listed below. You can also throw them.</span></p>
+      <span class="zh">同色黏在一起的，點一下就消掉。不想玩也可以抓起來亂丟。</span><span class="en">Tap a tag touching others of the same colour to clear them. Cleared ones are listed below. You can also throw them.</span></p>
       <p class="trs-got" id="trsGot" aria-live="polite"></p></div>
 <style>
 .trs-w{{grid-column:1/-1;margin-top:8px}}
@@ -506,7 +506,7 @@ def press_html(esc, up=""):
     return f"""
   <section class="blk" id="press">
     <div class="bh"><h2><span class="zh">相關媒體報導</span><span class="en">In the news</span></h2>
-      <p class="bn"><span class="zh">報導寫的是活動本身，我是那一屆的工作人員。點剪報看原文。</span>
+      <p class="bn"><span class="zh">新聞寫的是活動，我是那一屆的工作人員。</span>
         <span class="en">Coverage of events I worked on that year. Tap a clipping to read the original.</span></p></div>
     <p class="swipe-h" aria-hidden="true"><span class="zh">左右滑看更多 →</span><span class="en">Swipe for more →</span></p>
     <div class="prs">{cards}</div>

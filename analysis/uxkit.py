@@ -247,7 +247,7 @@ CSS = f"""
 .pt-toast{{position:absolute;left:50%;bottom:18px;transform:translate(-50%,20px);opacity:0;margin:0;padding:9px 16px;border-radius:999px;background:{C['text']};color:{C['deep']};font-size:12.5px;font-weight:700;transition:.25s;white-space:nowrap}}
 .pt-toast.on{{opacity:1;transform:translate(-50%,0)}}
 .pt-note ol{{margin:0;padding-left:20px;font-size:14px;line-height:1.75;color:var(--ink-2)}}.pt-sm{{font-size:12.5px;color:var(--muted);margin-top:14px}}
-@media (max-width:820px){{.ux-wfs,.ux-mk{{grid-template-columns:repeat(2,minmax(0,1fr))}}.ds,.pt{{grid-template-columns:1fr}}.pt-ph{{max-width:300px;margin:0 auto}}
+@media (max-width:820px){{.ux-wfs,.ux-mk{{grid-template-columns:repeat(2,minmax(0,1fr))}}.ds,.pt{{grid-template-columns:1fr}}.pt-ph{{width:100%;max-width:300px;margin:0 auto;box-sizing:border-box}}
   .ux-p{{padding:14px}}.ux-flow-w{{overflow-x:auto}}.ux-flow-w .ux-svg{{min-width:720px}}.ds-ty li{{grid-template-columns:90px 1fr}}.ds-ty small{{display:none}}}}
 """
 
@@ -276,7 +276,7 @@ def section(img_up=""):
                    for i, (k, en, zh, wz, we, body) in enumerate(tabs))
     return f'''
 <section class="blk dz-s" id="ux"><div class="bh"><h2>{z("一支 app 從流程圖到交付：RelateStats 的設計產出物", "One app, flow chart to hand-off: the RelateStats design kit")}</h2>
-  <p class="bn">{z("做 app 的六種設計產出，依照實際做的順序排。點上面的分頁切換。", "Six design deliverables in the order I actually made them. Switch with the tabs.")}</p></div>
+  <p class="bn">{z("做一支 app 會產出的六樣東西，照我實際做的順序排。", "Six design deliverables in the order I actually made them. Switch with the tabs.")}</p></div>
   <div class="ux"><div class="ux-tabs" role="tablist">{btns}</div>{pans}</div>
 </section>
 <style>{CSS}</style>

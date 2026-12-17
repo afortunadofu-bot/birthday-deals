@@ -73,7 +73,7 @@ def body(esc, email, img="", extra=""):
 </div></section>
 <main class="wrap case" id="main">
   <section class="blk" style="border-top:0;margin-top:0;padding-top:40px"><div class="bh"><h2>{z("可以接的案子", "What I can take on")}</h2>
-    <p class="bn">{z("每一類下面列的是做過的事。", "Under each one is what I have actually done.")}</p></div>
+    <p class="bn">{z("每一類下面都是我真的做過的。", "Under each one is what I have actually done.")}</p></div>
     <div class="mk-sv">{cards}</div>
     <div class="mk-go"><a href="index.html#r-m-sponsor">{z("梅竹音樂祭贊助的完整經過 →", "The full sponsorship story →")}</a>
       <a href="index.html#r-m-event">{z("梅竹音樂祭 →", "The music festival →")}</a>

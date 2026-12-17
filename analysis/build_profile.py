@@ -1195,7 +1195,7 @@ addEventListener("pointermove",mv);addEventListener("pointerup",up);}});}})();</
 
   <section class="blk" id="help">
     <div class="bh"><h2><span class="zh">我能幫你做什麼</span><span class="en">What I can do for you</span></h2>
-      <p class="bn"><span class="zh">不管你在哪一行，碰到這幾種事可以找我。每一條都有做過的案子可以看。</span>
+      <p class="bn"><span class="zh">碰到下面這幾種事可以找我，每一條都附了我做過的案子。</span>
         <span class="en">Whatever your field, these are the problems I can take on. Each one links to work I've done.</span></p></div>
     <p class="swipe-h" aria-hidden="true"><span class="zh">左右滑看更多 →</span><span class="en">Swipe for more →</span></p>
     <div class="hp">{"".join(f'<a class="hp-c" href="{esc(x["href"])}"><p class="hp-k">{bi(x["k"])}</p><p class="hp-v">{bi(x["v"])}</p><span class="hp-go"><span class="zh">看做過的 →</span><span class="en">See the work →</span></span></a>' for x in d.get("help", []))}</div>
@@ -1212,7 +1212,7 @@ addEventListener("pointermove",mv);addEventListener("pointerup",up);}});}})();</
 
   <section class="blk" id="featured">
     <div class="bh"><h2><span class="zh">精選案例</span><span class="en">Selected cases</span></h2>
-      <p class="bn"><span class="zh">挑 4 件寫最多的。點進去看當時卡在哪、我怎麼處理、最後的數字。</span>
+      <p class="bn"><span class="zh">這 4 件我寫得最多：卡在哪、怎麼解、最後數字多少。</span>
         <span class="en">Four, written up in full: where it was stuck, what I did, how it ended.</span></p></div>
     <p class="swipe-h" aria-hidden="true"><span class="zh">左右滑看更多 →</span><span class="en">Swipe for more →</span></p>
     <div class="fcs">{''.join(cards)}</div>
@@ -1242,7 +1242,7 @@ addEventListener("pointermove",mv);addEventListener("pointerup",up);}});}})();</
   {certs_html}
   <section class="blk" id="skills">
     <div class="bh"><h2><span class="zh">技能</span><span class="en">Skills</span></h2>
-      <p class="bn"><span class="zh">後面的數字是用在幾件作品裡。點技能可以看用在哪裡。</span>
+      <p class="bn"><span class="zh">數字是用過幾件作品，點了看是哪幾件。</span>
         <span class="en">The number is how many pieces use it. Tap a skill to see where.</span></p></div>
     {skill_all}
     <div class="sku" id="sku" hidden></div>
@@ -1275,8 +1275,8 @@ button.sk2:hover,button.sk2[aria-expanded=true]{{border-color:var(--gold);color:
 }})();</script>
 
   <section class="blk" id="demos">
-    <div class="bh"><h2><span class="zh">可以直接點開來用的</span><span class="en">Things you can open and use</span></h2>
-      <p class="bn"><span class="zh">都是還在線上的網站、試用版和上架的 app。框裡就能操作，要看大一點就開新分頁。</span>
+    <div class="bh"><h2><span class="zh">上線中，直接點開用</span><span class="en">Things you can open and use</span></h2>
+      <p class="bn"><span class="zh">都還在線上，框裡直接玩。嫌小就開新分頁。</span>
         <span class="en">Live sites, demos and published apps. Scroll and click right inside each frame, or open it in a new tab.</span></p></div>
     <p class="swipe-h" aria-hidden="true"><span class="zh">左右滑看更多 →</span><span class="en">Swipe for more →</span></p>
     <div class="dms">{demos}</div>
@@ -1300,7 +1300,7 @@ button.sk2:hover,button.sk2[aria-expanded=true]{{border-color:var(--gold);color:
 
   <section class="blk" id="rest">
     <div class="bh"><h2><span class="zh">其他案例與作品</span><span class="en">More work</span></h2>
-      <p class="bn"><span class="zh">還有 {len(pool)} 件，點開看細節。標題有 ↗ 的另外寫了完整一頁。</span>
+      <p class="bn"><span class="zh">還有 {len(pool)} 件。有 ↗ 的我另外寫了一整頁。</span>
         <span class="en">{len(pool)} more. Open one for the details; a ↗ after the title means it has a full page.</span></p></div>
     <div class="chips">{''.join(chips)}</div>
     <div class="rows">{rows}</div>
@@ -2604,14 +2604,14 @@ def design_page(d, now, featured_all=()):
 </section>
 <main class="wrap case dz" id="main">
   <section class="blk dz-s" id="book"><div class="bh"><h2><span class="zh">平面設計</span><span class="en">Graphic design, page by page</span></h2>
-    <p class="bn"><span class="zh">共 8 頁：簡報、粉專貼文、海報和營隊手冊。點右頁往後翻，點左頁往前翻。</span><span class="en">Decks, social posts, posters and a camp handbook, 8 pages. Click the right page to go forward, the left to go back, or use the arrow keys.</span></p></div>
+    <p class="bn"><span class="zh">共 8 頁：簡報、粉專貼文、海報和營隊手冊。點右邊翻下一頁，點左邊翻回去。</span><span class="en">Decks, social posts, posters and a camp handbook, 8 pages. Click the right page to go forward, the left to go back, or use the arrow keys.</span></p></div>
     <div class="fb" id="fb" tabindex="0" role="region" aria-roledescription="翻頁冊子" aria-label="平面設計作品，可以用左右鍵翻頁">
       <div class="fb-book"><button type="button" class="fb-pg fb-l" aria-label="上一頁"></button><button type="button" class="fb-pg fb-r" aria-label="下一頁"></button><div class="fb-leaf" aria-hidden="true"><i class="fb-f"></i><i class="fb-b"></i></div></div>
       <div class="fb-ctl"><button type="button" class="fb-prev" aria-label="上一頁">←</button><span class="fb-no" aria-live="polite"></span><button type="button" class="fb-next" aria-label="下一頁">→</button></div>
     </div></section>
   {secs}
   <section class="blk dz-s" id="ui"><div class="bh"><h2><span class="zh">介面設計</span><span class="en">UI design</span></h2>
-    <p class="bn"><span class="zh">畫面、程式和商店截圖都是我做的。手機畫面可以左右滑，網站可以直接點開。</span><span class="en">I designed and built these, store screenshots included. Swipe the phone screens; the sites open live.</span></p></div>
+    <p class="bn"><span class="zh">畫面、程式、商店截圖都是我自己做的。手機畫面左右滑，網站直接點開。</span><span class="en">I designed and built these, store screenshots included. Swipe the phone screens; the sites open live.</span></p></div>
     {think}
     {apps}
     <h3 class="ua-web"><span class="zh">網站</span><span class="en">Websites</span></h3>
@@ -2772,7 +2772,7 @@ def photo_page(d, now, featured_all=()):
     <a class="back" href="index.html#design-teaser"><span class="zh">← 回首頁</span><span class="en">← Home</span></a>
     {dp_tabs("p")}
     <h1 class="cx-h"><span class="zh">照片</span><span class="en">Photographs</span></h1>
-    <p class="cx-l"><span class="zh">大學四年幫社團和活動拍的。挑了 {total} 張，先看舞台，再看人，最後是光跟天空。點了可以放大。</span>
+    <p class="cx-l"><span class="zh">大學四年幫社團和活動拍的。挑了 {total} 張，先看舞台，再看人，最後是光跟天空。點了放大看。</span>
       <span class="en">Taken for clubs and events at university. {total} picks: the stage first, then people, then light and sky. Click to enlarge.</span></p>
     <nav class="pg-toc" aria-label="段落">{toc}</nav>
   </div>

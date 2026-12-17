@@ -84,7 +84,7 @@ def html():
         <button type="button" class="gc-knob" id="gcKnob"><span class="sr-only"><span class="zh">轉一下</span><span class="en">Turn the knob</span></span></button>
         <span class="gc-slot" aria-hidden="true"></span><i class="gc-ball gc-out" id="gcOut" aria-hidden="true"></i></div>
     </div>
-    <p class="gc-hint"><span class="zh">點中間的旋鈕轉一下</span><span class="en">Tap the knob to turn it</span></p>
+    <p class="gc-hint"><span class="zh">轉一下旋鈕</span><span class="en">Tap the knob to turn it</span></p>
   </div>
   <div>
     <p class="gc-k"><span class="zh">休息一下</span><span class="en">Take a break</span></p>
