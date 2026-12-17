@@ -563,7 +563,7 @@ def events_html(bi, esc):
                + sec("我做了什麼", "What I did", x["做了什麼"], ee.get("d"))
                + sec("規模", "Scale", x["成果"], ee.get("r"))
                + "</dl>" + (f'<p class="bd-xl">{"".join(links)}</p>' if links else "") + "</div>")
-        cards += (f'<li class="bd{" bd-lead" if is_lead else ""}{" bd-x8" if k >= 8 else ""}" tabindex="0" role="button" aria-haspopup="dialog"><span class="bd-slot" aria-hidden="true"></span>'
+        cards += (f'<li class="bd{" bd-lead" if is_lead else ""}{" bd-x8" if k >= 8 else ""}{" bd-x6" if k >= 6 else ""}" tabindex="0" role="button" aria-haspopup="dialog"><span class="bd-slot" aria-hidden="true"></span>'
                   f'<p class="bd-top"><b>STAFF</b><span>{esc(yr)}{"." + mm if mm else ""}</span></p>{ph}'
                   f'<p class="bd-n">{bi({"zh": nz, "en": ne})}</p>'
                   + (f'<p class="bd-res">{bi({"zh": x["成果"], "en": en.get(x["id"], {}).get("r") or x["成果"]})}</p>' if x["成果"] else "")
@@ -595,7 +595,7 @@ def events_html(bi, esc):
 .bd-n+.bd-r,.bd-res+.bd-r{{border-top:1px dashed var(--rule);margin-top:14px}}
 @media (max-width:1000px){{.bds{{grid-template-columns:repeat(3,minmax(0,1fr))}}}}
 @media (max-width:760px){{.bds{{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 12px}}.bd-top b{{font-size:16px}}.bd-n{{font-size:15px}}.bd-r{{font-size:13px}}}}
-@media (min-width:621px){{#events:not(.bd-open) .bd-x8{{display:none}}}}@media (max-width:620px){{.bd-all{{display:none}}}}
+@media (min-width:621px){{#events:not(.bd-open) .bd-x8{{display:none}}}}@media (min-width:761px) and (max-width:1000px){{#events:not(.bd-open) .bd-x6{{display:none}}}}@media (max-width:620px){{.bd-all{{display:none}}}}
 .bd-all{{text-align:center;margin:22px 0 0}}.bd-all button{{font:600 13.5px inherit;font-family:inherit;padding:10px 22px;border:1.5px solid var(--ink);border-radius:999px;background:transparent;color:var(--ink);cursor:pointer}}.bd-all button:hover{{background:var(--ink);color:var(--page)}}
 .bd{{cursor:pointer}}.bd:focus-visible{{outline:2px solid var(--gold);outline-offset:3px}}
 .bd-ph{{display:block;aspect-ratio:16/10;overflow:hidden;background:#15140f;border-bottom:1.5px solid var(--ink)}}
@@ -674,7 +674,7 @@ def press_html(esc, up=""):
     for i, (src, yr, t, href, img, tz, te, (rz, re_)) in enumerate(spread(PRESS, lambda r: r[5], gap=1)):  # 同一場活動的報導錯開
         pic = (f'<img src="{up}{img}" alt="" loading="lazy">' if img else
                f'<span class="pr-np" aria-hidden="true"><b>{esc(src)}</b><i></i><i></i><i></i><i></i><i></i><i></i></span>')
-        cards += (f'<a class="pr{" pr-x8" if i >= 8 else ""}" href="{esc(href)}" target="_blank" rel="noopener" style="--r:{(-1.4, 1, -.6, 1.3, -1)[i % 5]}deg">'
+        cards += (f'<a class="pr{" pr-x8" if i >= 8 else ""}{" pr-x6" if i >= 6 else ""}" href="{esc(href)}" target="_blank" rel="noopener" style="--r:{(-1.4, 1, -.6, 1.3, -1)[i % 5]}deg">'
                   f'<p class="pr-hd"><b>{esc(src)}</b><span>{yr}</span></p>{pic}<p class="pr-t">{esc(t)}</p>'
                   f'<p class="pr-ln" aria-hidden="true"><i></i><i></i><i></i></p>'
                   f'<p class="pr-tg"><span># <span class="zh">{tz}</span><span class="en">{te}</span></span>'
@@ -689,8 +689,8 @@ def press_html(esc, up=""):
     {f'<p class="bd-all"><button type="button" onclick="this.closest(\'section\').classList.add(\'pr-open\');this.parentNode.remove()"><span class="zh">看全部 {len(PRESS)} 則</span><span class="en">Show all {len(PRESS)}</span></button></p>' if len(PRESS) > 8 else ""}
   </section>
 <style>
-@media (min-width:621px){{#press:not(.pr-open) .pr-x8{{display:none}}}}
-.prs{{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:26px 20px;padding-top:6px;align-items:stretch}}
+@media (min-width:621px){{#press:not(.pr-open) .pr-x8{{display:none}}}}@media (min-width:621px) and (max-width:1000px){{#press:not(.pr-open) .pr-x6{{display:none}}}}
+.prs{{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:26px 20px;padding-top:6px;align-items:stretch}}
 .pr{{display:flex;flex-direction:column;padding:16px 16px 14px;background:#f6f0e2;color:#1b1a16;text-decoration:none;transform:rotate(var(--r));
   clip-path:polygon(0 3%,6% 0,14% 2%,24% 0,35% 2.5%,47% .5%,58% 2%,70% 0,82% 2.4%,92% .4%,100% 2%,99% 30%,100% 60%,98.5% 97%,88% 100%,76% 98%,63% 100%,50% 97.5%,38% 100%,26% 98%,13% 100%,2% 97.5%,0 70%,1% 40%);
   filter:drop-shadow(0 6px 10px rgba(0,0,0,.12));transition:transform .25s}}
@@ -705,6 +705,7 @@ def press_html(esc, up=""):
 .pr-t{{margin:0;font-family:var(--serif);font-weight:700;font-size:15.5px;line-height:1.55}}
 .pr-ln{{margin:10px 0 0;display:flex;flex-direction:column;gap:5px}}.pr-ln i{{height:4px;border-radius:2px;background:#d9d0bd}}.pr-ln i:nth-child(2){{width:86%}}.pr-ln i:nth-child(3){{width:58%}}
 .pr-tg{{margin:12px 0 0;font-size:12px;color:#6b6556;display:flex;flex-direction:column;gap:3px}}.pr-tg em{{font-style:normal;color:#a87b22;font-weight:700}}
+@media (min-width:621px) and (max-width:1000px){{.prs{{grid-template-columns:repeat(3,minmax(0,1fr))}}}}
 @media (max-width:620px){{.prs{{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:16px;margin:0 -24px;padding:8px 24px 16px;scrollbar-width:none}}
   .pr{{flex:0 0 74%;scroll-snap-align:center}}}}
 </style>"""

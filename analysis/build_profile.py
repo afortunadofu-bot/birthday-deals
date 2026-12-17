@@ -1072,11 +1072,11 @@ def home(d, orgs, caps, featured, rest, now):
     skill_all = "".join(rows_sk)
     # 手機版：九類全攤開太多、每排都被切掉，看不出重點。先放「最常用」一排（用在 3 件以上的），其他收進「顯示全部技能」
     grouped = [s for _, _, items in SKILL_GROUPS for s in items if s in tally]
-    top_sk = sorted((s for s in grouped if tally[s] >= 3), key=lambda s: (-tally[s], grouped.index(s)))[:10]
+    top_sk = sorted((s for s in grouped if tally[s] >= 2), key=lambda s: (-tally[s], grouped.index(s)))[:20]  # 電腦版 20 個、手機前 10 個（她 2026-12-17）
     n_sk = len(set(grouped))
     if top_sk:
         skill_all = ('<div class="sk-top"><h3><span class="zh">核心技能</span><span class="en">Core skills</span></h3><div class="sks">'
-                     + "".join(f'<button type="button" class="sk2" data-sk="{esc(s)}" aria-expanded="false">{sk(s)}<i>{tally[s]}</i></button>' for s in top_sk)
+                     + "".join(f'<button type="button" class="sk2{" sk-d" if k >= 10 else ""}" data-sk="{esc(s)}" aria-expanded="false">{sk(s)}<i>{tally[s]}</i></button>' for k, s in enumerate(top_sk))
                      + '</div></div>' + skill_all)
     # 點技能 → 下面跳出「用在哪幾件」，每件連到案例頁或首頁那一列
     # 作品有分析筆記（work/*.html）時，技能一律連到筆記，不繞去案例頁：
@@ -1280,7 +1280,7 @@ setTimeout(function(){{pc.scrollIntoView({{behavior:still?"auto":"smooth",block:
     <div class="sku" id="sku" hidden></div>
     <button type="button" class="rows-more sk-more" onclick="this.parentNode.classList.add('sk-all');this.remove()"><span class="zh">展開全部技能</span><span class="en">Show all skills</span></button>
   </section>
-<style>#skills:not(.sk-all) .sk-x{{display:none}}
+<style>#skills:not(.sk-all) .sk-x{{display:none}}@media (max-width:620px){{#skills .sk-top .sk-d{{display:none}}}}
 #skills .sk-top{{display:block;margin:0 0 8px}}#skills .sk-top h3{{font-size:13px;letter-spacing:.08em;color:var(--accent);margin:0 0 10px}}
 #skills .sk-top .sks{{-webkit-mask-image:none;mask-image:none;padding-right:0;margin-right:0;flex-wrap:wrap!important;overflow:visible}}#skills .sk-top .sk2{{font-size:14.5px;padding:7px 13px}}
 #skills:not(.sk-all) .skg{{display:none!important}}#skills.sk-all .sk-top{{display:none}}
