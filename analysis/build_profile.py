@@ -1052,6 +1052,14 @@ def home(d, orgs, caps, featured, rest, now):
                        f'<span class="en">{en}</span></h3>'
                        f'<div class="sks">{chips_sk}</div></div>')
     skill_all = "".join(rows_sk)
+    # 手機版：九類全攤開太多、每排都被切掉，看不出重點。先放「最常用」一排（用在 3 件以上的），其他收進「顯示全部技能」
+    grouped = [s for _, _, items in SKILL_GROUPS for s in items if s in tally]
+    top_sk = sorted((s for s in grouped if tally[s] >= 3), key=lambda s: (-tally[s], grouped.index(s)))[:10]
+    n_sk = len(set(grouped))
+    if top_sk:
+        skill_all = ('<div class="sk-top"><h3><span class="zh">最常用</span><span class="en">Used most</span></h3><div class="sks">'
+                     + "".join(f'<button type="button" class="sk2" data-sk="{esc(s)}" aria-expanded="false">{sk(s)}<i>{tally[s]}</i></button>' for s in top_sk)
+                     + '</div></div>' + skill_all)
     # 點技能 → 下面跳出「用在哪幾件」，每件連到案例頁或首頁那一列
     # 作品有分析筆記（work/*.html）時，技能一律連到筆記，不繞去案例頁：
     # 有一頁提到這個技能兩次以上，就連提到最多的那頁；都沒有就連第一份筆記。
@@ -1251,9 +1259,12 @@ setTimeout(function(){{pc.scrollIntoView({{behavior:still?"auto":"smooth",block:
         <span class="en">The number is how many pieces use it. Tap a skill to see where.</span></p></div>
     {skill_all}
     <div class="sku" id="sku" hidden></div>
-    <button type="button" class="rows-more sk-more" onclick="this.parentNode.classList.add('sk-all');this.remove()"><span class="zh">顯示全部技能</span><span class="en">Show all skills</span></button>
+    <button type="button" class="rows-more sk-more" onclick="this.parentNode.classList.add('sk-all');this.remove()"><span class="zh">顯示全部 {n_sk} 項技能</span><span class="en">Show all {n_sk} skills</span></button>
   </section>
-<style>#skills:not(.sk-all) .sk-x{{display:none}}.sk-more{{grid-column:1/-1;justify-self:start}}
+<style>#skills:not(.sk-all) .sk-x{{display:none}}.sk-top{{display:none}}
+@media (max-width:620px){{#skills .sk-top{{display:block;margin:0 0 6px}}#skills .sk-top h3{{font-size:13px;letter-spacing:.08em;color:var(--accent);margin:0 0 10px}}
+#skills .sk-top .sks{{-webkit-mask-image:none;mask-image:none;padding-right:0;margin-right:0;flex-wrap:wrap!important;overflow:visible}}#skills .sk-top .sk2{{font-size:14.5px;padding:7px 13px}}
+#skills:not(.sk-all) .skg{{display:none!important}}#skills.sk-all .sk-top{{display:none}}}}.sk-more{{grid-column:1/-1;justify-self:start}}
 button.sk2{{font:inherit;font-size:13px;background:var(--card,transparent);color:var(--ink);cursor:pointer}}
 button.sk2:hover,button.sk2[aria-expanded=true]{{border-color:var(--gold);color:var(--gold-d,var(--gold))}}
 .sku{{grid-column:1/-1;margin:6px 0 4px;padding:16px 18px;border:1px solid var(--gold);border-radius:4px;background:var(--card,transparent)}}
@@ -1274,7 +1285,7 @@ button.sk2:hover,button.sk2[aria-expanded=true]{{border-color:var(--gold);color:
     var sp=b.querySelector("."+l), name=sp?sp.textContent:k;
     box.innerHTML="<h4>"+(l==="zh"?"用到「"+name.trim()+"」的作品":"Where I used "+name.trim())+"</h4><ul>"+
       (U[k]||[]).map(function(w){{return '<li><a href="'+w.h+'">'+(l==="zh"?w.zh:w.en)+' →<small>'+(l==="zh"?w.r:w.re)+'</small></a></li>';}}).join("")+"</ul>";
-    b.closest(".skg").after(box); box.hidden=false;
+    (b.closest(".skg")||b.closest(".sk-top")).after(box); box.hidden=false;
   }}); }});
   box.addEventListener("click",function(e){{ var a=e.target.closest("a"); if(a&&openRow(a.getAttribute("href"))) e.preventDefault(); }});
 }})();</script>
