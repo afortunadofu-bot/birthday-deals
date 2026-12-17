@@ -401,18 +401,20 @@ def traits_html(bi):
   }}
   var sc=0, scEl=null, tipT=0;
   function mark(){{ var seenB=[]; B.forEach(function(b){{ b.el.classList.remove("can"); }});
-    var any=false; B.forEach(function(b){{ if(seenB.indexOf(b)>=0) return; var g=group(b); g.forEach(function(x){{ seenB.push(x); }}); if(g.length>1){{ any=true; g.forEach(function(x){{ x.el.classList.add("can"); }}); }} }});
+    var any=false; B.forEach(function(b){{ if(seenB.indexOf(b)>=0) return; var g=group(b); g.forEach(function(x){{ seenB.push(x); }}); var solo=g.length<2&&!B.some(function(o){{ return o!==b&&o.c===b.c; }}); if(g.length>1||solo){{ any=true; g.forEach(function(x){{ x.el.classList.add("can"); }}); }} }});
     if(!any&&B.length&&got.length&&gotEl&&!gotEl.querySelector(".none")) gotEl.insertAdjacentHTML("afterbegin",'<b class="none"><span class="zh">沒有能消的了，拖同色的靠在一起，或按「再倒一次」。</span><span class="en">Nothing left to clear. Drag matching colours together, or pour again.</span></b><br>'); }}
   function tip(b,z,e){{ var now=Date.now(); if(now-tipT<1200) return; tipT=now; var f=document.createElement("span"); f.className="trs-tip"; f.innerHTML='<span class="zh">'+z+'</span><span class="en">'+e+'</span>'; f.style.left=(b.x+b.w/2)+"px"; f.style.top=Math.max(24,b.y)+"px"; box.appendChild(f); setTimeout(function(){{ f.remove(); }},1600); }}
   function touch(a,b){{ var t=8; return a.x<b.x+b.w+t&&b.x<a.x+a.w+t&&a.y<b.y+b.h+t&&b.y<a.y+a.h+t; }}
   function group(s){{ var g=[s], q=[s]; while(q.length){{ var x=q.pop(); B.forEach(function(o){{ if(o.c===s.c&&g.indexOf(o)<0&&touch(x,o)){{ g.push(o); q.push(o); }} }}); }} return g; }}
   function pop(s){{
     var g=group(s);
+    var mates=B.filter(function(o){{ return o!==s&&o.c===s.c; }}).length;
+    if(g.length<2&&!mates){{ g=[s]; }} else
     if(g.length<2){{ tip(s,"要兩個同色碰在一起才會消","Needs a same-colour neighbour"); s.vy=-620-Math.random()*200; s.vx=(Math.random()-.5)*240; go(); return; }}
-    sc+=g.length*(g.length-1)*10; if(scEl) scEl.textContent=sc+" pts";
+    var gain=g.length>1?g.length*(g.length-1)*10:5; sc+=gain; if(scEl) scEl.textContent=sc+" pts";
     g.forEach(function(b){{ b.el.classList.add("pop"); b.el.style.transform+=" scale(1.4)"; got.push(name(b)); }});
     B=B.filter(function(b){{ return g.indexOf(b)<0; }});
-    var f=document.createElement("span"); f.className="trs-boom"; f.textContent="+"+g.length*(g.length-1)*10; f.style.left=(s.x+s.w/2)+"px"; f.style.top=s.y+"px"; box.appendChild(f); setTimeout(function(){{ f.remove(); }},900);
+    var f=document.createElement("span"); f.className="trs-boom"; f.textContent="+"+gain; f.style.left=(s.x+s.w/2)+"px"; f.style.top=s.y+"px"; box.appendChild(f); setTimeout(function(){{ f.remove(); }},900);
     listGot(); go(); if(still) mark();
   }}
   init();
