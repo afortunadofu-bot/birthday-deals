@@ -276,15 +276,14 @@ def traits_html(bi):
     tags = "".join(
         f'<span class="tr tr-{c} tr-{z2}"><i>{i + 1:02d}</i>{bi({"zh": z, "en": e})}</span>'
         for i, (z, e, c, z2) in enumerate(TRAITS)) + "".join(
-        f'<span class="tr tr-{c} tr-s tr-v"><i>訪</i>{bi({"zh": z, "en": e or z})}</span>' for z, e, c in VISITOR_TAGS)
+        f'<span class="tr tr-v tr-s"><i>訪</i>{bi({"zh": z, "en": e or z})}</span>' for z, e, c in VISITOR_TAGS)
     return f"""
     <div class="trs-w"><div class="trs" id="trs" aria-label="特質吊牌" data-api="{TAGS_URL}" data-key="{TAGS_KEY}">{tags}</div>
       <p class="trs-n"><button type="button" id="trsShake"><span class="zh">再倒一次</span><span class="en">Pour again</span></button>
       <span class="zh">會閃的那些是同色又靠在一起的，點一下就消掉。不閃的，拖去貼同色的。</span><span class="en">Flashing tags are touching their own colour: tap to clear them. Drag the others next to a matching colour.</span></p>
       <p class="trs-got" id="trsGot" aria-live="polite"></p>
-      <form class="trs-add" id="trsAdd" autocomplete="off"><label for="trsIn"><span class="zh">你覺得我還有什麼特質？自己貼一張上去，大家都看得到</span><span class="en">What else am I like? Add a tag. Everyone will see it</span></label>
+      <form class="trs-add" id="trsAdd" autocomplete="off"><label for="trsIn"><span class="zh">你覺得我還有什麼特質？貼一張上去，大家都看得到（訪客貼的是紅色，紅的碰在一起也能消）</span><span class="en">What else am I like? Add a tag everyone can see (visitor tags are red, and red ones clear together too)</span></label>
         <div class="trs-ar"><input id="trsIn" name="t" maxlength="10" required placeholder="例如：很會排行程">
-        <span class="trs-cl" role="radiogroup" aria-label="顏色"><label><input type="radio" name="c" value="c" checked><i class="tr-c"></i></label><label><input type="radio" name="c" value="g"><i class="tr-g"></i></label><label><input type="radio" name="c" value="k"><i class="tr-k"></i></label></span>
         <button type="submit"><span class="zh">貼上去</span><span class="en">Add</span></button></div>
         <p class="trs-ok" id="trsOk" aria-live="polite"></p></form></div>
 <style>
@@ -299,7 +298,7 @@ def traits_html(bi):
 .tr-k{{background:#2e2b23;color:#f3efe6;box-shadow:inset 0 0 0 1.5px #e0ad3a}}.tr-k::before{{background:#15140f}}
 .tr-l{{height:52px;font-size:19px}}.tr-m{{height:44px;font-size:16px}}.tr-s{{height:36px;font-size:13.5px;padding-left:26px}}
 .tr.drag{{cursor:grabbing;z-index:9;filter:drop-shadow(0 10px 14px rgba(0,0,0,.5))}}
-.tr-v i{{color:#d8452f;opacity:1;font-weight:700}}
+.tr.tr-v{{background:#c9563f;color:#fff6ea}}.tr.tr-v::before{{background:#15140f}}.tr-v i{{color:#ffd9c9;opacity:1;font-weight:700}}
 .trs-add{{margin-top:14px;padding-top:12px;border-top:1px dashed var(--rule)}}.trs-add>label{{display:block;font-weight:700;font-size:14px;margin-bottom:8px}}
 .trs-ar{{display:flex;gap:8px;align-items:center;flex-wrap:wrap}}.trs-ar input[type=text],#trsIn{{flex:1 1 160px;min-width:0;height:38px;padding:0 12px;border:1.5px solid var(--ink);border-radius:6px;background:var(--card);color:var(--ink);font:inherit}}
 .trs-cl{{display:flex;gap:6px}}.trs-cl label{{cursor:pointer}}.trs-cl input{{position:absolute;opacity:0;width:1px;height:1px}}.trs-cl i{{display:block;width:26px;height:26px;border-radius:50%;border:1.5px solid var(--ink)}}
@@ -324,7 +323,7 @@ def traits_html(bi):
 <script>(function(){{
   // 吊牌：簡單的 2D 物理（重力、牆、互相堆疊），抓起來丟會飛、點一下會跳
   var box=document.getElementById("trs"); if(!box) return;
-  function mk(t,c,w){{ var el=document.createElement("span"); el.className="tr tr-"+c+" tr-s tr-v"; var i=document.createElement("i"); i.textContent=w||"你"; el.appendChild(i); el.appendChild(document.createTextNode(t)); box.appendChild(el); return el; }}
+  function mk(t,c,w){{ var el=document.createElement("span"); el.className="tr tr-v tr-s"; var i=document.createElement("i"); i.textContent=w||"你"; el.appendChild(i); el.appendChild(document.createTextNode(t)); box.appendChild(el); return el; }}
   var mine=[]; try{{ mine=JSON.parse(localStorage.getItem("cf-tags")||"[]"); }}catch(_){{}} mine.forEach(function(m){{ mk(m.t,m.c); }});
   var els=[].slice.call(box.querySelectorAll(".tr")), B=[], W=0, H=0, raf=0, drag=null, seen=false;
   var still=matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -333,7 +332,7 @@ def traits_html(bi):
     els.forEach(function(el){{ var w=el.offsetWidth; rh=Math.max(rh,el.offsetHeight); if(rw+w+pad>W){{ rows++; rw=pad; }} rw+=w+gap; }});
     H=Math.round(pad*2+rows*(rh+(nar?3:6))+(nar?36:60)); box.style.height=H+"px";
   }}
-  function body(el){{ return {{el:el,w:el.offsetWidth,h:el.offsetHeight,x:0,y:0,vx:0,vy:0,r:0,rest:(Math.random()-.5)*4,c:(" "+el.className+" ").match(/ tr-([cgk]) /)[1]}}; }}
+  function body(el){{ return {{el:el,w:el.offsetWidth,h:el.offsetHeight,x:0,y:0,vx:0,vy:0,r:0,rest:(Math.random()-.5)*4,c:(" "+el.className+" ").match(/ tr-([cgkv]) /)[1]}}; }}
   function draw(b){{ b.el.style.transform="translate3d("+b.x.toFixed(1)+"px,"+b.y.toFixed(1)+"px,0) rotate("+b.r.toFixed(2)+"deg)"; }}
   function tidy(){{
     // 不動的版本：從底部一層層排好
@@ -448,11 +447,11 @@ def traits_html(bi):
   var API=box.dataset.api, KEY=box.dataset.key, H0={{apikey:KEY,Authorization:"Bearer "+KEY}};
   if(API&&KEY) fetch(API+"/rest/v1/portfolio_tags?select=label,color&order=id.desc&limit=30",{{headers:H0,referrerPolicy:"no-referrer"}})
     .then(function(r){{ return r.ok?r.json():[]; }}).then(function(a){{ var n=document.getElementById("trsCnt");
-      a.forEach(function(x){{ if(!/^[cgk]$/.test(x.color)) return; if(mine.some(function(m){{ return m.t===x.label&&m.c===x.color; }})) return; drop(String(x.label).slice(0,10),x.color,"訪"); }});
+      a.forEach(function(x){{ if(!/^[cgk]$/.test(x.color)) return; if(mine.some(function(m){{ return m.t===x.label; }})) return; drop(String(x.label).slice(0,10),x.color,"訪"); }});
       if(n&&a.length) n.textContent=a.length; }}).catch(function(){{}});
   var fa=document.getElementById("trsAdd");
   if(fa) fa.addEventListener("submit",function(e){{
-    e.preventDefault(); var t=fa.t.value.replace(/\s+/g," ").trim().slice(0,10), c=fa.c.value, ok=document.getElementById("trsOk"); if(!t) return;
+    e.preventDefault(); var t=fa.t.value.replace(/\s+/g," ").trim().slice(0,10), c="c", ok=document.getElementById("trsOk"); if(!t) return;
     if(/https?:|www\.|\.(com|tw|net)|@/i.test(t)){{ ok.innerHTML='<span class="zh">吊牌上不能放網址或帳號。</span><span class="en">No links or handles on tags.</span>'; return; }}
     drop(t,c); mine.push({{t:t,c:c}}); try{{ localStorage.setItem("cf-tags",JSON.stringify(mine.slice(-12))); }}catch(_){{}}
     fa.t.value=""; ok.innerHTML='<span class="zh">貼上去了。</span><span class="en">Added.</span>';

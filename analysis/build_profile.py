@@ -350,10 +350,10 @@ def shell(*, title, desc, body, depth=0, now=None, cases=(), cur=None, title_en=
     var t0 = Date.now(), done = function () {{
       if (root.classList.contains("ld-done")) return;
       setTimeout(function () {{ root.classList.add("ld-done");
-        setTimeout(function () {{ root.classList.remove("ld-on", "ld-done"); }}, 500); }}, Math.max(0, 900 - (Date.now() - t0)));
+        setTimeout(function () {{ root.classList.remove("ld-on", "ld-done"); }}, 320); }}, Math.max(0, 350 - (Date.now() - t0)));
       try {{ sessionStorage.setItem("fsl-ld", "1"); }} catch (e) {{}}
     }};
-    addEventListener("load", done); setTimeout(done, 1200);
+    addEventListener("DOMContentLoaded", done); setTimeout(done, 700);
   }}
   // 手機框：箭頭、圓點、滑鼠拖曳（桌機滑鼠沒辦法橫向捲）
   document.querySelectorAll(".ph-strip").forEach(function (st) {{
@@ -1141,9 +1141,9 @@ if(++moved===5&&window.__eggSay)window.__eggSay("字母都被你拉過一輪了�
 addEventListener("pointermove",mv);addEventListener("pointerup",up);}});}})();</script>
       <style>.hx-w.hx-split>span{{overflow:visible}}.hx-w.hx-split i{{animation:none}}
 .hx-w .hx-ch{{display:inline-block;overflow:visible;padding-bottom:0;cursor:grab;touch-action:none;transition:transform .7s cubic-bezier(.3,1.9,.45,1),color .3s;opacity:0}}
-.hx-w.hx-go .hx-ch{{opacity:1;animation:hxDrop .9s calc(var(--d)*75ms) cubic-bezier(.25,1.7,.5,1) backwards}}
+.hx-w.hx-go .hx-ch{{opacity:1;animation:hxDrop .55s calc(var(--d)*35ms) cubic-bezier(.25,1.7,.5,1) backwards}}
 @keyframes hxDrop{{0%{{opacity:0;transform:translateY(-120%) rotate(-18deg) scale(.6)}}60%{{opacity:1}}}}
-.hx-w.hx-go b .hx-ch{{animation:hxDot 1.1s calc(var(--d)*75ms + .25s) cubic-bezier(.3,1.9,.5,1) backwards,hxPulse 2.4s calc(var(--d)*75ms + 1.6s) ease-in-out 3}}
+.hx-w.hx-go b .hx-ch{{animation:hxDot .8s calc(var(--d)*35ms + .15s) cubic-bezier(.3,1.9,.5,1) backwards,hxPulse 2.4s calc(var(--d)*35ms + 1s) ease-in-out 3}}
 @keyframes hxDot{{0%{{opacity:0;transform:translateY(-300%) scale(.4)}}55%{{opacity:1;transform:translateY(0) scale(1.5)}}}}
 @keyframes hxPulse{{50%{{transform:scale(1.45);filter:drop-shadow(0 0 12px var(--gold))}}}}
 .hx-w.hx-wave .hx-ch{{animation:hxWave .7s calc(var(--d)*55ms) ease-in-out}}
@@ -1153,8 +1153,8 @@ addEventListener("pointermove",mv);addEventListener("pointerup",up);}});}})();</
 .hx-tip{{margin:-18px 0 18px;font:500 12px "IBM Plex Mono",monospace;letter-spacing:.08em;color:var(--gold);opacity:0;transform:translateY(-4px);transition:opacity .6s,transform .6s;height:0;overflow:visible}}
 .hx-tip.on{{opacity:.85;transform:none;animation:hxNudge 1.6s .6s ease-in-out 2}}
 @keyframes hxNudge{{50%{{transform:translateY(-4px)}}}}
-.hx-w.hx-go~.hx-c{{animation:hxFade .8s calc(var(--n,9)*75ms + .5s) both}}
-.hx-w.hx-go~.hx-c .hx-hl{{animation:hxSweep 1s calc(var(--n,9)*75ms + 1.1s) cubic-bezier(.6,0,.2,1) both}}</style>
+.hx-w.hx-go~.hx-c{{animation:hxFade .5s calc(var(--n,9)*35ms + .1s) both}}
+.hx-w.hx-go~.hx-c .hx-hl{{animation:hxSweep .7s calc(var(--n,9)*35ms + .5s) cubic-bezier(.6,0,.2,1) both}}</style>
       <h1 class="hx-c"><span class="zh">{hl_title(d, "zh")}</span><span class="en">{hl_title(d, "en")}</span></h1>
       <p class="hx-s">{bi(d["sub"])}</p>
       <script>(function(){{var a=document.getElementById("heroCt");if(!a)return;a.addEventListener("click",function(e){{
@@ -1630,11 +1630,12 @@ body:has(.hx,.cx) .prog{background:var(--gold)}
   -webkit-box-decoration-break:clone;box-decoration-break:clone;padding:0 .08em;
   animation:hxSweep .8s .85s cubic-bezier(.6,0,.2,1) both}
 @keyframes hxSweep{from{background-size:0 .38em}}
-.hx-s{color:var(--dim);font-size:15.5px;line-height:1.9;max-width:36em;margin:0;animation:hxFade .9s 1.1s both}
+.hx-s{color:var(--dim);font-size:15.5px;line-height:1.9;max-width:36em;margin:0;animation:hxFade .5s .2s both}
 @keyframes hxFade{from{opacity:0;transform:translateY(10px)}}
-.hx-f{display:grid;gap:6px;margin:18px 0 0;padding:12px 0 0;border-top:1px solid rgba(255,255,255,.12);font-size:14px;animation:hxFade .9s 1.3s both}
+.hx-f{display:grid;gap:6px;margin:18px 0 0;padding:12px 0 0;border-top:1px solid rgba(255,255,255,.12);font-size:14px;animation:hxFade .5s .3s both}
 .hx-f div{display:grid;grid-template-columns:4.5em 1fr;gap:10px}.hx-f dt{color:var(--gold);font-weight:600;letter-spacing:.06em}.hx-f dd{margin:0;color:var(--dim)}.hx-f dd a{color:inherit;text-decoration:underline;text-decoration-color:var(--gold);text-underline-offset:3px}.hx-f dd a:hover{color:var(--gold)}
-.hx-btns{margin:30px 0 0;animation:hxFade .9s 1.25s both}
+.hx-btns{margin:30px 0 0;animation:hxFade .5s .3s both}
+@media (max-width:620px){.hx-t{display:flex;flex-direction:column}.hx-t>.hx-btns{order:1;margin-top:20px}.hx-t>.hx-f{order:2}}
 .hx .btn{background:var(--gold);color:var(--night);border:1px solid var(--gold);font-weight:700}
 .hx .btn:hover{background:var(--cream);border-color:var(--cream)}
 .hx .btn.ghost{background:none;color:var(--cream);border-color:#4d4840}
@@ -1947,13 +1948,13 @@ body{margin:0;background:var(--page);color:var(--ink);font:16px/1.85 var(--sans)
 /* Loading：每次開瀏覽器第一次進站才出現，最多 1.2 秒 */
 .ld{display:none}
 .ld-on .ld{display:flex;position:fixed;inset:0;z-index:60;background:#15140f;color:#f4efe4;align-items:center;justify-content:center;
-  transition:opacity .45s ease,visibility .45s}
+  transition:opacity .3s ease,visibility .3s}
 .ld-on.ld-done .ld{opacity:0;visibility:hidden}
 .ld-in{display:flex;flex-direction:column;align-items:center;gap:10px}
 .ld-n{font-family:var(--serif);font-size:34px;font-weight:700;letter-spacing:.12em}
 .ld-e{font-size:11px;letter-spacing:.4em;color:#e0ad3a}
 .ld-bar{width:180px;height:2px;background:rgba(244,239,228,.15);margin-top:14px;overflow:hidden}
-.ld-bar i{display:block;height:100%;width:100%;background:#e0ad3a;transform-origin:left;transform:scaleX(0);animation:ldbar 1s cubic-bezier(.6,.1,.2,1) forwards}
+.ld-bar i{display:block;height:100%;width:100%;background:#e0ad3a;transform-origin:left;transform:scaleX(0);animation:ldbar .4s cubic-bezier(.6,.1,.2,1) forwards}
 .ld-t{font-size:12px;letter-spacing:.2em;opacity:.55;margin-top:4px}
 @keyframes ldbar{to{transform:scaleX(1)}}
 .fab{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));
