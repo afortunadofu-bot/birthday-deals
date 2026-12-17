@@ -501,6 +501,28 @@ EVENT_CASE = {"act-meichu": "#r-m-event", "act-meichu-sp": "#r-m-sponsor"}
 MON = ["", "JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"]
 
 
+# 同一系列的活動歸成一類，排的時候錯開
+EVENT_FAMILY = {"act-meichu": "meichu", "act-meichu-run": "meichu", "act-dino": "meichu",
+                "act-play": "play", "act-playweek": "play", "act-camp": "camp", "act-camp4": "camp",
+                "hs-grad": "lanyang", "hs-mv": "lanyang", "club-lanyang": "lanyang", "act-gradsong": "mv"}
+
+
+def spread(items, key, gap=2, w=3):
+    """照原本的先後挑，但下一個盡量跟上一個（再上一個）不同類，讓同類的錯開出現。"""
+    left, out = list(items), []
+    while left:
+        recent = [key(x) for x in out[-gap:]]
+        cnt = {}
+        for x in left:
+            cnt[key(x)] = cnt.get(key(x), 0) + 1
+        ok = [x for x in left if key(x) not in recent] or \
+            [x for x in left if not out or key(x) != key(out[-1])] or left
+        # 越前面越優先，但剩很多張的那一類要提早消化，免得最後擠在一起
+        pick = min(ok, key=lambda x: left.index(x) - w * (cnt[key(x)] - 1))
+        left.remove(pick); out.append(pick)
+    return out
+
+
 def events_html(bi, esc):
     en = json.loads((PRIV / "archive_en.json").read_text(encoding="utf-8"))
     roles = en.get("_roles", {})
@@ -508,6 +530,7 @@ def events_html(bi, esc):
     evs = [rows[i] for i in EVENTS if i in rows]
     evs.sort(key=lambda x: (x["開始"] or "0"), reverse=True)
     evs.sort(key=lambda x: 0 if x["id"] in EVENT_IMG else 1)  # 有照片的排前面（她 2026-12-17 要的），同組內仍照時間新到舊
+    evs = spread(evs, lambda x: EVENT_FAMILY.get(x["id"], x["id"]))  # 她 2026-12-17：同類別不要連著出現
     lead = sum(1 for x in evs if any(k in x["角色"] for k in LEAD))
     cards = ""
     for k, x in enumerate(evs):
@@ -648,7 +671,7 @@ PRESS = [  # (媒體, 年, 標題（照原文）, 連結, 圖, 標籤中文, 標
 
 def press_html(esc, up=""):
     cards = ""
-    for i, (src, yr, t, href, img, tz, te, (rz, re_)) in enumerate(PRESS):
+    for i, (src, yr, t, href, img, tz, te, (rz, re_)) in enumerate(spread(PRESS, lambda r: r[5], gap=1)):  # 同一場活動的報導錯開
         pic = (f'<img src="{up}{img}" alt="" loading="lazy">' if img else
                f'<span class="pr-np" aria-hidden="true"><b>{esc(src)}</b><i></i><i></i><i></i><i></i><i></i><i></i></span>')
         cards += (f'<a class="pr{" pr-x8" if i >= 8 else ""}" href="{esc(href)}" target="_blank" rel="noopener" style="--r:{(-1.4, 1, -.6, 1.3, -1)[i % 5]}deg">'
