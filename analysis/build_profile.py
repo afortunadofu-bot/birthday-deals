@@ -21,7 +21,7 @@ from theme import BACK_JS  # noqa: E402
 from eggs import EGG, STAMP, stay_html  # noqa: E402
 from mascot import mascot  # noqa: E402
 from motion import MOTION  # noqa: E402
-from journey import journey_html, postcard_html, traits_html, events_html  # noqa: E402
+from journey import journey_html, postcard_html, traits_html, events_html, press_html  # noqa: E402
 from skill_en import SKILL_EN  # noqa: E402
 import argparse
 import json
@@ -1275,6 +1275,7 @@ button.sk2:hover,button.sk2[aria-expanded=true]{{border-color:var(--gold);color:
   </section>
 
   {events_html(bi, esc)}
+  {press_html(esc, IMG_UP)}
   <div class="dk jy-panel">{journey_html(bi, esc)}</div>
   <section class="blk ct" id="contact">
     <div class="ct-l">

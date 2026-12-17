@@ -272,6 +272,12 @@ HINTS = [
     ("首頁吊牌：點碰在一起的同色吊牌", "Home page tags: tap same-colour tags that touch"),
     ("單位與作品牆最下面有一台扭蛋機", "There's a capsule machine at the bottom of the Gallery"),
     ("點過的區塊會蓋章，蓋滿看看", "Every section you click gets stamped. Try to fill them all"),
+    ("點熊貓，牠會講話", "Tap the panda. It talks"),
+    ("左上角的名字連點三下", "Triple-tap the name in the top-left corner"),
+    ("首頁最上面的大數字點一下", "Tap a big number at the top of the home page"),
+    ("在空白處點兩下", "Double-tap any empty space"),
+    ("手機搖一搖（在首頁）", "Shake your phone on the home page"),
+    ("待滿三分鐘", "Stay for three minutes"),
     ("還有幾個不說，自己找", "A few more I won't tell you about"),
 ]
 
@@ -289,6 +295,13 @@ STAMP = r"""<style>
 .stay-q[aria-expanded="true"]{background:var(--gold,#e0ad3a);color:#15140f;border-color:var(--gold,#e0ad3a)}
 .stay-p{max-width:560px;margin:12px auto 0;padding:16px 20px;border:1px dashed var(--line,#ccc);border-radius:10px;font-size:13.5px;line-height:1.75;color:var(--ink-2,#333);text-align:left}
 .stay-p ol{margin:6px 0 0;padding-left:20px}.stay-p p{margin:0;font-weight:700}
+.bname.egg-jump{display:inline-block;animation:eggJump .6s cubic-bezier(.3,1.8,.5,1)}
+@keyframes eggJump{30%{transform:translateY(-10px) rotate(-6deg)}60%{transform:translateY(0) rotate(4deg)}}
+.nb-v.egg-roll{display:inline-block;animation:eggRoll .7s ease}
+@keyframes eggRoll{0%{transform:rotateX(0)}100%{transform:rotateX(720deg)}}
+.egg-star{position:fixed;z-index:9999;pointer-events:none;font-size:26px;color:#e0ad3a;transform:translate(-50%,-50%);animation:eggStar 1s ease-out forwards}
+@keyframes eggStar{to{transform:translate(-50%,-160%) scale(1.6) rotate(40deg);opacity:0}}
+.stay.egg-gold b{color:#e0ad3a}
 @media (prefers-reduced-motion:reduce){.stp{animation:none}}
 </style>
 <script>
@@ -313,6 +326,32 @@ STAMP = r"""<style>
   var t0 = Date.now(), el = document.getElementById("staySec");
   if (el) setInterval(function () { var s = Math.floor((Date.now() - t0) / 1000);
     var v = s < 60 ? s : Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); el.textContent = v; var e2 = document.getElementById("staySec2"); if (e2) e2.textContent = v; }, 1000);
+  var say = function (z, e) { if (window.__eggSay) window.__eggSay(z, e); };
+  var still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // 3. 點熊貓：牠會講話
+  var PD = [["我只是吉祥物，不負責回信。", "I'm just the mascot. I don't answer email."], ["竹子吃完了，換你看作品。", "I'm out of bamboo. Your turn to look at the work."],
+    ["再點我就要收費了。", "Tap me again and I'm charging."], ["她寫程式的時候我都在旁邊睡覺。", "I sleep next to her while she codes."], ["我也想要一張履歷。", "I'd like a résumé too."]], pi = 0;
+  document.addEventListener("click", function (e) { var m = e.target.closest && e.target.closest("img[class^='msc-']"); if (!m) return; var l = PD[pi++ % PD.length]; say(l[0], l[1]); });
+  // 4. 左上角名字連點三下：字會跳
+  var bn = document.querySelector(".bname"), bc = 0, bt;
+  var home = /\/(index\.html)?$/.test(location.pathname) && !/\/(blog|work|case|draft\/case)\//.test(location.pathname);
+  if (bn) bn.addEventListener("click", function (e) { if (home) e.preventDefault(); bc++; clearTimeout(bt); bt = setTimeout(function () { bc = 0; }, 700);
+    if (bc === 3) { e.preventDefault(); bc = 0; bn.classList.remove("egg-jump"); void bn.offsetWidth; bn.classList.add("egg-jump"); say("叫我嗎？我在這。", "You called? I'm here."); }
+    else if (bc > 1) e.preventDefault(); });
+  // 5. 首頁大數字點一下：重新數一次
+  [].forEach.call(document.querySelectorAll(".nb-c"), function (c) { c.style.cursor = "pointer"; c.addEventListener("click", function () {
+    var v = c.querySelector(".nb-v"); if (!v || still) return; v.classList.remove("egg-roll"); void v.offsetWidth; v.classList.add("egg-roll");
+    say("數字是真的，再數幾次都一樣。", "The number is real. Count it again, same result."); }); });
+  // 6. 雙擊空白處：冒出一顆星星
+  document.addEventListener("dblclick", function (e) { if (still || e.target.closest("a,button,input,textarea,img,.tr,.pt")) return;
+    var s = document.createElement("span"); s.className = "egg-star"; s.textContent = ["★", "✦", "♪", "✿"][Math.floor(Math.random() * 4)];
+    s.style.left = e.clientX + "px"; s.style.top = e.clientY + "px"; document.body.appendChild(s); setTimeout(function () { s.remove(); }, 1000); });
+  // 7. 手機搖一搖：吊牌再倒一次
+  var lastShake = 0;
+  addEventListener("devicemotion", function (e) { var a = e.accelerationIncludingGravity; if (!a) return; var g = Math.abs(a.x) + Math.abs(a.y) + Math.abs(a.z);
+    if (g > 38 && Date.now() - lastShake > 2500) { lastShake = Date.now(); var b = document.getElementById("trsShake"); if (b) b.click(); say("搖得好。吊牌重新倒了一次。", "Nice shake. The tags got poured again."); } });
+  // 8. 停留滿 3 分鐘
+  setTimeout(function () { var w = document.querySelector(".stay"); if (w) w.classList.add("egg-gold"); say("已經三分鐘了，比一般人看履歷久很多。謝謝你。", "Three minutes. Longer than most people read a résumé. Thank you."); }, 180000);
   var q = document.getElementById("stayQ"), p = document.getElementById("stayP");
   if (q) q.addEventListener("click", function () { var o = q.getAttribute("aria-expanded") === "true"; q.setAttribute("aria-expanded", !o); p.hidden = o; });
 })();

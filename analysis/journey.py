@@ -477,3 +477,53 @@ def _all_rows():
         x = {h: ("" if v is None else str(v).strip()) for h, v in zip(head, r)}
         if x.get("id") and x.get("公開") == "是":
             yield x
+
+
+# ── 相關媒體報導：剪報卡片（2026-12-17 她要的，報導是活動本身的新聞，她確認都是她參與的那幾屆） ──
+PRESS = [  # (媒體, 年, 標題（照原文）, 連結, 圖, 標籤中文, 標籤英文, 我在裡面做什麼)
+    ("工商時報", "2024", "清交年度盛事 甲辰梅竹開賽", "https://www.ctee.com.tw/news/20240301701141-431204", "img/press/meichu24.jpg",
+     "梅竹音樂祭", "Meichu Music Festival", ("活動策畫 · 行銷長", "Event planning · marketing")),
+    ("陽明交大電子報", "2025", "乙巳梅竹七比三再奪總錦標", "https://ir.lib.nycu.edu.tw/handle/11536/164770", "",
+     "梅竹音樂祭", "Meichu Music Festival", ("活動策畫 · 行銷長", "Event planning · marketing")),
+    ("蕃新聞", "2024", "大型音樂活動x日式成年禮　新竹「風神祭」6/22南寮15組團體輪番接唱", "https://n.yam.com/Article/20240618461497", "img/press/fengshen24.jpg",
+     "風神祭", "Wind Top Fest", ("現場志工", "Volunteer crew")),
+    ("蕃新聞", "2025", "新竹大型音樂盛會6/28重磅登場　風神音樂祭多組超人氣樂團嗨翻南寮", "https://n.yam.com/Article/20250623264124", "img/press/fengshen25.jpg",
+     "風神祭", "Wind Top Fest", ("現場志工", "Volunteer crew")),
+    ("蕃新聞", "2024", "2024臺北白晝之夜活動大公開　11/2準時開啟「夜行動物派對」模式", "https://n.yam.com/Article/20241016781619", "img/press/nuit24.jpg",
+     "臺北白晝之夜", "Nuit Blanche Taipei", ("活動導引 · 生態講堂", "Guide · ecology talks")),
+]
+
+
+def press_html(esc, up=""):
+    cards = ""
+    for i, (src, yr, t, href, img, tz, te, (rz, re_)) in enumerate(PRESS):
+        pic = f'<img src="{up}{img}" alt="" loading="lazy">' if img else ""
+        cards += (f'<a class="pr" href="{esc(href)}" target="_blank" rel="noopener" style="--r:{(-1.4, 1, -.6, 1.3, -1)[i % 5]}deg">'
+                  f'<p class="pr-hd"><b>{esc(src)}</b><span>{yr}</span></p>{pic}<p class="pr-t">{esc(t)}</p>'
+                  f'<p class="pr-ln" aria-hidden="true"><i></i><i></i><i></i></p>'
+                  f'<p class="pr-tg"># <span class="zh">{tz}</span><span class="en">{te}</span>'
+                  f'<em><span class="zh">我：{rz}</span><span class="en">Me: {re_}</span></em></p></a>')
+    return f"""
+  <section class="blk" id="press">
+    <div class="bh"><h2><span class="zh">相關媒體報導</span><span class="en">In the news</span></h2>
+      <p class="bn"><span class="zh">報導寫的是活動本身，我是那一屆的工作人員。點剪報看原文。</span>
+        <span class="en">Coverage of events I worked on that year. Tap a clipping to read the original.</span></p></div>
+    <p class="swipe-h" aria-hidden="true"><span class="zh">左右滑看更多 →</span><span class="en">Swipe for more →</span></p>
+    <div class="prs">{cards}</div>
+  </section>
+<style>
+.prs{{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:26px 20px;padding-top:6px;align-items:start}}
+.pr{{display:flex;flex-direction:column;padding:16px 16px 14px;background:#f6f0e2;color:#1b1a16;text-decoration:none;transform:rotate(var(--r));
+  clip-path:polygon(0 3%,6% 0,14% 2%,24% 0,35% 2.5%,47% .5%,58% 2%,70% 0,82% 2.4%,92% .4%,100% 2%,99% 30%,100% 60%,98.5% 97%,88% 100%,76% 98%,63% 100%,50% 97.5%,38% 100%,26% 98%,13% 100%,2% 97.5%,0 70%,1% 40%);
+  filter:drop-shadow(0 6px 10px rgba(0,0,0,.12));transition:transform .25s}}
+.pr:hover{{transform:rotate(0) translateY(-4px)}}
+.pr-hd{{display:flex;justify-content:space-between;align-items:flex-end;margin:6px 0 10px;padding-bottom:7px;border-bottom:2.5px solid #1b1a16}}
+.pr-hd b{{font-family:var(--serif);font-weight:900;font-size:19px}}.pr-hd span{{font:500 11px "IBM Plex Mono",monospace;color:#6b6556}}
+.pr img{{width:100%;aspect-ratio:3/2;object-fit:cover;filter:grayscale(.85) contrast(1.05);margin-bottom:10px;border:1px solid #d8cfbb}}
+.pr:hover img{{filter:none}}
+.pr-t{{margin:0;font-family:var(--serif);font-weight:700;font-size:15.5px;line-height:1.55}}
+.pr-ln{{margin:10px 0 0;display:flex;flex-direction:column;gap:5px}}.pr-ln i{{height:4px;border-radius:2px;background:#d9d0bd}}.pr-ln i:nth-child(2){{width:86%}}.pr-ln i:nth-child(3){{width:58%}}
+.pr-tg{{margin:12px 0 0;font-size:12px;color:#6b6556;display:flex;flex-direction:column;gap:3px}}.pr-tg em{{font-style:normal;color:#a87b22;font-weight:700}}
+@media (max-width:620px){{.prs{{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:16px;margin:0 -24px;padding:8px 24px 16px;scrollbar-width:none}}
+  .pr{{flex:0 0 74%;scroll-snap-align:center}}}}
+</style>"""
