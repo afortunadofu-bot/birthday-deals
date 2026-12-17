@@ -403,6 +403,16 @@ STAMP = r"""<style>
     addEventListener("pointermove", function (e) { if (x0 === null) return; mv = e.clientX - x0; if (Math.abs(mv) > 4) row.scrollLeft = s0 - mv; });
     addEventListener("pointerup", function () { if (x0 === null) return; x0 = null; row.style.scrollSnapType = ""; if (Math.abs(mv) > 30) step(mv < 0 ? 1 : -1); });
     row.addEventListener("click", function (e) { if (Math.abs(mv) > 8) { e.preventDefault(); e.stopPropagation(); mv = 0; } }, true);
+    // 會自己往下一張走：看得到這排、手沒在碰、沒開彈窗才動；手一碰就停 8 秒
+    var touched = 0, seen = false;
+    ["pointerdown", "touchstart", "wheel", "keydown"].forEach(function (ev) { row.addEventListener(ev, function () { touched = Date.now(); }, { passive: true }); });
+    a.addEventListener("click", function () { touched = Date.now(); }); b.addEventListener("click", function () { touched = Date.now(); });
+    if ("IntersectionObserver" in window) new IntersectionObserver(function (es) { seen = es[0].intersectionRatio > .6; }, { threshold: [0, .6, 1] }).observe(row);
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) setInterval(function () {
+      if (!seen || document.hidden || Date.now() - touched < 8000 || document.querySelector("dialog[open]")) return;
+      if (getComputedStyle(row).overflowX === "visible" || row.scrollWidth <= row.clientWidth + 4) return;
+      step(1);
+    }, 3200);
   });
   var q = document.getElementById("stayQ"), p = document.getElementById("stayP");
   if (q) q.addEventListener("click", function () { var o = q.getAttribute("aria-expanded") === "true"; q.setAttribute("aria-expanded", !o); p.hidden = o; });

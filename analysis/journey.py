@@ -262,16 +262,25 @@ TRAITS = [  # (中文, English, 款式 c=奶油 g=金 k=黑, 大小 l/m/s)
     ("Threads 海巡", "Threads lurker", "c", "s"), ("經濟系", "Economics", "g", "m"),
 ]
 
+# 訪客貼的吊牌：她看過信、同意公開的才放這裡 (中文, English 或空字串, 顏色 c/g/k)
+VISITOR_TAGS = []
+
 
 def traits_html(bi):
     tags = "".join(
         f'<span class="tr tr-{c} tr-{z2}"><i>{i + 1:02d}</i>{bi({"zh": z, "en": e})}</span>'
-        for i, (z, e, c, z2) in enumerate(TRAITS))
+        for i, (z, e, c, z2) in enumerate(TRAITS)) + "".join(
+        f'<span class="tr tr-{c} tr-s tr-v"><i>訪</i>{bi({"zh": z, "en": e or z})}</span>' for z, e, c in VISITOR_TAGS)
     return f"""
     <div class="trs-w"><div class="trs" id="trs" aria-label="特質吊牌">{tags}</div>
       <p class="trs-n"><button type="button" id="trsShake"><span class="zh">再倒一次</span><span class="en">Pour again</span></button>
       <span class="zh">會閃的那些是同色又靠在一起的，點一下就消掉。不閃的，拖去貼同色的。</span><span class="en">Flashing tags are touching their own colour: tap to clear them. Drag the others next to a matching colour.</span></p>
-      <p class="trs-got" id="trsGot" aria-live="polite"></p></div>
+      <p class="trs-got" id="trsGot" aria-live="polite"></p>
+      <form class="trs-add" id="trsAdd" autocomplete="off"><label for="trsIn"><span class="zh">你覺得我還有什麼特質？自己貼一張上去</span><span class="en">What else am I like? Add your own tag</span></label>
+        <div class="trs-ar"><input id="trsIn" name="t" maxlength="10" required placeholder="例如：很會排行程">
+        <span class="trs-cl" role="radiogroup" aria-label="顏色"><label><input type="radio" name="c" value="c" checked><i class="tr-c"></i></label><label><input type="radio" name="c" value="g"><i class="tr-g"></i></label><label><input type="radio" name="c" value="k"><i class="tr-k"></i></label></span>
+        <button type="submit"><span class="zh">貼上去</span><span class="en">Add</span></button></div>
+        <p class="trs-ok" id="trsOk" aria-live="polite"></p></form></div>
 <style>
 .trs-w{{grid-column:1/-1;margin-top:8px}}
 .trs{{position:relative;height:300px;transition:height .4s;border-radius:4px;overflow:hidden;touch-action:pan-y;background-color:#15140f;
@@ -284,6 +293,13 @@ def traits_html(bi):
 .tr-k{{background:#2e2b23;color:#f3efe6;box-shadow:inset 0 0 0 1.5px #e0ad3a}}.tr-k::before{{background:#15140f}}
 .tr-l{{height:52px;font-size:19px}}.tr-m{{height:44px;font-size:16px}}.tr-s{{height:36px;font-size:13.5px;padding-left:26px}}
 .tr.drag{{cursor:grabbing;z-index:9;filter:drop-shadow(0 10px 14px rgba(0,0,0,.5))}}
+.tr-v i{{color:#d8452f;opacity:1;font-weight:700}}
+.trs-add{{margin-top:14px;padding-top:12px;border-top:1px dashed var(--rule)}}.trs-add>label{{display:block;font-weight:700;font-size:14px;margin-bottom:8px}}
+.trs-ar{{display:flex;gap:8px;align-items:center;flex-wrap:wrap}}.trs-ar input[type=text],#trsIn{{flex:1 1 160px;min-width:0;height:38px;padding:0 12px;border:1.5px solid var(--ink);border-radius:6px;background:var(--card);color:var(--ink);font:inherit}}
+.trs-cl{{display:flex;gap:6px}}.trs-cl label{{cursor:pointer}}.trs-cl input{{position:absolute;opacity:0;width:1px;height:1px}}.trs-cl i{{display:block;width:26px;height:26px;border-radius:50%;border:1.5px solid var(--ink)}}
+.trs-cl i.tr-c{{background:#f3efe6}}.trs-cl i.tr-g{{background:#e0ad3a}}.trs-cl i.tr-k{{background:#2e2b23}}.trs-cl input:checked+i{{box-shadow:0 0 0 3px var(--page),0 0 0 5px var(--ink)}}.trs-cl input:focus-visible+i{{outline:2px solid var(--gold);outline-offset:4px}}
+.trs-ar button{{height:38px;padding:0 16px;border:0;border-radius:6px;background:var(--ink);color:var(--page);font-weight:700;cursor:pointer}}
+.trs-ok{{margin:8px 0 0;font-size:13px;color:var(--muted)}}.trs-ok a{{color:var(--ink);font-weight:700}}
 .trs-n{{display:flex;gap:12px;align-items:center;margin:10px 0 0;font-size:12.5px;color:var(--muted)}}
 .trs-n button{{font:500 12px "IBM Plex Mono",monospace;padding:5px 12px;border:1px solid var(--ink);border-radius:0;background:transparent;color:var(--ink);cursor:pointer}}
 .trs-n button:hover{{background:var(--ink);color:var(--page)}}
@@ -302,6 +318,8 @@ def traits_html(bi):
 <script>(function(){{
   // 吊牌：簡單的 2D 物理（重力、牆、互相堆疊），抓起來丟會飛、點一下會跳
   var box=document.getElementById("trs"); if(!box) return;
+  function mk(t,c){{ var el=document.createElement("span"); el.className="tr tr-"+c+" tr-s tr-v"; var i=document.createElement("i"); i.textContent="你"; el.appendChild(i); el.appendChild(document.createTextNode(t)); box.appendChild(el); return el; }}
+  var mine=[]; try{{ mine=JSON.parse(localStorage.getItem("cf-tags")||"[]"); }}catch(_){{}} mine.forEach(function(m){{ mk(m.t,m.c); }});
   var els=[].slice.call(box.querySelectorAll(".tr")), B=[], W=0, H=0, raf=0, drag=null, seen=false;
   var still=matchMedia("(prefers-reduced-motion: reduce)").matches;
   function size(){{
@@ -419,6 +437,17 @@ def traits_html(bi):
     b.vx=Math.max(-2600,Math.min(2600,b.vx)); b.vy=Math.max(-2600,Math.min(2600,b.vy)); go();
   }}
   box.addEventListener("pointerup",up); box.addEventListener("pointercancel",up); box.addEventListener("lostpointercapture",up);
+  var fa=document.getElementById("trsAdd");
+  if(fa) fa.addEventListener("submit",function(e){{
+    e.preventDefault(); var t=fa.t.value.trim().slice(0,10), c=fa.c.value; if(!t) return;
+    var el=mk(t,c); els.push(el); var b=body(el); ALL.push(b); B.push(b); size();
+    b.x=16+Math.random()*Math.max(1,W-b.w-32); b.y=-b.h-20; draw(b); if(still){{ tidy(); mark(); }} else go();
+    mine.push({{t:t,c:c}}); try{{ localStorage.setItem("cf-tags",JSON.stringify(mine.slice(-12))); }}catch(_){{}}
+    var pc=document.getElementById("pcForm"), to=pc?pc.dataset.to:"", ok=document.getElementById("trsOk");
+    var mail="mailto:"+to+"?subject="+encodeURIComponent("[吊牌] "+t)+"&body="+encodeURIComponent("我想幫你貼一張吊牌："+t+"\\n\\n（從 celine.fu 的吊牌消消樂寄出）");
+    ok.innerHTML='<span class="zh">貼上去了，現在只有你看得到。<a href="'+mail+'">寄給我</a>，我看過會貼給大家看。</span><span class="en">Added. Only you can see it for now. <a href="'+mail+'">Email it to me</a> and I will add it for everyone.</span>';
+    fa.t.value="";
+  }});
 }})();</script>"""
 
 
@@ -427,6 +456,21 @@ EVENTS = ["act-meichu", "act-meichu-run", "act-techart", "act-dino", "act-gradso
           "act-camp4", "club-lanyang", "vol-charlie", "vol-permaculture", "vol-fengshen", "vol-nuit", "act-illinois"]
 EVENT_NAME = {"club-lanyang": ("蘭陽校友會「蘭陽周」", "Lanyang Week, Yilan alumni association")}
 LEAD = ("總召", "召集人", "主要策劃", "統籌", "長", "活動策畫", "籌辦")
+# 活動照片：自己拍的／做的設計優先，沒有就用活動新聞圖（2026-12-17 她要「盡量找網路照片」）
+EVENT_IMG = {
+    "act-meichu": ("img/photo/ph11.jpg", "梅竹音樂祭現場，我拍的", "At the festival, my photo"),
+    "act-meichu-run": ("img/press/meichu24.jpg", "甲辰梅竹開幕（工商時報）", "Meichu Games opening (Commercial Times)"),
+    "act-gradsong": ("img/photo/ph06.jpg", "畢業歌 MV 劇照", "MV still"),
+    "act-play": ("img/photo/ph18.jpg", "公演劇照，我拍的", "Show still, my photo"),
+    "act-playweek": ("img/photo/ph29.jpg", "公演週劇照，我拍的", "Show week, my photo"),
+    "act-camp": ("img/design/p09.jpg", "我做的獎狀和營手冊", "Certificates and handbook I made"),
+    "act-camp4": ("img/design/p05.jpg", "我做的營隊粉專貼文", "Camp posts I made"),
+    "act-econnight": ("img/design/p07.jpg", "經濟系學會粉專貼文", "Economics association posts"),
+    "vol-charlie": ("img/design/p06.jpg", "我設計的活動海報", "The poster I designed"),
+    "vol-fengshen": ("img/press/fengshen24.jpg", "2024 風神祭（蕃新聞）", "Wind Top Fest 2024 (yam news)"),
+    "vol-nuit": ("img/press/nuit24.jpg", "2024 白晝之夜（蕃新聞）", "Nuit Blanche 2024 (yam news)"),
+}
+EVENT_CASE = {"act-meichu": "#r-m-event", "act-meichu-sp": "#r-m-sponsor"}
 MON = ["", "JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"]
 
 
@@ -446,11 +490,32 @@ def events_html(bi, esc):
         stamp = {"zh": r0, "en": roles.get(x["角色"], r0).split(" · ")[0]}
         is_lead = any(k in x["角色"] for k in LEAD)
         mm = (a[5:7] if len(a) >= 7 else "")
-        cards += (f'<li class="bd{" bd-lead" if is_lead else ""}"><span class="bd-slot" aria-hidden="true"></span>'
-                  f'<p class="bd-top"><b>STAFF</b><span>{esc(yr)}{"." + mm if mm else ""}</span></p>'
+        im = EVENT_IMG.get(x["id"])
+        ph = (f'<span class="bd-ph"><img src="{im[0]}" alt="" loading="lazy" decoding="async"></span>' if im else "")
+        ee = en.get(x["id"], {})
+        links = []
+        for ln in (x["連結"] or "").splitlines():
+            if "|" in ln:
+                t, u = ln.split("|", 1)
+                links.append(f'<a href="{esc(u.strip())}" target="_blank" rel="noopener">{esc(t.strip())} ↗</a>')
+            elif ln.strip().startswith(("design.html", "marketing.html", "photo.html")):
+                links.append(f'<a href="{esc(ln.strip())}">{bi({"zh": "相關作品", "en": "Related work"})} →</a>')
+        cs = EVENT_CASE.get(x["id"])
+        if cs: links.insert(0, f'<a class="bd-cs" href="{cs}" data-case="{cs[1:]}">{bi({"zh": "看完整案例：怎麼規劃、遇到什麼、結果", "en": "Full case: plan, problems, results"})} →</a>')
+        def sec(kz, ke, vz, ve):
+            return f'<div><dt>{bi({"zh": kz, "en": ke})}</dt><dd>{bi({"zh": vz, "en": ve or vz})}</dd></div>' if vz else ""
+        det = (f'<div class="bd-x" hidden>'
+               + (f'<figure><img src="{im[0]}" alt="" loading="lazy"><figcaption>{bi({"zh": im[1], "en": im[2]})}</figcaption></figure>' if im else "")
+               + f'<p class="bd-xm">{esc(yr)}{"." + mm if mm else ""} · {bi(stamp)}</p><h3>{bi({"zh": nz, "en": ne})}</h3><dl>'
+               + sec("角色", "Role", x["角色"], roles.get(x["角色"], x["角色"]))
+               + sec("我做了什麼", "What I did", x["做了什麼"], ee.get("d"))
+               + sec("規模", "Scale", x["成果"], ee.get("r"))
+               + "</dl>" + (f'<p class="bd-xl">{"".join(links)}</p>' if links else "") + "</div>")
+        cards += (f'<li class="bd{" bd-lead" if is_lead else ""}" tabindex="0" role="button" aria-haspopup="dialog"><span class="bd-slot" aria-hidden="true"></span>'
+                  f'<p class="bd-top"><b>STAFF</b><span>{esc(yr)}{"." + mm if mm else ""}</span></p>{ph}'
                   f'<p class="bd-n">{bi({"zh": nz, "en": ne})}</p>'
                   + (f'<p class="bd-res">{bi({"zh": x["成果"], "en": en.get(x["id"], {}).get("r") or x["成果"]})}</p>' if x["成果"] else "")
-                  + f'<p class="bd-r"><span>ROLE</span>{bi(stamp)}</p></li>')
+                  + f'<p class="bd-r"><span>ROLE</span>{bi(stamp)}<em class="bd-more">{bi({"zh": "看詳情", "en": "Details"})} +</em></p>{det}</li>')
     return f"""
   <section class="blk" id="events">
     <div class="bh"><h2><span class="zh">辦過的活動</span><span class="en">Events I've worked on</span></h2>
@@ -458,6 +523,7 @@ def events_html(bi, esc):
         <span class="en">{len(evs)} picks; on {lead} of them I was a lead or officer.</span></p></div>
     <p class="swipe-h" aria-hidden="true"><span class="zh">左右滑看更多 →</span><span class="en">Swipe for more →</span></p>
     <ul class="bds">{cards}</ul>
+    <dialog class="bd-d" id="bdD" aria-label="活動詳情"><button type="button" class="bd-dx" aria-label="關閉">×</button><div class="bd-db"></div></dialog>
   </section>
 <style>
 .bds{{list-style:none;margin:0;padding:8px 0 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:26px 18px}}
@@ -476,7 +542,28 @@ def events_html(bi, esc):
 .bd-n+.bd-r,.bd-res+.bd-r{{border-top:1px dashed var(--rule);margin-top:14px}}
 @media (max-width:1000px){{.bds{{grid-template-columns:repeat(3,minmax(0,1fr))}}}}
 @media (max-width:760px){{.bds{{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 12px}}.bd-top b{{font-size:16px}}.bd-n{{font-size:15px}}.bd-r{{font-size:13px}}}}
-</style>"""
+.bd{{cursor:pointer}}.bd:focus-visible{{outline:2px solid var(--gold);outline-offset:3px}}
+.bd-ph{{display:block;aspect-ratio:16/10;overflow:hidden;background:#15140f;border-bottom:1.5px solid var(--ink)}}
+.bd-ph img{{width:100%;height:100%;object-fit:cover;display:block;transition:transform .4s}}.bd:hover .bd-ph img{{transform:scale(1.05)}}
+.bd-more{{font-style:normal;font:500 11px/1 "IBM Plex Mono",monospace;color:var(--gold-d);margin-top:6px}}
+.bd-d{{width:min(560px,94vw);max-height:88vh;padding:0;border:1.5px solid var(--ink);border-radius:14px;background:var(--card);color:var(--ink);overflow:auto}}
+.bd-d[open]{{animation:pvIn .28s cubic-bezier(.2,.9,.3,1.2)}}.bd-d::backdrop{{background:rgba(15,14,10,.55);backdrop-filter:blur(3px)}}
+.bd-dx{{position:sticky;top:8px;float:right;margin:8px 8px 0 0;width:34px;height:34px;border-radius:50%;border:1px solid var(--ink);background:var(--card);color:var(--ink);font-size:20px;line-height:1;cursor:pointer;z-index:2}}
+.bd-db{{padding:0 0 22px}}.bd-db figure{{margin:0}}.bd-db figure img{{width:100%;max-height:46vh;object-fit:cover;display:block}}
+.bd-db figcaption{{font-size:11.5px;color:var(--muted);padding:6px 22px 0}}
+.bd-xm{{margin:16px 22px 0;font:500 12px "IBM Plex Mono",monospace;color:var(--gold-d)}}
+.bd-db h3{{margin:6px 22px 0;font-family:var(--serif);font-size:22px;line-height:1.35}}
+.bd-db dl{{margin:14px 22px 0;display:grid;gap:12px}}.bd-db dt{{font:500 10.5px "IBM Plex Mono",monospace;letter-spacing:.12em;color:var(--muted)}}.bd-db dd{{margin:3px 0 0;font-size:15px;line-height:1.7}}
+.bd-xl{{margin:16px 22px 0;display:flex;flex-direction:column;gap:8px}}.bd-xl a{{font-weight:700;color:var(--ink)}}.bd-xl .bd-cs{{background:var(--gold);color:#15140f;padding:10px 14px;border-radius:8px;text-decoration:none}}
+@media (max-width:620px){{.bd-d{{width:100vw;max-height:90vh;margin:auto 0 0;border-radius:14px 14px 0 0}}}}
+</style>
+<script>(function(){{var d=document.getElementById("bdD");if(!d||!d.showModal)return;var b=d.querySelector(".bd-db");
+function open(li){{var x=li.querySelector(".bd-x");if(!x)return;b.innerHTML=x.innerHTML;d.showModal();d.scrollTop=0;}}
+document.querySelectorAll(".bds>.bd").forEach(function(li){{li.addEventListener("click",function(e){{if(e.target.closest("a"))return;if(li.closest(".bds").dataset.drag==="1")return;open(li);}});
+li.addEventListener("keydown",function(e){{if(e.key==="Enter"||e.key===" "){{e.preventDefault();open(li);}}}});}});
+d.querySelector(".bd-dx").addEventListener("click",function(){{d.close();}});d.addEventListener("click",function(e){{if(e.target===d)d.close();}});
+b.addEventListener("click",function(e){{var a=e.target.closest("a[data-case]");if(!a)return;e.preventDefault();d.close();var r=document.getElementById(a.dataset.case);if(r){{r.open=true;r.scrollIntoView({{behavior:"smooth",block:"start"}});}}}});}})();</script>
+"""
 
 
 def _all_rows():
@@ -494,6 +581,8 @@ def _all_rows():
 PRESS = [  # (媒體, 年, 標題（照原文）, 連結, 圖, 標籤中文, 標籤英文, 我在裡面做什麼)
     ("工商時報", "2024", "清交年度盛事 甲辰梅竹開賽", "https://www.ctee.com.tw/news/20240301701141-431204", "img/press/meichu24.jpg",
      "梅竹音樂祭", "Meichu Music Festival", ("活動策畫 · 行銷長", "Event planning · marketing")),
+    ("清華大學新聞稿", "2024", "清交年度盛事 甲辰梅竹開賽", "https://www.nthu.edu.tw/pdf/pdf_170961111429.pdf", "",
+     "梅竹音樂祭", "Meichu Music Festival", ("活動策畫 · 行銷長", "Event planning · marketing")),
     ("陽明交大電子報", "2025", "乙巳梅竹七比三再奪總錦標", "https://ir.lib.nycu.edu.tw/handle/11536/164770", "",
      "梅竹音樂祭", "Meichu Music Festival", ("活動策畫 · 行銷長", "Event planning · marketing")),
     ("蕃新聞", "2024", "大型音樂活動x日式成年禮　新竹「風神祭」6/22南寮15組團體輪番接唱", "https://n.yam.com/Article/20240618461497", "img/press/fengshen24.jpg",
@@ -501,6 +590,10 @@ PRESS = [  # (媒體, 年, 標題（照原文）, 連結, 圖, 標籤中文, 標
     ("蕃新聞", "2025", "新竹大型音樂盛會6/28重磅登場　風神音樂祭多組超人氣樂團嗨翻南寮", "https://n.yam.com/Article/20250623264124", "img/press/fengshen25.jpg",
      "風神祭", "Wind Top Fest", ("現場志工", "Volunteer crew")),
     ("蕃新聞", "2024", "2024臺北白晝之夜活動大公開　11/2準時開啟「夜行動物派對」模式", "https://n.yam.com/Article/20241016781619", "img/press/nuit24.jpg",
+     "臺北白晝之夜", "Nuit Blanche Taipei", ("活動導引 · 生態講堂", "Guide · ecology talks")),
+    ("中央社", "2024", "台北白晝之夜大安森林公園登場 法國動物大遊行吸睛民眾搶拍【圖輯】", "https://www.cna.com.tw/news/acul/202411020214.aspx", "",
+     "臺北白晝之夜", "Nuit Blanche Taipei", ("活動導引 · 生態講堂", "Guide · ecology talks")),
+    ("中央社", "2024", "白晝之夜大安森林公園登場亮點一覽 生態走讀變裝遊行玩整晚", "https://www.cna.com.tw/news/acul/202411015009.aspx", "",
      "臺北白晝之夜", "Nuit Blanche Taipei", ("活動導引 · 生態講堂", "Guide · ecology talks")),
 ]
 

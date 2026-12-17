@@ -1126,7 +1126,6 @@ def home(d, orgs, caps, featured, rest, now):
       <p class="hx-k"><span class="zh">傅聖嵐</span><span class="en">FU SHENG-LAN</span>
         <span class="hx-bar">｜</span>PROJECT MANAGER · PRODUCT ANALYST</p>
       <p class="hx-w" aria-hidden="true"><span><i>CELINE</i></span><span><i>FU<b>.</b></i></span></p>
-      <p class="hx-tip" aria-hidden="true"><span class="zh">↑ 字母可以抓起來拖</span><span class="en">↑ Go on, drag a letter</span></p>
       <script>(function(){{var w=document.querySelector(".hx-w");if(!w||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
 var tw=document.createTreeWalker(w,NodeFilter.SHOW_TEXT),ns=[],x,k=0;while(x=tw.nextNode())ns.push(x);
 ns.forEach(function(t){{var f=document.createDocumentFragment();t.textContent.split("").forEach(function(c){{var s=document.createElement("span");s.className="hx-ch";s.style.setProperty("--d",k++);s.textContent=c;f.appendChild(s);}});t.parentNode.replaceChild(f,t);}});
@@ -2076,6 +2075,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:700;letter-spacing:-.01em}
 .fc-big b{font-family:var(--serif);font-size:27px;font-weight:700;letter-spacing:-.02em}
 .fc-big-l{font-size:13px;color:var(--muted)}
 .fc-r{margin:0 0 14px;color:var(--ink-2);font-size:15px}
+@media (max-width:620px){.fcs .fc-r{display:none}.fcs .fc-sk{font-size:12px;margin-bottom:8px}}
 .fc-go{font-size:13.5px;color:var(--accent)}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
 .chip{background:none;border:1px solid var(--line);border-radius:2px;padding:5px 12px;
@@ -2240,6 +2240,7 @@ details.row[open] .row-x::before,details.row[open] .row-x::after{background:#151
 .skg:first-child{border-top:0;padding-top:4px}
 .skg h3{margin:2px 0 0;font-size:13px;font-weight:600;color:var(--muted);letter-spacing:.02em}
 .sks{display:flex;flex-wrap:wrap;gap:8px}
+@media (max-width:620px){.sks{-webkit-mask-image:linear-gradient(90deg,#000 82%,transparent);mask-image:linear-gradient(90deg,#000 82%,transparent);padding-right:24px}}
 @media(max-width:640px){.skg{grid-template-columns:1fr;gap:10px}}
 .sk2{font-size:13px;padding:4px 12px;border:1px solid var(--line);border-radius:2px;
   color:var(--ink);background:var(--card);display:inline-flex;gap:7px;align-items:center}
@@ -2459,6 +2460,7 @@ GAL_CSS = """
 .gl-wall img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:3px;transition:transform .3s,border-color .3s}
 .gl-wall a:hover img{border-color:var(--gold);transform:translateY(-2px)}
 .gl-wall span.c{display:block;font-size:12.5px;color:var(--muted);margin-top:7px}
+@media (max-width:620px){.gl-wall{columns:2;column-gap:10px}.gl-wall a{margin-bottom:12px}.gl-wall span.c{font-size:11.5px;margin-top:4px;line-height:1.4}}
 .gl-h{font-size:13px;letter-spacing:.16em;color:var(--gold);margin:0 0 18px}
 .gl-th{margin-top:56px}
 .gl-tools{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
