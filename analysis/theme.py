@@ -6,6 +6,7 @@
 顏色全部走 CSS 變數，深色模式只是換一組變數，沒有第二套樣式表。
 """
 
+from scrub import SCRUB_HTML  # noqa: E402
 import html
 
 # Google Analytics 4（跟個人網頁同一個資源，作品集在 celine.fu/work/ 底下）
@@ -230,6 +231,7 @@ def page(*, filename, title, lead, meta, body, desc=""):
   }});
 }})();
 </script>
+{SCRUB_HTML}
 {BACK_JS}
 {NOTES_EGG}
 {MASCOT}

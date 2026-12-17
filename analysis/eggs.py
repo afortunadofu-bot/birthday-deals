@@ -262,24 +262,14 @@ html.egg-gray body{filter:grayscale(1) contrast(.9);transition:filter .4s}
 
 
 # 2026-12-17 她要的：蓋印章（點過的區塊蓋一個章，重整就歸零）、頁尾「你已經停留了幾秒」、「?」提示哪裡有彩蛋
-HINTS = [
-    ("在頁面上（不是輸入框）直接打 sql、hire、cake、coffee、figma 這幾個字", "Type sql, hire, cake, coffee or figma anywhere on the page (not in a box)"),
-    ("鍵盤：↑↑↓↓←→←→ B A", "Keyboard: ↑↑↓↓←→←→ B A"),
-    ("深淺色開關連按好幾下", "Flick the light/dark switch a few times"),
-    ("首頁大頭照連點五下", "Tap the home-page photo five times"),
-    ("頁尾「內容由 data/profile.json 產生」連點三下", "Triple-tap the footer line about profile.json"),
-    ("打開開發者工具看 console", "Open the developer console"),
-    ("首頁吊牌：點碰在一起的同色吊牌", "Home page tags: tap same-colour tags that touch"),
-    ("單位與作品牆最下面有一台扭蛋機", "There's a capsule machine at the bottom of the Gallery"),
-    ("點過的區塊會蓋章，蓋滿看看", "Every section you click gets stamped. Try to fill them all"),
-    ("點熊貓，牠會講話", "Tap the panda. It talks"),
-    ("左上角的名字連點三下", "Triple-tap the name in the top-left corner"),
-    ("首頁的 CELINE FU 大字可以抓起來拖", "Grab and drag the big CELINE FU letters"),
-    ("首頁最上面的大數字點一下", "Tap a big number at the top of the home page"),
-    ("在空白處點兩下", "Double-tap any empty space"),
-    ("手機搖一搖（在首頁）", "Shake your phone on the home page"),
-    ("待滿三分鐘", "Stay for three minutes"),
-    ("還有幾個不說，自己找", "A few more I won't tell you about"),
+HINTS = [  # 她 2026-12-17：不用列太清楚，大概說哪些舉動可能有東西就好
+    ("在頁面上亂打字，或按一組很經典的方向鍵", "Type on the page, or try a famous arrow-key combo"),
+    ("名字、照片、開關，多點幾下", "Tap names, photos and switches more than once"),
+    ("看起來不能動的東西，抓抓看", "Try dragging things that look fixed"),
+    ("滑得特別快、待得特別久", "Scroll really fast, or stay a while"),
+    ("拿手機的話，搖一搖", "On a phone, give it a shake"),
+    ("熊貓、扭蛋機、吊牌都可以玩", "The panda, the capsule machine and the tags all do something"),
+    ("其他的自己找", "The rest you'll have to find"),
 ]
 
 STAMP = r"""<style>
