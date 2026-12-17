@@ -1355,12 +1355,14 @@ button.sk2:hover,button.sk2[aria-expanded=true]{{border-color:var(--gold);color:
   }});
 }})();
 </script>
-      <p class="ct-k ct-k2"><span class="zh">我做事的習慣</span><span class="en">How I work</span></p>
-      {ap}
     </div>
     <div class="ct-r">
       <p class="ct-k"><span class="zh">或直接填這張點單</span><span class="en">Or fill in this order slip</span></p>
       {postcard_html(c["email"], esc, IMG_UP)}
+    </div>
+    <div class="ct-hb">
+      <p class="ct-k ct-k2"><span class="zh">我做事的習慣</span><span class="en">How I work</span></p>
+      <div class="ap2s">{ap}</div>
     </div>
     <div class="ct-lk"><p class="ct-k"><span class="zh">其他找得到我的地方</span><span class="en">Elsewhere</span></p>{link_cards()}</div>
   </section>
@@ -1917,6 +1919,8 @@ body{margin:0;background:var(--page);color:var(--ink);font:16px/1.85 var(--sans)
 .dm-go{display:flex;flex-wrap:wrap;gap:6px 22px;margin:0}.lk-s{grid-column:2;font-size:12.5px;color:var(--muted)}
 .lk-go{grid-row:1/span 2;grid-column:3;color:var(--gold-d);font-size:14px}
 .ct-lk{grid-column:1/-1;margin-top:8px}
+.ct-hb{grid-column:1/-1}.ct-hb .ct-k2{margin-top:0}
+@media (min-width:821px){.ap2s{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 28px;align-items:start}}
 .foot-soc{display:flex;gap:14px;margin:0 0 10px}
 .foot-soc a{color:var(--muted);display:inline-flex}.foot-soc a:hover{color:var(--gold-d)}
 .foot-soc svg{width:19px;height:19px;fill:currentColor}
