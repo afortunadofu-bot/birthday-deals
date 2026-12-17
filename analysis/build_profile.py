@@ -1134,7 +1134,7 @@ function mv(ev){{var dx=ev.clientX-sx,dy=ev.clientY-sy;c.style.transform="transl
 function up(){{removeEventListener("pointermove",mv);removeEventListener("pointerup",up);c.classList.remove("drag");c.style.transform="";
 if(++moved===5&&window.__eggSay)window.__eggSay("字母都被你拉過一輪了。它們會自己回家。","You've pulled the letters around. They always find their way home.");}}
 addEventListener("pointermove",mv);addEventListener("pointerup",up);}});}})();</script>
-      <style>.hx-ch{{display:inline-block;cursor:grab;touch-action:none;transition:transform .7s cubic-bezier(.3,1.9,.45,1)}}.hx-ch.drag{{cursor:grabbing;transition:none;position:relative;z-index:5}}.hx-ch:hover{{transform:translateY(-4px)}}</style>
+      <style>.hx-w .hx-ch{{display:inline-block;overflow:visible;padding-bottom:0;cursor:grab;touch-action:none;transition:transform .7s cubic-bezier(.3,1.9,.45,1)}}.hx-ch.drag{{cursor:grabbing;transition:none;position:relative;z-index:5}}.hx-ch:hover{{transform:translateY(-4px)}}</style>
       <h1 class="hx-c"><span class="zh">{hl_title(d, "zh")}</span><span class="en">{hl_title(d, "en")}</span></h1>
       <p class="hx-s">{bi(d["sub"])}</p>
       <div class="btns hx-btns">
@@ -1644,7 +1644,7 @@ body:has(.hx,.cx) .prog{background:var(--gold)}
 @media (max-width:620px){.fcs,.dms,.bds,.hp{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto;scroll-snap-type:x mandatory;gap:14px!important;margin-left:-24px;margin-right:-24px;padding:8px 24px 16px!important;scrollbar-width:none;-webkit-overflow-scrolling:touch}.fcs::-webkit-scrollbar,.dms::-webkit-scrollbar,.bds::-webkit-scrollbar,.hp::-webkit-scrollbar{display:none}.fcs>*,.dms>*,.bds>*,.hp>*{flex:0 0 84%!important;max-width:84%;scroll-snap-align:center;margin:0!important}.swipe-h{display:flex!important}#skills .sks{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;padding-bottom:4px;margin-right:-24px;padding-right:24px}#skills .sks>*{flex:none}#skills .skg{margin-bottom:14px}}
 @media (max-width:620px){#skills .skg{display:grid!important;grid-template-columns:78px 1fr;align-items:center;gap:8px;margin-bottom:0;padding:10px 0!important}#skills .skg h3{margin:0;font-size:12.5px;line-height:1.35}
 .tl .tl-i:not(.now) .tl-n{display:none}.tl .tl-pj{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-right:-24px;padding-right:24px}.tl .tl-pj>*{flex:none}.tl .tl-pj::-webkit-scrollbar{display:none}
-#about .ab-lede{font-size:16px;line-height:1.75}}
+#about .ab-lede{font-size:16px;line-height:1.75}.row-m .row-t{max-width:calc(100% - 26px)}.row-m .row-pg{margin-left:-10px;align-self:flex-start;padding-top:4px}}
 .swipe-h{display:none;justify-content:flex-end;align-items:center;gap:6px;margin:-4px 0 4px;font-size:12px;color:var(--muted)}
 .rv{opacity:0;transform:translateY(34px);transition:opacity .8s,transform .8s cubic-bezier(.2,.8,.2,1)}
 .rv.in{opacity:1;transform:none}
@@ -1883,8 +1883,8 @@ body{margin:0;background:var(--page);color:var(--ink);font:16px/1.85 var(--sans)
 .ab-r dd{margin:0;font-size:15px;line-height:1.75}
 @media (max-width:820px){.ab{grid-template-columns:1fr;gap:22px}}
 /* 連結卡 */
-.lk{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-@media (max-width:900px){.lk{grid-template-columns:1fr 1fr}}
+.lk{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media (max-width:900px){.lk{grid-template-columns:repeat(2,minmax(0,1fr))}.lk>*{min-width:0}.lk>* *{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
 .lk a{display:grid;grid-template-columns:22px 1fr auto;grid-template-rows:auto auto;column-gap:12px;align-items:center;
   padding:14px 16px;border:1px solid var(--line);border-radius:10px;text-decoration:none;color:var(--ink);background:var(--card,transparent);
   transition:border-color .2s,transform .2s}

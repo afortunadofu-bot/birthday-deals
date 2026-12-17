@@ -501,7 +501,7 @@ def press_html(esc, up=""):
         cards += (f'<a class="pr" href="{esc(href)}" target="_blank" rel="noopener" style="--r:{(-1.4, 1, -.6, 1.3, -1)[i % 5]}deg">'
                   f'<p class="pr-hd"><b>{esc(src)}</b><span>{yr}</span></p>{pic}<p class="pr-t">{esc(t)}</p>'
                   f'<p class="pr-ln" aria-hidden="true"><i></i><i></i><i></i></p>'
-                  f'<p class="pr-tg"># <span class="zh">{tz}</span><span class="en">{te}</span>'
+                  f'<p class="pr-tg"><span># <span class="zh">{tz}</span><span class="en">{te}</span></span>'
                   f'<em><span class="zh">我：{rz}</span><span class="en">Me: {re_}</span></em></p></a>')
     return f"""
   <section class="blk" id="press">
