@@ -4,13 +4,17 @@
 SCRUB_CSS = """/* 右緣捲動條：上下滑時亮起來、旁邊顯示現在在哪一區；按住可以一路拖（她 2026-12-17 要的） */
 .scr{position:fixed;right:max(2px,env(safe-area-inset-right));top:84px;bottom:190px;width:26px;z-index:16;pointer-events:none;opacity:0;transition:opacity .25s}
 .scr.on,.scr.drag{opacity:1}
-.scr.long{opacity:.35}.scr.long .scr-t{pointer-events:auto}.scr.long:not(.on):not(.drag) .scr-b{display:none}
+.scr.long{opacity:.35}.scr.long.on,.scr.long.drag{opacity:1}.scr.long .scr-t{pointer-events:auto}.scr.long:not(.on):not(.drag) .scr-b{display:none}
 .scr-t{position:absolute;top:0;right:0;width:26px;height:56px;cursor:grab;touch-action:none;display:block}
 .scr-t::before{content:"";position:absolute;right:5px;top:0;bottom:0;width:5px;border-radius:3px;background:#e0ad3a;box-shadow:0 0 0 1px rgba(21,20,15,.3);transition:width .15s}
 .scr.drag .scr-t::before{width:9px}
 .scr-b{position:absolute;right:34px;top:14px;white-space:nowrap;font-size:13px;font-weight:600;line-height:1;background:#15140f;color:#f4efe4;
   padding:8px 12px;border-radius:16px;border:1px solid rgba(224,173,58,.45);box-shadow:0 6px 18px rgba(0,0,0,.22)}
 .scr-b:empty{display:none}
+.scr-b{display:flex;flex-direction:column;gap:6px;transform-origin:right center;margin-top:-18px}
+.scr-b s,.scr-b u{text-decoration:none;display:block}
+.scr-b s{font-size:11.5px;font-weight:500;opacity:.55}
+.scr-b u{font-size:14px;color:#e0ad3a}
 @media (prefers-reduced-motion:reduce){.scr,.scr-t::before{transition:none}}"""
 
 SCRUB_JS = r"""
@@ -28,7 +32,11 @@ function top0(){ return (R.dataset.lang||R.lang||"").indexOf("en")===0?"Top":"�
 function cur(){ var y=innerHeight*.35, c=null; secs.forEach(function(s){ if(s.getBoundingClientRect().top<=y) c=s; }); return c; }
 function room(){ var r=box.getBoundingClientRect(); return {top:r.top, h:Math.max(1,r.height-th.offsetHeight)}; }
 function draw(){ var max=R.scrollHeight-innerHeight; if(max<=0) return; var p=Math.min(1,Math.max(0,scrollY/max)), y=p*room().h;
-  th.style.transform="translateY("+y+"px)"; bb.style.transform="translateY("+y+"px)"; var c=cur(); bb.textContent=secs.length?(c?name(c):top0()):""; }
+  th.style.transform="translateY("+y+"px)"; bb.style.transform="translateY("+y+"px)"; var c=cur(), i=c?secs.indexOf(c):-1;
+  if(!secs.length){ bb.textContent=""; return; }
+  var pv=i>0?name(secs[i-1]):(i===0?top0():""), nx=i+1<secs.length?name(secs[i+1]):"";
+  bb.innerHTML=(pv?'<s>↑ '+esc(pv)+'</s>':'')+'<u>'+esc(c?name(c):top0())+'</u>'+(nx?'<s>↓ '+esc(nx)+'</s>':''); }
+function esc(t){ return t.replace(/[&<>]/g,function(m){ return {"&":"&amp;","<":"&lt;",">":"&gt;"}[m]; }); }
 function show(){ if(R.scrollHeight-innerHeight<innerHeight*.6) return; box.classList.add("on"); clearTimeout(hideT); if(!drag) hideT=setTimeout(function(){ box.classList.remove("on"); },1100); }
 collect();
 function longp(){ box.classList.toggle("long", R.scrollHeight-innerHeight>=innerHeight*.6); }
