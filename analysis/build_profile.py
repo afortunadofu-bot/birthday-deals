@@ -1126,15 +1126,36 @@ def home(d, orgs, caps, featured, rest, now):
       <p class="hx-k"><span class="zh">傅聖嵐</span><span class="en">FU SHENG-LAN</span>
         <span class="hx-bar">｜</span>PROJECT MANAGER · PRODUCT ANALYST</p>
       <p class="hx-w" aria-hidden="true"><span><i>CELINE</i></span><span><i>FU<b>.</b></i></span></p>
+      <p class="hx-tip" aria-hidden="true"><span class="zh">↑ 字母可以抓起來拖</span><span class="en">↑ Go on, drag a letter</span></p>
       <script>(function(){{var w=document.querySelector(".hx-w");if(!w||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
-var tw=document.createTreeWalker(w,NodeFilter.SHOW_TEXT),ns=[],x;while(x=tw.nextNode())ns.push(x);
-ns.forEach(function(t){{var f=document.createDocumentFragment();t.textContent.split("").forEach(function(c){{var s=document.createElement("span");s.className="hx-ch";s.textContent=c;f.appendChild(s);}});t.parentNode.replaceChild(f,t);}});
-var moved=0;w.addEventListener("pointerdown",function(e){{var c=e.target.closest(".hx-ch");if(!c)return;e.preventDefault();var sx=e.clientX,sy=e.clientY;c.classList.add("drag");
+var tw=document.createTreeWalker(w,NodeFilter.SHOW_TEXT),ns=[],x,k=0;while(x=tw.nextNode())ns.push(x);
+ns.forEach(function(t){{var f=document.createDocumentFragment();t.textContent.split("").forEach(function(c){{var s=document.createElement("span");s.className="hx-ch";s.style.setProperty("--d",k++);s.textContent=c;f.appendChild(s);}});t.parentNode.replaceChild(f,t);}});
+w.classList.add("hx-split");var R=document.documentElement,dragging=0;
+function go(){{w.classList.add("hx-go");setTimeout(function(){{var tip=document.querySelector(".hx-tip");if(tip)tip.classList.add("on");}},k*70+1400);
+setInterval(function(){{if(dragging||document.hidden||w.getBoundingClientRect().bottom<0)return;w.classList.remove("hx-wave");void w.offsetWidth;w.classList.add("hx-wave");}},6500);}}
+if(R.classList.contains("ld-on")){{var mo=new MutationObserver(function(){{if(!R.classList.contains("ld-on")||R.classList.contains("ld-done")){{mo.disconnect();go();}}}});mo.observe(R,{{attributes:true,attributeFilter:["class"]}});}}else go();
+var moved=0;w.addEventListener("pointerdown",function(e){{var c=e.target.closest(".hx-ch");if(!c)return;e.preventDefault();dragging=1;w.classList.remove("hx-wave");var sx=e.clientX,sy=e.clientY;c.classList.add("drag");
+var tip=document.querySelector(".hx-tip");if(tip)tip.classList.remove("on");
 function mv(ev){{var dx=ev.clientX-sx,dy=ev.clientY-sy;c.style.transform="translate("+dx+"px,"+dy+"px) rotate("+(dx/12)+"deg)";}}
-function up(){{removeEventListener("pointermove",mv);removeEventListener("pointerup",up);c.classList.remove("drag");c.style.transform="";
+function up(){{removeEventListener("pointermove",mv);removeEventListener("pointerup",up);dragging=0;c.classList.remove("drag");c.style.transform="";
 if(++moved===5&&window.__eggSay)window.__eggSay("字母都被你拉過一輪了。它們會自己回家。","You've pulled the letters around. They always find their way home.");}}
 addEventListener("pointermove",mv);addEventListener("pointerup",up);}});}})();</script>
-      <style>.hx-w .hx-ch{{display:inline-block;overflow:visible;padding-bottom:0;cursor:grab;touch-action:none;transition:transform .7s cubic-bezier(.3,1.9,.45,1)}}.hx-ch.drag{{cursor:grabbing;transition:none;position:relative;z-index:5}}.hx-ch:hover{{transform:translateY(-4px)}}</style>
+      <style>.hx-w.hx-split>span{{overflow:visible}}.hx-w.hx-split i{{animation:none}}
+.hx-w .hx-ch{{display:inline-block;overflow:visible;padding-bottom:0;cursor:grab;touch-action:none;transition:transform .7s cubic-bezier(.3,1.9,.45,1),color .3s;opacity:0}}
+.hx-w.hx-go .hx-ch{{opacity:1;animation:hxDrop .9s calc(var(--d)*75ms) cubic-bezier(.25,1.7,.5,1) backwards}}
+@keyframes hxDrop{{0%{{opacity:0;transform:translateY(-120%) rotate(-18deg) scale(.6)}}60%{{opacity:1}}}}
+.hx-w.hx-go b .hx-ch{{animation:hxDot 1.1s calc(var(--d)*75ms + .25s) cubic-bezier(.3,1.9,.5,1) backwards,hxPulse 2.4s calc(var(--d)*75ms + 1.6s) ease-in-out 3}}
+@keyframes hxDot{{0%{{opacity:0;transform:translateY(-300%) scale(.4)}}55%{{opacity:1;transform:translateY(0) scale(1.5)}}}}
+@keyframes hxPulse{{50%{{transform:scale(1.45);filter:drop-shadow(0 0 12px var(--gold))}}}}
+.hx-w.hx-wave .hx-ch{{animation:hxWave .7s calc(var(--d)*55ms) ease-in-out}}
+@keyframes hxWave{{40%{{transform:translateY(-14%) rotate(-4deg);color:var(--gold)}}}}
+.hx-w .hx-ch.drag{{cursor:grabbing;transition:none;position:relative;z-index:5;animation:none;color:var(--gold)}}
+.hx-w .hx-ch:hover{{transform:translateY(-8%) rotate(-3deg);color:var(--gold)}}
+.hx-tip{{margin:-18px 0 18px;font:500 12px "IBM Plex Mono",monospace;letter-spacing:.08em;color:var(--gold);opacity:0;transform:translateY(-4px);transition:opacity .6s,transform .6s;height:0;overflow:visible}}
+.hx-tip.on{{opacity:.85;transform:none;animation:hxNudge 1.6s .6s ease-in-out 2}}
+@keyframes hxNudge{{50%{{transform:translateY(-4px)}}}}
+.hx-w.hx-go~.hx-c{{animation:hxFade .8s calc(var(--n,9)*75ms + .5s) both}}
+.hx-w.hx-go~.hx-c .hx-hl{{animation:hxSweep 1s calc(var(--n,9)*75ms + 1.1s) cubic-bezier(.6,0,.2,1) both}}</style>
       <h1 class="hx-c"><span class="zh">{hl_title(d, "zh")}</span><span class="en">{hl_title(d, "en")}</span></h1>
       <p class="hx-s">{bi(d["sub"])}</p>
       <div class="btns hx-btns">
