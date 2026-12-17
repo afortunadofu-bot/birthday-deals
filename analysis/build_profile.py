@@ -570,12 +570,26 @@ def shell(*, title, desc, body, depth=0, now=None, cases=(), cur=None, title_en=
     var hit = document.getElementById(location.hash.slice(1));
     if (hit && hit.tagName === "DETAILS") hit.open = true;
   }}
-  var moreBtn = document.querySelector(".rows-more"), rowsBox = document.querySelector(".rows");
-  if (moreBtn) moreBtn.addEventListener("click", function () {{ rowsBox.classList.add("all"); moreBtn.hidden = true; }});
-  chips.forEach(function (c) {{ c.addEventListener("click", function () {{
-    if (c.dataset.cap !== "all" && rowsBox) {{ rowsBox.classList.add("all"); if (moreBtn) moreBtn.hidden = true; }}
-  }}); }});
-  if (location.hash.indexOf("#r-") === 0 && rowsBox) rowsBox.classList.add("all");
+  // 其他案例與作品：一開始停在「資料分析」、只露 5 件（她 2026-12-17：全部攤開太長）；按「顯示全部」才整串展開
+  var moreBtn = document.querySelector("#rest .rows-more"), rowsBox = document.querySelector("#rest .rows");
+  function cut() {{
+    if (!rowsBox || !moreBtn) return;
+    var m = [].filter.call(rows, function (r) {{ return !r.hidden; }}), lim = rowsBox.classList.contains("open") ? 1e9 : 5;
+    m.forEach(function (r, i) {{ r.classList.toggle("row-cut", i >= lim); }});
+    moreBtn.hidden = m.length <= lim;
+    moreBtn.querySelector(".zh").textContent = "顯示全部 " + m.length + " 件"; moreBtn.querySelector(".en").textContent = "Show all " + m.length;
+  }}
+  if (rowsBox) rowsBox.classList.add("all");
+  if (moreBtn) moreBtn.addEventListener("click", function () {{ rowsBox.classList.add("open"); cut(); }});
+  chips.forEach(function (c) {{ c.addEventListener("click", function () {{ if (rowsBox) rowsBox.classList.remove("open"); cut(); }}); }});
+  if (location.hash.indexOf("#r-") === 0 && rowsBox) {{ rowsBox.classList.add("open"); cut(); }}
+  else {{ var c0 = document.querySelector('.chip[data-cap="data"]'); if (c0) c0.click(); else cut(); }}
+  addEventListener("hashchange", function () {{
+    if (location.hash.indexOf("#r-") !== 0) return; var r = document.getElementById(location.hash.slice(1));
+    if (!r || r.tagName !== "DETAILS") return;
+    if (r.hidden) {{ var a = document.querySelector('.chip[data-cap="all"]'); if (a) a.click(); }}
+    if (rowsBox) {{ rowsBox.classList.add("open"); cut(); }} r.open = true; r.scrollIntoView({{block: "start"}});
+  }});
   var allBtn = document.querySelector(".rows-all");
   function shown() {{ return [].filter.call(rows, function (r) {{ return !r.hidden; }}); }}
   function syncAll() {{
@@ -1476,6 +1490,7 @@ details.row>summary{padding:14px 44px 14px 0}
 .row-res{margin:0 0 12px;font-weight:600;font-size:15px;line-height:1.7}
 .row-go{margin:0 0 14px}.row-go a{color:var(--gold-d);font-weight:600;text-decoration:none;border-bottom:1px solid var(--gold)}
 .rows:not(.all) .row-more{display:none}
+.rows .row-cut{display:none}
 .rows-more{margin:16px 0 0;background:none;border:1px solid var(--line);border-radius:999px;padding:8px 18px;font:inherit;font-size:13.5px;cursor:pointer;color:var(--ink-2)}
 .rows-more:hover{border-color:var(--gold);color:var(--gold-d)}
 .exs-h{margin:56px 0 16px;font-size:15px;letter-spacing:.08em;color:var(--gold)}
