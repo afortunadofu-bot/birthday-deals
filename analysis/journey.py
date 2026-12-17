@@ -628,9 +628,9 @@ PRESS = [  # (媒體, 年, 標題（照原文）, 連結, 圖, 標籤中文, 標
     ("中央社", "2024", "白晝之夜大安森林公園登場亮點一覽 生態走讀變裝遊行玩整晚", "https://www.cna.com.tw/news/acul/202411015009.aspx", "",
      "臺北白晝之夜", "Nuit Blanche Taipei", ("活動導引 · 生態講堂", "Guide · ecology talks")),
     # 主辦單位自己的貼文（她 2026-12-17：主辦的也可以連）
-    ("Instagram · 清大音樂文化發展社", "2024", "清大音樂文化發展社 × 好樂團 GoodBand 校園講唱會（2024/06/06）", "https://www.instagram.com/p/C7jXnNVvOof/", "",
+    ("主辦單位 IG", "2024", "清大音樂文化發展社 × 好樂團 GoodBand 校園講唱會（2024/06/06）", "https://www.instagram.com/p/C7jXnNVvOof/", "",
      "好樂團講唱會", "GoodBand campus live talk", ("策劃 · 音樂文化發展社秘書", "Organiser · club secretary")),
-    ("Instagram · 清華人社公演", "2024", "第十五屆人社公演《23:59》首場演出順利結束", "https://www.instagram.com/p/C40cX1vS7YA/", "",
+    ("主辦單位 IG", "2024", "第十五屆人社公演《23:59》首場演出順利結束", "https://www.instagram.com/p/C40cX1vS7YA/", "",
      "人社公演《23:59》", "Annual production 23:59", ("公關長", "Head of PR")),
 ]
 
