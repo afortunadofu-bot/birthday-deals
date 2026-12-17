@@ -32,6 +32,10 @@ KIND_ZH = {k: z for k, z, _, _ in KINDS}
 KIND_EN = {k: e for k, _, e, _ in KINDS}
 KIND_C = {k: c for k, _, _, c in KINDS}
 
+# 她 2026-12-17：伊利諾那場先不要放公開頁（總表維持「是」，vault 照放）
+NOT_PUBLIC = {"act-illinois"}
+
+
 def _rows():
     from openpyxl import load_workbook
     ws = load_workbook(XLSX, data_only=True, read_only=True)["總表"]
@@ -39,7 +43,7 @@ def _rows():
     head = [str(h).split("（")[0] for h in next(it)]
     for r in it:
         x = {h: ("" if v is None else str(v).strip()) for h, v in zip(head, r)}
-        if x.get("id") and x.get("公開") == "是" and x.get("時期") == "大學" and x.get("類別") in KIND_C:
+        if x.get("id") and x.get("公開") == "是" and x.get("時期") == "大學" and x.get("類別") in KIND_C and x["id"] not in NOT_PUBLIC:
             yield x
 
 
@@ -467,7 +471,7 @@ def traits_html(bi):
 
 # ── 辦過的活動：票根卡片 ──────────────────────────────────────
 EVENTS = ["act-meichu", "act-meichu-run", "act-techart", "act-dino", "act-gradsong", "hs-grad", "hs-mv", "act-play", "act-playweek", "act-camp", "act-econnight",
-          "act-camp4", "club-lanyang", "vol-charlie", "vol-permaculture", "vol-fengshen", "vol-nuit", "act-illinois"]
+          "act-camp4", "club-lanyang", "vol-charlie", "vol-permaculture", "vol-fengshen", "vol-nuit"]
 EVENT_NAME = {"club-lanyang": ("蘭陽校友會「蘭陽周」", "Lanyang Week, Yilan alumni association")}
 LEAD = ("總召", "召集人", "主要策劃", "統籌", "長", "活動策畫", "籌辦")
 # 活動照片：自己拍的／做的設計優先，沒有就用活動新聞圖（2026-12-17 她要「盡量找網路照片」）
@@ -494,6 +498,7 @@ def events_html(bi, esc):
     rows = {x["id"]: x for x in _all_rows()}
     evs = [rows[i] for i in EVENTS if i in rows]
     evs.sort(key=lambda x: (x["開始"] or "0"), reverse=True)
+    evs.sort(key=lambda x: 0 if x["id"] in EVENT_IMG else 1)  # 有照片的排前面（她 2026-12-17 要的），同組內仍照時間新到舊
     lead = sum(1 for x in evs if any(k in x["角色"] for k in LEAD))
     cards = ""
     for k, x in enumerate(evs):
@@ -624,8 +629,6 @@ PRESS = [  # (媒體, 年, 標題（照原文）, 連結, 圖, 標籤中文, 標
      "臺北白晝之夜", "Nuit Blanche Taipei", ("活動導引 · 生態講堂", "Guide · ecology talks")),
     ("中央社", "2024", "白晝之夜大安森林公園登場亮點一覽 生態走讀變裝遊行玩整晚", "https://www.cna.com.tw/news/acul/202411015009.aspx", "",
      "臺北白晝之夜", "Nuit Blanche Taipei", ("活動導引 · 生態講堂", "Guide · ecology talks")),
-    ("國家重點領域國際合作聯盟", "2025", "【研討會公告】2025年6月5日，UAAT華語教育計畫", "https://uaat.ntu.edu.tw/News_Content_n_185309_s_254847.html", "",
-     "華語教育研討會", "Mandarin education symposium", ("工作人員", "Staff")),
 ]
 
 

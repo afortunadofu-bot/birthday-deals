@@ -385,9 +385,10 @@ STAMP = r"""<style>
     if (!row || h.querySelector(".sw-b")) return;
     function cur() { var mid = row.scrollLeft + row.clientWidth / 2, best = 0, bd = 1e9;
       [].forEach.call(row.children, function (c, i) { var d = Math.abs(c.offsetLeft + c.offsetWidth / 2 - mid); if (d < bd) { bd = d; best = i; } }); return best; }
+    var auto = 0;
     function to(i) { var c = row.children[i]; if (!c) return; var x1 = Math.max(0, Math.min(row.scrollWidth - row.clientWidth, c.offsetLeft + c.offsetWidth / 2 - row.clientWidth / 2)), x0 = row.scrollLeft, t0 = 0;
       if (matchMedia("(prefers-reduced-motion: reduce)").matches) { row.scrollLeft = x1; return; }
-      row.style.scrollSnapType = "none";
+      row.style.scrollSnapType = "none"; auto = Date.now();
       requestAnimationFrame(function f(t) { if (!t0) t0 = t; var k = Math.min(1, (t - t0) / 240), q = 1 - Math.pow(1 - k, 3); row.scrollLeft = x0 + (x1 - x0) * q;
         if (k < 1) requestAnimationFrame(f); else row.style.scrollSnapType = ""; }); }
     function step(d) { var n = row.children.length, i = cur() + d; to(i >= n ? 0 : Math.max(0, i)); }
@@ -404,15 +405,21 @@ STAMP = r"""<style>
     addEventListener("pointerup", function () { if (x0 === null) return; x0 = null; row.style.scrollSnapType = ""; if (Math.abs(mv) > 30) step(mv < 0 ? 1 : -1); });
     row.addEventListener("click", function (e) { if (Math.abs(mv) > 8) { e.preventDefault(); e.stopPropagation(); mv = 0; } }, true);
     // 會自己往下一張走：看得到這排、手沒在碰、沒開彈窗才動；手一碰就停 8 秒
-    var touched = 0, seen = false;
-    ["pointerdown", "touchstart", "wheel", "keydown"].forEach(function (ev) { row.addEventListener(ev, function () { touched = Date.now(); }, { passive: true }); });
+    // 手機上下滑頁面時手指也會碰到這排，所以不能「一碰就停」；只有真的左右滑動（不是自己在播）才算碰
+    var touched = 0, seen = false, first = true;
+    var finger = 0;
+    ["touchstart", "pointerdown"].forEach(function (ev) { row.addEventListener(ev, function () { finger = Date.now(); }, { passive: true }); });
+    row.addEventListener("scroll", function () { var now = Date.now(); if (now - auto > 400 && now - finger < 2000) touched = now; }, { passive: true });
+    ["wheel", "keydown"].forEach(function (ev) { row.addEventListener(ev, function () { touched = Date.now(); }, { passive: true }); });
     a.addEventListener("click", function () { touched = Date.now(); }); b.addEventListener("click", function () { touched = Date.now(); });
-    if ("IntersectionObserver" in window) new IntersectionObserver(function (es) { seen = es[0].intersectionRatio > .6; }, { threshold: [0, .6, 1] }).observe(row);
-    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) setInterval(function () {
+    if ("IntersectionObserver" in window) new IntersectionObserver(function (es) { var was = seen; seen = es[0].intersectionRatio > .3;
+      if (seen && !was && first) { first = false; setTimeout(tick, 900); } }, { threshold: [0, .3, .6, 1] }).observe(row);
+    function tick() {
       if (!seen || document.hidden || Date.now() - touched < 8000 || document.querySelector("dialog[open]")) return;
       if (getComputedStyle(row).overflowX === "visible" || row.scrollWidth <= row.clientWidth + 4) return;
       step(1);
-    }, 3200);
+    }
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) setInterval(tick, 2800);
   });
   var q = document.getElementById("stayQ"), p = document.getElementById("stayP");
   if (q) q.addEventListener("click", function () { var o = q.getAttribute("aria-expanded") === "true"; q.setAttribute("aria-expanded", !o); p.hidden = o; });
