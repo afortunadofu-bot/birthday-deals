@@ -2505,7 +2505,7 @@ GAL_CSS = """
 .gl-tools li{border:1px solid var(--line);border-radius:4px;padding:14px 16px}.gl-tools b{display:block;font-size:15px}
 .gl-tools small{display:block;font-size:12.5px;color:var(--muted);margin-top:3px}
 .gl-end{margin:64px 0 24px;padding:28px 0 0;border-top:2px solid var(--ink);display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center}
-.gl-end p{flex:1 1 100%;margin:0;font-family:var(--serif);font-weight:900;font-size:clamp(20px,3vw,26px);line-height:1.4}
+.gl-end>p{flex:1 1 100%;margin:0;font-family:var(--serif);font-weight:900;font-size:clamp(20px,3vw,26px);line-height:1.4}
 .gl-cloud{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin:0 0 40px}
 .gl-cloud a{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 6px 10px;border:1px solid var(--line);border-radius:6px;text-decoration:none;color:inherit;
   min-width:0;transition:border-color .2s,transform .2s}

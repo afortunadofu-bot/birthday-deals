@@ -50,7 +50,7 @@ CSS = """
 .mk-go{display:flex;flex-wrap:wrap;gap:10px 22px;margin-top:18px}
 .mk-go a{color:var(--gold-d,var(--gold));font-weight:600;text-decoration:none;border-bottom:1px solid var(--gold)}
 .mk-end{margin:64px 0 24px;padding:28px 0 0;border-top:2px solid var(--ink)}
-.mk-end p{margin:0 0 14px;font-family:var(--serif);font-weight:900;font-size:clamp(20px,3vw,26px);line-height:1.45}
+.mk-end>p{margin:0 0 14px;font-family:var(--serif);font-weight:900;font-size:clamp(20px,3vw,26px);line-height:1.45}
 @media (max-width:760px){.mk-sv{grid-template-columns:1fr}.mk-shots{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:420px){.mk-c{padding:20px 18px 16px}.mk-c h3{font-size:20px}.mk-shots{grid-template-columns:1fr 1fr}}
 """
