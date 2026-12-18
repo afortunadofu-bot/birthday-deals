@@ -31,7 +31,7 @@ KIND_EN = {k: e for k, _, e, _ in KINDS}
 KIND_C = {k: c for k, _, _, c in KINDS}
 
 # 她 2026-12-17：伊利諾那場先不要放公開頁（總表維持「是」，vault 照放）
-NOT_PUBLIC = {"act-illinois", "job-tutor", "act-computex"}  # 不進大學時間軸：家教只放私人頁；COMPUTEX 是畢業後的工作，只放活動卡（2026-12-18）
+NOT_PUBLIC = {"act-illinois", "job-tutor", "act-computex", "comp-esun"}  # 不進大學時間軸：家教、玉山銀行競賽只放私人頁；COMPUTEX 是畢業後的工作，只放活動卡（2026-12-18）
 
 
 def _rows():

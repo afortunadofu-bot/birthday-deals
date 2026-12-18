@@ -2452,7 +2452,6 @@ GAL_ORGS = [  # (中文, 英文, 關係中文, 關係英文)
     ("清大人文社會學院", "NTHU College of Humanities and Social Sciences", "公演公關長", "Head of PR, annual production"),
     ("新竹市政府勞工局", "Hsinchu City Labor Affairs Dept.", "高齡者職缺媒合平台", "Job-matching platform for older workers"),
     ("新竹市政府", "Hsinchu City Government", "黑客松題目", "Hackathon brief"),
-    ("玉山銀行", "E.SUN Bank", "校園競賽", "Campus competition"),
     ("永豐金控", "SinoPac Holdings", "校園競賽", "Campus competition"),
     ("科學月刊", "Science Monthly", "個案競賽", "Case competition"),
     ("Google", "Google", "GA4、CM360、Gemini 證照", "GA4, CM360 and Gemini certifications"),
