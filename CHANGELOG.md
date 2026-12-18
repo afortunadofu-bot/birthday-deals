@@ -13,6 +13,19 @@ SQL Editor 執行一次**，前端才會抓得到新的欄位／view／RPC。全
 
 ---
 
+## v217　問卷留言可以回覆，填的人會收到通知
+
+**有資料庫變更：`schema_v217_survey_reply.sql`。** 動 `template.html`，測試 t123。
+
+celine：「問卷回饋看能不能發通知給使用者，說其實我們已經有什麼功能在那裡了，謝謝他的回饋」。
+
+- 後台問卷「大家說了什麼」每一則多一顆回覆按鈕（預設帶「謝謝你的回饋！」）。會員的會發站內通知；訪客沒有帳號，按鈕上直接寫「訪客收不到通知」。
+- 使用者的鈴鐺多一種通知「💌 謝謝你填問卷」，會附上他當時說的話，知道是在回哪一則。
+- `admin_reply_survey(p_id, p_reply)`：只有管理員能呼叫；回覆存在 `survey_responses.reply／replied_at`，可以再回一次（改字、再通知一次）。
+- `notifications.kind` 多 `survey_reply`，重建 check 時保留表裡已經有的 kind。
+
+---
+
 ## v216　「自動審核」開關：打開之後新投稿一送進來就自動審
 
 **有資料庫變更：`schema_v216_auto_review.sql`。** 動 `template.html`（管理員才看得到），測試 t122。

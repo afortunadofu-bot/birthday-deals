@@ -919,6 +919,12 @@
     overflow-wrap:anywhere}
   .say-meta{margin-top:6px;font-size:.74rem;color:var(--ink-3)}
   .say-meta b{color:var(--ink-2);font-weight:700}
+  .sv-reply{margin-top:8px}
+  .sv-reply-done{font-size:.8rem;color:var(--ink-2);background:var(--accent-soft);border-radius:var(--r-xs);
+    padding:6px 9px;margin-bottom:6px;white-space:pre-wrap;overflow-wrap:anywhere}
+  .sv-reply-text{width:100%;box-sizing:border-box;font:inherit;font-size:.86rem;padding:8px;
+    border:1px solid var(--line);border-radius:var(--r-xs);background:var(--surface);color:var(--ink)}
+  .sv-reply-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:6px}
   .linkrow{display:flex;align-items:baseline;gap:10px;padding:8px 11px;font-size:.82rem;
     background:var(--line-soft)}
   .linkrow:nth-child(even){background:var(--surface)}
@@ -950,6 +956,7 @@
     line-height:1.4;margin-bottom:2px}
   .notif-item>span{display:block}
   .notif-when{display:block;color:var(--ink-3);font-size:.74rem;margin-top:3px}
+  .notif-quote{display:block;color:var(--ink-3);font-size:.8rem;margin:2px 0}
 
   /* minmax(0,1fr)：1fr 的最小值預設是 min-content，一條長網址就會把整個 grid
      撐得比容器寬。改成允許縮到 0，內容再由 overflow-wrap 自己斷行。 */

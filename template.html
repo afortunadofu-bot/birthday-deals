@@ -919,6 +919,12 @@
     overflow-wrap:anywhere}
   .say-meta{margin-top:6px;font-size:.74rem;color:var(--ink-3)}
   .say-meta b{color:var(--ink-2);font-weight:700}
+  .sv-reply{margin-top:8px}
+  .sv-reply-done{font-size:.8rem;color:var(--ink-2);background:var(--accent-soft);border-radius:var(--r-xs);
+    padding:6px 9px;margin-bottom:6px;white-space:pre-wrap;overflow-wrap:anywhere}
+  .sv-reply-text{width:100%;box-sizing:border-box;font:inherit;font-size:.86rem;padding:8px;
+    border:1px solid var(--line);border-radius:var(--r-xs);background:var(--surface);color:var(--ink)}
+  .sv-reply-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:6px}
   .linkrow{display:flex;align-items:baseline;gap:10px;padding:8px 11px;font-size:.82rem;
     background:var(--line-soft)}
   .linkrow:nth-child(even){background:var(--surface)}
@@ -950,6 +956,7 @@
     line-height:1.4;margin-bottom:2px}
   .notif-item>span{display:block}
   .notif-when{display:block;color:var(--ink-3);font-size:.74rem;margin-top:3px}
+  .notif-quote{display:block;color:var(--ink-3);font-size:.8rem;margin:2px 0}
 
   /* minmax(0,1fr)：1fr 的最小值預設是 min-content，一條長網址就會把整個 grid
      撐得比容器寬。改成允許縮到 0，內容再由 overflow-wrap 自己斷行。 */
@@ -5224,13 +5231,19 @@ async function openNotifDialog(){
         <b>你的問題回報已回覆</b>
         <span>${esc(n.body_preview||'')}</span>${when(n)}
       </div>`;
+    // v217：問卷留言的回覆。title 是他當時留的話，讓他知道在回哪一則
+    if(n.kind==='survey_reply') return `<div class="sub-item notif-item" style="${n.read_at?'':'background:var(--accent-soft)'}">
+        <b>💌 謝謝你填問卷</b>
+        ${n.title?`<span class="notif-quote">你說：「${esc(n.title)}」</span>`:''}
+        <span>${esc(n.body_preview||'')}</span>${when(n)}
+      </div>`;
     return `<div class="sub-item notif-item notif-row" data-offer="${esc(n.offer_id)}" style="cursor:pointer;${n.read_at?'':'background:var(--accent-soft)'}">
         <b>${esc(n.brand||'一則優惠')}</b>
         <span>${esc(n.actor_name||'一位使用者')} 留言：${esc(n.body_preview||'')}</span>${when(n)}
       </div>`;
   };
   box.innerHTML = rows.length ? rows.map(rowHtml).join('')
-    : '<div style="color:var(--ink-3);font-size:.86rem">目前沒有通知。收藏的店家有新留言、或你回報的問題有回覆時會出現在這裡。</div>';
+    : '<div style="color:var(--ink-3);font-size:.86rem">目前沒有通知。收藏的店家有新留言、你回報的問題或填的問卷有回覆時會出現在這裡。</div>';
   $$('.notif-row').forEach(row=>row.onclick=()=>{
     $('#dlgNotif').close();
     const id=row.dataset.offer;
@@ -17622,12 +17635,60 @@ function renderSurveyComments(){
       <div class="say-text">${esc(r.comment)}</div>
       <div class="say-meta">${esc(fmtDT(r.created_at))}・<b>${esc(surveyWho(r))}</b>
         ・滿意度 ${esc(String(r.overall))}・推薦 ${esc(String(r.nps))}</div>
+      ${surveyReplyHtml(r)}
     </div>`).join('')}</div>
     ${rows.length>SV_SAY_SHOW
       ? `<button type="button" class="btn sm" id="btnSayMore" style="margin-top:10px">再看 30 則（還有 ${rows.length-SV_SAY_SHOW} 則）</button>`
       : ''}`;
   const more=$('#btnSayMore');
   if(more) more.onclick=()=>{ SV_SAY_SHOW+=30; renderSurveyComments(); };
+  wireSurveyReply(el);
+}
+
+/* v217：問卷留言可以回覆（celine：提的功能其實已經有了，想跟他說在哪裡、謝謝他）。
+   會員會收到站內通知（鈴鐺），訪客沒有帳號收不到，按鈕旁邊直接講清楚。 */
+const SV_REPLY_DEFAULT='謝謝你的回饋！';
+function surveyReplyHtml(r){
+  if(r.id==null) return '';
+  const done=String(r.reply||'').trim();
+  return `<div class="sv-reply" data-id="${esc(String(r.id))}">
+    ${done?`<div class="sv-reply-done">↩️ 已回覆${r.replied_at?`（${esc(fmtDT(r.replied_at))}）`:''}：${esc(done)}</div>`:''}
+    <button type="button" class="btn sm sv-reply-open">${done?'再回覆一次':(r.user_id?'回覆並通知他':'回覆（訪客收不到通知）')}</button>
+    <div class="sv-reply-form" hidden>
+      <textarea class="sv-reply-text" rows="3" maxlength="500"></textarea>
+      <div class="sv-reply-actions">
+        <button type="button" class="btn sm primary sv-reply-send">送出${r.user_id?'並通知':''}</button>
+        <button type="button" class="btn sm sv-reply-cancel">取消</button>
+        <span class="hint">${r.user_id?'他會在鈴鐺看到這則回覆和他當時說的話。':'訪客沒有帳號，回覆只會留在後台。'}</span>
+      </div>
+    </div>
+  </div>`;
+}
+function wireSurveyReply(root){
+  root.querySelectorAll('.sv-reply').forEach(box=>{
+    const r=SV_RAW.find(x=>String(x.id)===box.dataset.id);
+    if(!r) return;
+    const form=box.querySelector('.sv-reply-form'), ta=box.querySelector('.sv-reply-text'),
+          open=box.querySelector('.sv-reply-open'), send=box.querySelector('.sv-reply-send');
+    open.onclick=()=>{ form.hidden=false; open.hidden=true; ta.value=String(r.reply||'').trim()||SV_REPLY_DEFAULT; ta.focus(); };
+    box.querySelector('.sv-reply-cancel').onclick=()=>{ form.hidden=true; open.hidden=false; };
+    send.onclick=async()=>{
+      const text=ta.value.trim();
+      if(!text){ ta.focus(); return; }
+      send.disabled=true;
+      const {data,error}=await sb.rpc('admin_reply_survey',{p_id:Number(r.id), p_reply:text});
+      send.disabled=false;
+      if(error){
+        showToast(/function|does not exist/i.test(error.message)
+          ? '回覆功能還沒啟用（要先跑 schema_v217_survey_reply.sql）'
+          : '回覆失敗：'+zhErr(error), 4000);
+        return;
+      }
+      r.reply=text; r.replied_at=new Date().toISOString();
+      showToast(data ? '已回覆，他會收到通知' : '已回覆（訪客收不到通知）');
+      renderSurveyComments();
+    };
+  });
 }
 
 /* 「逐題看」：選一題，一次看完所有人在那一題答了什麼。

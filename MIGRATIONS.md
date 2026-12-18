@@ -34,6 +34,7 @@ celine：「為啥你現在 SQL 編號都是亂碼亂跳」。
 | `schema_v166_expected_spend.sql` | 投稿的「預計會花多少」欄位；修改建議核可時套用低消／預計花費（低消從 v81 起一直沒套用到）。**跑完再更新 Worker** | 投稿照樣送得出去，只是預計花費存不進去；低消的修改建議照舊核可了也不會改 |
 | `schema_v184_offer_detail_bundle.sql` | 點開優惠詳情一次拿齊留言、回報、修改歷史、暱稱、愛心（`offer_detail_bundle`，security invoker、RLS 照常）——少打 Supabase | 照原本分開查，畫面一樣，只是每點開一次多 8～10 個請求 |
 | `fix_v185_ok_regions.sql` | Ok超商（id 469）縣市設成「全台」——Google 要用 OKmart 查、一跑就掃全台要花錢，先手動設 | 縣市空白，用縣市篩選時找不到它 |
+| `schema_v217_survey_reply.sql` | 後台問卷留言可以回覆，填問卷的會員會在鈴鐺收到通知 | 回覆按鈕按了會說「回覆功能還沒啟用」，其他照常 |
 | `schema_v216_auto_review.sql` | 審核頁的「🤖 自動審核」開關：打開之後新投稿、修改建議送進來就照內容規則自動審 | 審核頁看得到開關，但打開會存不進去；投稿照舊等人審 |
 | `schema_v209_wishlist_coupon_expires.sql` | 待辦清單「已收到優惠券」可以填券的到期日 | 日期那一格不出現，其他照舊 |
 | `schema_v204_venue_autopublish.sql` | 使用者推薦的地點直接上架（指出位置、附近有店就公開） | 推薦地點照舊送給管理員審，座標寫在備註裡 |
