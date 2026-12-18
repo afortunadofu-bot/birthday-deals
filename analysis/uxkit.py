@@ -92,7 +92,7 @@ def flow_html():
                      for k, az, ae, bz, be in br)
         out.append(f'<li class="fl-s{last}"><div class="fl-c"><i class="fl-n">{i + 1}</i><div><b>{z(tz, te)}</b><p>{z(dz, de)}</p></div></div>'
                    + (f'<ul class="fl-bs">{bs}</ul>' if bs else "") + "</li>")
-    out.append("</ol>")
+    out.append("</ol></div>")
     return "".join(out)
 
 
@@ -525,6 +525,9 @@ CSS = """
 """
 
 
+OPEN = "wf"  # 預設打開線框稿（她 2026-12-18）
+
+
 def section(img_up=""):
     shots = [("img/ui/rs-01.jpg", "一週總覽", "Weekly overview"), ("img/ui/rs-02.jpg", "每日報告", "Daily report"),
              ("img/ui/rs-03.jpg", "排行", "Ranking"), ("img/ui/rs-05.jpg", "聯絡人", "Contacts")]
@@ -541,9 +544,9 @@ def section(img_up=""):
              "Colours, type, spacing and components defined once for all five tabs. Switching palettes only changes charts and tags.", design_system()),
             ("sp", "設計標註", "Spec", "交給工程的標註：排行頁的聯絡人列。數字跟程式碼裡的 dp、sp 一樣。",
              "Hand-off notes for the ranking row. The numbers match the dp and sp in the code.", spec())]
-    btns = "".join(f'<button type="button" role="tab" id="uxT-{k}" aria-controls="uxP-{k}" aria-selected="{"true" if i == 0 else "false"}"><i>0{i + 1}</i>{z(zh, en)}</button>'
+    btns = "".join(f'<button type="button" role="tab" id="uxT-{k}" aria-controls="uxP-{k}" aria-selected="{"true" if k == OPEN else "false"}"><i>0{i + 1}</i>{z(zh, en)}</button>'
                    for i, (k, zh, en, *_r) in enumerate(tabs))
-    pans = "".join(f'<div class="ux-p" role="tabpanel" id="uxP-{k}" aria-labelledby="uxT-{k}"{"" if i == 0 else " hidden"}>'
+    pans = "".join(f'<div class="ux-p" role="tabpanel" id="uxP-{k}" aria-labelledby="uxT-{k}"{"" if k == OPEN else " hidden"}>'
                    f'<p class="ux-what">{z(wz, we)}</p>{body}</div>'
                    for i, (k, zh, en, wz, we, body) in enumerate(tabs))
     tabs_js = ("(function(){var t=[].slice.call(document.querySelectorAll('#ux [role=\"tab\"]'));"
