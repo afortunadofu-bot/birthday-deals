@@ -263,8 +263,7 @@ html.egg-gray body{filter:grayscale(1) contrast(.9);transition:filter .4s}
 
 # 2026-12-17 她要的：蓋印章（點過的區塊蓋一個章，重整就歸零）、頁尾「你已經停留了幾秒」、「?」提示哪裡有彩蛋
 HINTS = [  # 她 2026-12-17：不用列太清楚，大概說哪些舉動可能有東西就好
-    ("在頁面上亂打字，或按一組很經典的方向鍵", "Type on the page, or try a famous arrow-key combo"),
-    ("名字、照片、開關，多點幾下", "Tap names, photos and switches more than once"),
+    ("在頁面上亂打字", "Type on the page"),  # 2026-12-18 她要拿掉「方向鍵」和「名字、照片、開關」兩句提示
     ("看起來不能動的東西，抓抓看", "Try dragging things that look fixed"),
     ("滑得特別快、待得特別久", "Scroll really fast, or stay a while"),
     ("拿手機的話，搖一搖", "On a phone, give it a shake"),
