@@ -2418,7 +2418,7 @@ def rs_flow():
 # 每段第一張放大，同一段裡直幅橫幅交錯，手機上滑起來不會連續好幾張長得一樣。
 PHOTO_CHAPTERS = [
     ("stage", "舞台", "Stage", ["ph44", "ph42", "ph13", "ph16", "ph09", "ph49", "ph03", "ph45", "ph47"]),
-    ("people", "人", "People", ["ph26", "ph71", "ph21", "ph70", "ph75", "ph48", "ph73", "ph19", "ph72", "ph74", "ph31", "ph07", "ph32", "ph43"]),
+    ("people", "人", "People", ["ph26", "ph70", "ph21", "ph75", "ph48", "ph73", "ph19", "ph74", "ph31", "ph07", "ph32", "ph43"]),
     ("light", "光", "Light", ["ph15", "ph27", "ph01", "ph40", "ph36"]),
     ("city", "城市", "City", ["ph62", "ph65", "ph63", "ph69", "ph66"]),
     ("sky", "天空", "Sky", ["ph64", "ph05", "ph67", "ph68", "ph28", "ph08"]),
@@ -2477,6 +2477,57 @@ GAL_TOOLS = [("SQL", "資料查詢", "Querying"), ("Python", "分析與自動化
              ("Excel · Google Sheets", "財務模型、追蹤表", "Models and trackers"), ("Google Analytics 4", "網站流量", "Web analytics"),
              ("Figma", "介面與簡報設計", "UI and deck design"), ("Supabase · PostgreSQL", "資料庫", "Database"),
              ("Cloudflare", "網站上線", "Hosting"), ("Claude Code", "AI 協作開發", "AI-assisted development")]
+
+
+# 作品牆（她 2026-12-18：截圖太小、看不出是什麼）：截圖先裁成 16:10 只留重點那塊（img/gal/），
+# 每張附「類型」和一句「這是什麼」，分成工作／自己的產品／分析與儀表板三組，設計和攝影各一組。
+GAL_WORK = [  # (組中文, 組英文, [(圖, 名稱中文, 名稱英文, 類型中文, 類型英文, 說明中文, 說明英文, 連結鍵或網址)])
+    ("工作", "At work", [
+        ("img/gal/jx-billing.jpg", "機電案請款與現金流", "MEP billing and cash flow", "報表", "Report", "每期請款和收款排在一起，看哪個月現金會吃緊", "Billing and collections side by side, to spot the tight months", "work/billing-forecast.html"),
+        ("img/gal/jx-spec.jpg", "材料送審", "Material submittals", "文件", "Document", "公部門送審文件裡的系統架構圖；桃園案 19 本由我撰寫", "A system diagram from a public-sector submittal; I wrote all 19 volumes for one site", "j-public"),
+        ("img/gal/helper-demo.jpg", "工程成本控管（試用版）", "Construction cost control (demo)", "工具", "Tool", "預算、已花、完成比例放在一起，超支的項目先跳出來", "Budget, spend and progress together; overruns surface first", "https://engineering-helper-tw.netlify.app/demo/?demo"),
+        ("img/gal/ops-demo.jpg", "資金流量表（試用版）", "Cash-flow forecast (demo)", "工具", "Tool", "輸入存款和收付款日期，算出哪一週錢會不夠", "Enter balances and due dates to see which week runs short", "https://ops-helper-tw.netlify.app/demo/?demo"),
+        ("img/gal/helper.jpg", "工務幫手", "Engineering helper", "網站", "Website", "工程文書代辦的接案網站：送審、計價、成本報表", "A freelance site for construction paperwork: submittals, billing, cost reports", "s-helper")]),
+    ("自己做的產品", "My own products", [
+        ("img/gal/birthday.jpg", "壽星日", "Birthday Deals", "網站", "Website", "台灣生日優惠整理站，使用者一起回報哪些優惠真的能用", "Taiwan birthday deals, with users reporting which ones actually work", "s-birthday"),
+        ("img/gal/twdeals.jpg", "好康地圖", "Deals Map", "網站", "Website", "每天自動抓全台優惠，依早餐、當天最後一天這類情境分類", "Deals scraped daily and sorted by situation", "s-venues"),
+        ("img/gal/bandary.jpg", "Bandary 聽團曆", "Bandary", "App", "App", "記錄看過的演出：票根、照片、歌單放在同一頁", "A log of gigs: tickets, photos and setlists on one page", "s-apps"),
+        ("img/gal/relatestats.jpg", "RelateStats 社交時間統計", "RelateStats", "App", "App", "算你把時間花在誰身上；沒有網路權限，資料不離開手機", "Who you spend your time with; no network access, data stays on the phone", "s-apps"),
+        ("img/gal/costline.jpg", "Costline", "Costline", "Chrome 擴充", "Chrome extension", "看持股離自己的成本線多遠", "How far each holding is from your cost line", "index.html#demos"),
+        ("img/gal/brand.jpg", "小數據所", "Small Data Office", "品牌頁", "Brand page", "我做的 app 和網站都放在這個品牌底下", "The label my apps and sites live under", "https://afortunadofu-bot.github.io/celinefubrandpage/")]),
+    ("分析與儀表板", "Analysis and dashboards", [
+        ("img/gal/bd-dash.jpg", "壽星日營運指標", "Birthday Deals metrics", "後台", "Admin", "站內儀表板：瀏覽、回報、會員數，每天自動更新", "In-site dashboard: views, reports and members, updated daily", "work/birthday-deals.html"),
+        ("img/gal/tw-map.jpg", "自動找商圈", "Finding shopping districts", "分析", "Analysis", "用 DBSCAN 把 21,209 家店的座標自動分成商圈", "DBSCAN on 21,209 store locations to find shopping districts", "work/venue-clusters.html"),
+        ("img/gal/powerbi.jpg", "Power BI 儀表板", "Power BI dashboard", "儀表板", "Dashboard", "壽星日的優惠資料做成 Power BI 報表", "Birthday Deals offer data as a Power BI report", "work/bi-dashboards.html"),
+        ("img/gal/tableau.jpg", "Tableau 儀表板", "Tableau dashboard", "儀表板", "Dashboard", "同一份資料用 Tableau 再做一次，比較兩套工具", "The same data rebuilt in Tableau to compare the tools", "work/bi-dashboards.html")]),
+]
+
+
+def gallery_wall(d, up=""):
+    pre = up + (IMG_UP if not up else "")
+    def href(h):
+        h = h if h.startswith(("http", "work/", "index.html")) else CASE_HREF.get(h, "index.html")
+        return h if h.startswith("http") else up + h
+    def card(im, zh, en, kz, ke, dz, de, h, cls="gw-c"):
+        ext = ' target="_blank" rel="noopener"' if h.startswith("http") else ""
+        return (f'<a class="{cls}" href="{href(h)}"{ext}><span class="gw-i"><img src="{pre}{esc(im)}" alt="{esc(zh)}" loading="lazy"></span>'
+                f'<span class="gw-t"><i><span class="zh">{esc(kz)}</span><span class="en">{esc(ke)}</span></i>'
+                f'<b><span class="zh">{esc(zh)}</span><span class="en">{esc(en)}</span></b>'
+                + (f'<small><span class="zh">{esc(dz)}</span><span class="en">{esc(de)}</span></small>' if dz else "") + '</span></a>')
+    out = ""
+    for gz, ge, items in GAL_WORK:
+        items = [x for x in items if (SITE / x[0]).exists()]
+        out += (f'<section class="gw-g"><h3><span class="zh">{gz}</span><span class="en">{ge}</span><em>{len(items)}</em></h3>'
+                f'<div class="gw">{"".join(card(*x) for x in items)}</div></section>')
+    des = [i for s_ in d.get("design", {}).get("sections", []) for i in s_["items"]][:10]
+    out += (f'<section class="gw-g"><h3><span class="zh">設計</span><span class="en">Design</span><em>{len(des)}</em></h3><div class="gw gw-v">'
+            + "".join(card(i["img"], i["zh"], i["en"], "設計", "Design", "", "", "design.html", "gw-c") for i in des) + '</div></section>')
+    ph = {x["img"].rsplit("/", 1)[-1][:-4]: x for x in d.get("photos", [])}
+    pk = [ph[k] for k in PHOTO_BEST if k in ph]
+    out += (f'<section class="gw-g"><h3><span class="zh">攝影</span><span class="en">Photography</span><em>{len(d.get("photos", []))}</em></h3><div class="gw gw-v">'
+            + "".join(card(x["img"], x["zh"], x["en"], "攝影", "Photo", "", "", "photo.html") for x in pk)
+            + f'<a class="gw-more" href="{up}photo.html"><span class="zh">看全部 {len(d.get("photos", []))} 張 →</span><span class="en">All {len(d.get("photos", []))} photos →</span></a></div></section>')
+    return out
 
 
 def gallery_covers(d):
@@ -2558,11 +2609,9 @@ GAL_CSS = """
   .gl-mono i{width:40px;height:40px;font-size:18px}.gl-orgs b{font-size:15px}.gl-orgs b .en{font-size:14px}.gl-orgs small{font-size:11px;letter-spacing:.04em}
 }
 .gl-mq{margin:0 0 44px;--gap:14px}
-.gl-row{overflow:hidden;padding:6px 0;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
-.gl-trk{display:flex;gap:var(--gap);width:max-content;animation:glmq 70s linear infinite}
-.gl-row.rev .gl-trk{animation-direction:reverse;animation-duration:80s}
-.gl-mq:hover .gl-trk,.gl-mq.hold .gl-trk,.gl-mq:focus-within .gl-trk{animation-play-state:paused}
-@keyframes glmq{to{transform:translateX(calc(-50% - var(--gap)/2))}}
+.gl-row{overflow-x:auto;overflow-y:hidden;scrollbar-width:none;cursor:grab;padding:6px 0;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+.gl-row::-webkit-scrollbar{display:none}.gl-row.drag{cursor:grabbing}.gl-row.drag .gl-c{pointer-events:none}
+.gl-trk{display:flex;gap:var(--gap);width:max-content}
 .gl-mq .gl-c{flex:none;width:180px;height:132px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:14px 12px;
   font:inherit;color:inherit;background:var(--paper,#fff);border:1px solid var(--line);border-radius:10px;cursor:pointer;transition:border-color .2s,transform .2s,box-shadow .2s}
 .gl-mq .gl-c:hover,.gl-mq .gl-c.on{border-color:var(--gold);transform:translateY(-3px);box-shadow:0 8px 20px rgba(0,0,0,.08)}
@@ -2571,14 +2620,27 @@ GAL_CSS = """
 .gl-n{font-size:13px;line-height:1.3;text-align:center;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink-2)}
 .gl-say{margin:14px auto 0;max-width:640px;min-height:3.4em;text-align:center;font-size:14px;line-height:1.6;color:var(--muted)}
 .gl-say.on{color:var(--ink)}.gl-say b{display:block;font-family:var(--serif);font-size:17px;color:var(--gold-d,var(--gold))}
-@media (prefers-reduced-motion:reduce){.gl-trk{animation:none}.gl-row{overflow-x:auto}.gl-trk>[aria-hidden]{display:none}}
+@media (prefers-reduced-motion:reduce){.gl-trk>[aria-hidden]{display:none}}
 @media (max-width:620px){.gl-mq{--gap:10px}.gl-mq .gl-c{width:128px;height:104px;gap:8px}.gl-mq .gl-lg{height:44px}.gl-mq .gl-lg img{max-height:44px;max-width:100px}
   .gl-mq .gl-mono i{width:44px;height:44px;font-size:20px}.gl-n{font-size:11.5px}.gl-say{font-size:13px}}
+.gw-g{margin:0 0 40px}.gw-g h3{display:flex;align-items:baseline;gap:10px;margin:0 0 14px;font-family:var(--serif);font-size:20px;font-weight:900}
+.gw-g h3 em{font-style:normal;font-family:"Archivo Black",sans-serif;font-size:13px;color:var(--gold-d,var(--gold))}
+.gw{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.gw-c{display:flex;flex-direction:column;color:inherit;text-decoration:none;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card,#fff);transition:border-color .2s,transform .2s,box-shadow .2s}
+.gw-c:hover{border-color:var(--gold);transform:translateY(-3px);box-shadow:0 10px 24px rgba(0,0,0,.08)}
+.gw-i{display:block;aspect-ratio:16/10;overflow:hidden;background:#f3efe6;border-bottom:1px solid var(--line)}
+.gw-i img{display:block;width:100%;height:100%;object-fit:cover;object-position:top left}
+.gw-t{display:flex;flex-direction:column;gap:4px;padding:12px 14px 14px}
+.gw-t i{align-self:flex-start;font-style:normal;font-size:11px;letter-spacing:.08em;padding:2px 8px;border-radius:9px;background:rgba(224,173,58,.16);color:var(--gold-d,#9a6b00)}
+.gw-t b{font-size:15.5px;line-height:1.35}.gw-t small{font-size:12.5px;line-height:1.55;color:var(--muted)}
+.gw-v{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}.gw-v .gw-i{aspect-ratio:4/5}.gw-v .gw-i img{object-position:center}
+.gw-more{display:flex;align-items:center;justify-content:center;border:1px dashed var(--gold);border-radius:10px;color:var(--gold-d,var(--gold));text-decoration:none;font-weight:700;min-height:120px}
+@media (max-width:620px){.gw{grid-template-columns:1fr 1fr;gap:10px}.gw-t{padding:9px 10px 11px}.gw-t b{font-size:13.5px}.gw-t small{font-size:11.5px}.gw-g h3{font-size:17px}}
 """
 
 
 def org_cloud(up="", private=False, inner=False):
-    """單位 LOGO 牆：兩排大 logo 跑馬燈，上排往左、下排往右，滑鼠移上去就停。
+    """單位 LOGO 牆：三排大 logo，自己慢慢跑（中間那排反方向），可以用手指滑、滑鼠拖；她 2026-12-18 嫌兩排太少、要能左右滑。
     點一格（電腦滑鼠移上去）下面那行就換成「在那裡做了什麼」。她 2026-12-18 從五種樣式選了 A。"""
     orgs = GAL_ORGS + (GAL_ORGS_PRIVATE if private else [])
     pre = up + (IMG_UP if not up else "")
@@ -2592,10 +2654,10 @@ def org_cloud(up="", private=False, inner=False):
         return (f'<button type="button" class="gl-c" data-k="{k}"{extra}>{logo(zh)}'
                 f'<span class="gl-n"><span class="zh">{esc(zh)}</span><span class="en">{esc(en)}</span></span></button>')
     rows = ""
-    for r, part in enumerate((list(enumerate(orgs))[::2], list(enumerate(orgs))[1::2])):
+    for r, part in enumerate(list(enumerate(orgs))[i::3] for i in range(3)):
         one = "".join(cell(k, o, False) for k, o in part)
         two = "".join(cell(k, o, True) for k, o in part)
-        rows += f'<div class="gl-row{" rev" if r else ""}"><div class="gl-trk">{one}{two}</div></div>'
+        rows += f'<div class="gl-row{" rev" if r % 2 else ""}"><div class="gl-trk">{one}{two}</div></div>'
     info = "".join(f'<template data-k="{k}"><b><span class="zh">{esc(zh)}</span><span class="en">{esc(en)}</span></b>'
                    f'<span class="zh">{esc(rz)}</span><span class="en">{esc(re_)}</span></template>'
                    for k, (zh, en, rz, re_) in enumerate(orgs))
@@ -2608,7 +2670,20 @@ def org_cloud(up="", private=False, inner=False):
             'c.addEventListener("click",function(e){var b=e.target.closest(".gl-c");if(!b)return;show(b);c.classList.add("hold");});'
             'if(matchMedia("(hover:hover)").matches)c.addEventListener("mouseover",function(e){var b=e.target.closest(".gl-c");if(b)show(b);});'
             'c.addEventListener("focusin",function(e){var b=e.target.closest(".gl-c");if(b)show(b);});'
-            'document.addEventListener("click",function(e){if(!c.contains(e.target))c.classList.remove("hold");});})();</script>')
+            'document.addEventListener("click",function(e){if(!c.contains(e.target))c.classList.remove("hold");});'
+            # 三排各自可以左右滑（手機用手指、電腦用滑鼠拖）；沒人碰的時候自己慢慢跑，跑到一半接回開頭，看起來不會斷
+            'var rows=[].slice.call(c.querySelectorAll(".gl-row")),still=matchMedia("(prefers-reduced-motion: reduce)").matches,until=0,hov=false;'
+            'c.addEventListener("mouseenter",function(){hov=true;});c.addEventListener("mouseleave",function(){hov=false;});'
+            'function rest(){until=Date.now()+2500;}'
+            'rows.forEach(function(r,i){var half=function(){return r.scrollWidth/2;};if(r.classList.contains("rev"))r.scrollLeft=half();r._x=r.scrollLeft;'
+            'r.addEventListener("touchstart",rest,{passive:true});r.addEventListener("touchend",rest,{passive:true});r.addEventListener("wheel",rest,{passive:true});'
+            'var dn=null;r.addEventListener("pointerdown",function(e){if(e.pointerType!=="mouse")return;dn={x:e.clientX,l:r.scrollLeft,m:false};});'
+            'window.addEventListener("pointermove",function(e){if(!dn)return;var d=e.clientX-dn.x;if(Math.abs(d)>4){dn.m=true;r.classList.add("drag");}r.scrollLeft=dn.l-d;r._x=r.scrollLeft;rest();});'
+            'window.addEventListener("pointerup",function(){if(dn&&dn.m){r.addEventListener("click",function k(ev){ev.stopPropagation();ev.preventDefault();r.removeEventListener("click",k,true);},true);}dn=null;r.classList.remove("drag");});'
+            'r.addEventListener("scroll",function(){if(!(Date.now()<until||hov||dn))return;var h=half();if(r.scrollLeft>=h)r.scrollLeft-=h;else if(r.scrollLeft<=0)r.scrollLeft+=h;r._x=r.scrollLeft;},{passive:true});r._h=half;});'
+            'if(still)return;var last=0;function tick(t){var dt=last?Math.min(t-last,50):16;last=t;'
+            'if(!hov&&!c.classList.contains("hold")&&Date.now()>until&&!document.hidden){rows.forEach(function(r,i){var v=(i===1?-1:1)*(0.028+0.006*i)*dt,h=r._h();r._x+=v;if(r._x>=h)r._x-=h;else if(r._x<=0)r._x+=h;r.scrollLeft=r._x;});}'
+            'requestAnimationFrame(tick);}requestAnimationFrame(tick);})();</script>')
 
 def gallery_block(d, up="", private=False, extra=""):
     orgs = GAL_ORGS + (GAL_ORGS_PRIVATE if private else [])
@@ -2628,8 +2703,8 @@ def gallery_block(d, up="", private=False, extra=""):
     return (f'<p class="gl-h"><span class="zh">做過事的單位 · {len(orgs)} · 點一下看我在那裡做什麼</span><span class="en">Where I have worked and taken part · {len(orgs)} · tap one to see what I did</span></p>'
             f'{cloud}'
 ''
-            f'<p class="gl-h"><span class="zh">作品 · 點圖看那一件</span><span class="en">Work · tap to open</span></p>'
-            f'<div class="gl-wall">{figs}</div>'
+            f'<p class="gl-h"><span class="zh">作品 · 點一張看那一件</span><span class="en">Work · tap one to open it</span></p>'
+            f'{gallery_wall(d, up)}'
             f'<p class="gl-h gl-th"><span class="zh">常用工具</span><span class="en">Tools I use</span></p>'
             f'<ul class="gl-tools">{"".join(f"<li><b>{n}</b><small><span class=\"zh\">{z}</span><span class=\"en\">{e}</span></small></li>" for n, z, e in GAL_TOOLS)}</ul>'
             f'{extra}'

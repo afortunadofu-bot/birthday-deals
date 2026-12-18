@@ -507,9 +507,25 @@ EVENT_IMG = {
     "act-xmas": ("img/photo/ev-xmas.jpg", "2024 耶誕晚會，我拍的", "Christmas party 2024 (my photo)"),
     "act-dino": ("img/photo/ev-dino.jpg", "恐龍賽跑現場", "On the day of the dinosaur race"),
     "vol-permaculture": ("img/photo/ev-permaculture.jpg", "樸門園區，和一起蓋的夥伴", "At the permaculture garden with the team"),
+    "hs-mv": ("img/photo/ev-hsmv.jpg", "《You All Interest In》MV 畫面（YouTube 封面）", "Still from the MV (YouTube thumbnail)"),
     "act-techart": ("img/photo/ev-techart.jpg", "講唱會現場，我拍的", "At the talk-and-concert (my photo)"),
 }
 EVENT_CASE = {"act-meichu": "#r-m-event", "act-meichu-sp": "#r-m-sponsor"}
+# 詳情裡多放幾張現場、合照和掛名截圖，當作有參與的證明（她 2026-12-18：跟活動證明有關的合照可以放）
+EVENT_MORE = {
+    "act-meichu": [("img/photo/ev-meichu-1.jpg", "梅竹賽場邊，和工作會夥伴", "Courtside with the committee"),
+                   ("img/photo/ev-meichu-2.jpg", "梅竹結束後的大合照", "Group photo after Meichu"),
+                   ("img/photo/ev-meichu-3.jpg", "梅竹工作會相見歡", "Committee kick-off")],
+    "vol-fengshen": [("img/photo/ev-fengshen-1.jpg", "工作人員合照", "Crew photo"),
+                     ("img/photo/ev-fengshen-2.jpg", "舞台邊的風神祭燈籠", "Festival lantern by the stage"),
+                     ("img/photo/ev-fengshen-3.jpg", "風神祭周邊卡", "Festival merch card")],
+    "act-play": [("img/photo/ev-play-1.jpg", "謝幕合照", "Curtain-call photo")],
+    "act-playweek": [("img/photo/ev-playweek-1.jpg", "劇有料神社的籤詩", "A fortune slip from the shrine")],
+    "act-gradsong": [("img/photo/ev-gradsong-1.jpg", "MV 片尾名單：攝影助理（Assistant Camera）", "MV credits: Assistant Camera")],
+    "act-camp": [("img/photo/ev-camp-1.jpg", "營期中，和學員", "With a camper during the camp")],
+    "act-camp4": [("img/photo/ev-camp4-1.jpg", "工作人員", "Camp staff")],
+}
+
 MON = ["", "JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"]
 
 
@@ -554,7 +570,8 @@ def events_html(bi, esc):
         is_lead = any(k in x["角色"] for k in LEAD)
         mm = (a[5:7] if len(a) >= 7 else "")
         im = EVENT_IMG.get(x["id"])
-        ph = (f'<span class="bd-ph"><img src="{im[0]}" alt="" loading="lazy" decoding="async"></span>' if im else
+        nm = len(EVENT_MORE.get(x["id"], []))
+        ph = (f'<span class="bd-ph"><img src="{im[0]}" alt="" loading="lazy" decoding="async">' + (f'<i class="bd-pn">+{nm}</i>' if nm else "") + '</span>' if im else
               f'<span class="bd-ph bd-ph0" aria-hidden="true"><b>{esc(nz[:1])}</b><i>{esc(yr)}</i></span>')
         ee = en.get(x["id"], {})
         links = []
@@ -570,6 +587,7 @@ def events_html(bi, esc):
             return f'<div><dt>{bi({"zh": kz, "en": ke})}</dt><dd>{bi({"zh": vz, "en": ve or vz})}</dd></div>' if vz else ""
         det = (f'<div class="bd-x" hidden>'
                + (f'<figure><img src="{im[0]}" alt="" loading="lazy"><figcaption>{bi({"zh": im[1], "en": im[2]})}</figcaption></figure>' if im else "")
+               + (f'<div class="bd-mp">' + "".join(f'<a href="{m[0]}" target="_blank" rel="noopener"><img src="{m[0]}" alt="" loading="lazy"><span>{bi({"zh": m[1], "en": m[2]})}</span></a>' for m in EVENT_MORE.get(x["id"], [])) + '</div>' if EVENT_MORE.get(x["id"]) else "")
                + f'<p class="bd-xm">{esc(yr)}{"." + mm if mm else ""} · {bi(stamp)}</p><h3>{bi({"zh": nz, "en": ne})}</h3><dl>'
                + sec("角色", "Role", x["角色"], roles.get(x["角色"], x["角色"]))
                + sec("我做了什麼", "What I did", x["做了什麼"], ee.get("d"))
@@ -591,6 +609,11 @@ def events_html(bi, esc):
     <dialog class="bd-d" id="bdD" aria-label="活動詳情"><button type="button" class="bd-dx" aria-label="關閉">×</button><div class="bd-db"></div></dialog>
   </section>
 <style>
+.bd-pn{{position:absolute;right:8px;bottom:8px;padding:2px 8px;border-radius:10px;background:rgba(21,20,15,.78);color:#f3efe6;font-style:normal;font-size:11.5px;font-weight:700;letter-spacing:.04em}}
+.bd-ph{{position:relative}}
+.bd-mp{{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin:10px 0 16px}}
+.bd-mp a{{display:block;color:inherit;text-decoration:none}}.bd-mp img{{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:6px;border:1px solid var(--line)}}
+.bd-mp a:hover img{{border-color:var(--gold)}}.bd-mp span{{display:block;font-size:12px;line-height:1.4;color:var(--muted);margin-top:4px}}
 .bds{{list-style:none;margin:0;padding:8px 0 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:26px 18px}}
 .bd{{position:relative;display:flex;flex-direction:column;padding:0 0 14px;background:var(--card);border:1.5px solid var(--ink);border-radius:12px;overflow:hidden;
   transform:rotate(var(--tilt,0deg));transition:transform .25s}}
