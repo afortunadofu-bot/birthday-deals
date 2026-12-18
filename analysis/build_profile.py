@@ -2557,34 +2557,58 @@ GAL_CSS = """
   .gl-orgs li{padding:16px 12px 14px;min-height:0}.gl-lg{height:40px;margin-bottom:10px}.gl-lg img{max-height:40px;max-width:100px}
   .gl-mono i{width:40px;height:40px;font-size:18px}.gl-orgs b{font-size:15px}.gl-orgs b .en{font-size:14px}.gl-orgs small{font-size:11px;letter-spacing:.04em}
 }
+.gl-mq{margin:0 0 44px;--gap:14px}
+.gl-row{overflow:hidden;padding:6px 0;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+.gl-trk{display:flex;gap:var(--gap);width:max-content;animation:glmq 70s linear infinite}
+.gl-row.rev .gl-trk{animation-direction:reverse;animation-duration:80s}
+.gl-mq:hover .gl-trk,.gl-mq.hold .gl-trk,.gl-mq:focus-within .gl-trk{animation-play-state:paused}
+@keyframes glmq{to{transform:translateX(calc(-50% - var(--gap)/2))}}
+.gl-mq .gl-c{flex:none;width:180px;height:132px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:14px 12px;
+  font:inherit;color:inherit;background:var(--paper,#fff);border:1px solid var(--line);border-radius:10px;cursor:pointer;transition:border-color .2s,transform .2s,box-shadow .2s}
+.gl-mq .gl-c:hover,.gl-mq .gl-c.on{border-color:var(--gold);transform:translateY(-3px);box-shadow:0 8px 20px rgba(0,0,0,.08)}
+.gl-mq .gl-lg{height:64px;margin:0}.gl-mq .gl-lg img{max-height:64px;max-width:140px}
+.gl-mq .gl-mono i{width:64px;height:64px;font-size:28px}
+.gl-n{font-size:13px;line-height:1.3;text-align:center;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink-2)}
+.gl-say{margin:14px auto 0;max-width:640px;min-height:3.4em;text-align:center;font-size:14px;line-height:1.6;color:var(--muted)}
+.gl-say.on{color:var(--ink)}.gl-say b{display:block;font-family:var(--serif);font-size:17px;color:var(--gold-d,var(--gold))}
+@media (prefers-reduced-motion:reduce){.gl-trk{animation:none}.gl-row{overflow-x:auto}.gl-trk>[aria-hidden]{display:none}}
+@media (max-width:620px){.gl-mq{--gap:10px}.gl-mq .gl-c{width:128px;height:104px;gap:8px}.gl-mq .gl-lg{height:44px}.gl-mq .gl-lg img{max-height:44px;max-width:100px}
+  .gl-mq .gl-mono i{width:44px;height:44px;font-size:20px}.gl-n{font-size:11.5px}.gl-say{font-size:13px}}
 """
 
 
 def org_cloud(up="", private=False, inner=False):
-    """一眼看完全部單位：小格子依序冒出來。點一格（電腦滑鼠移上去）跳出小卡說在那裡做了什麼。
-    她 2026-12-18：原本下面還有一份「每一家做了什麼」清單，跟這裡重複，改成只留這面牆、細節放小卡。"""
+    """單位 LOGO 牆：兩排大 logo 跑馬燈，上排往左、下排往右，滑鼠移上去就停。
+    點一格（電腦滑鼠移上去）下面那行就換成「在那裡做了什麼」。她 2026-12-18 從五種樣式選了 A。"""
     orgs = GAL_ORGS + (GAL_ORGS_PRIVATE if private else [])
     pre = up + (IMG_UP if not up else "")
     def logo(zh):
         f = GAL_LOGO.get(zh)
         return (f'<span class="gl-lg"><img src="{pre}img/logo/{f}" alt="" loading="lazy"></span>' if f
                 else f'<span class="gl-lg gl-mono" aria-hidden="true"><i>{esc(zh[0])}</i></span>')
-    cells = "".join(f'<button type="button" class="gl-c" style="--i:{k}" aria-expanded="false">{logo(zh)}<span class="zh">{esc(zh)}</span><span class="en">{esc(en)}</span>'
-                    f'<span class="gl-tip" role="tooltip"><b><span class="zh">{esc(zh)}</span><span class="en">{esc(en)}</span></b>'
-                    f'<span class="zh">{esc(rz)}</span><span class="en">{esc(re_)}</span></span></button>'
-                    for k, (zh, en, rz, re_) in enumerate(orgs))
+    def cell(k, o, dup):
+        zh, en, rz, re_ = o
+        extra = ' tabindex="-1" aria-hidden="true"' if dup else ""
+        return (f'<button type="button" class="gl-c" data-k="{k}"{extra}>{logo(zh)}'
+                f'<span class="gl-n"><span class="zh">{esc(zh)}</span><span class="en">{esc(en)}</span></span></button>')
+    rows = ""
+    for r, part in enumerate((list(enumerate(orgs))[::2], list(enumerate(orgs))[1::2])):
+        one = "".join(cell(k, o, False) for k, o in part)
+        two = "".join(cell(k, o, True) for k, o in part)
+        rows += f'<div class="gl-row{" rev" if r else ""}"><div class="gl-trk">{one}{two}</div></div>'
+    info = "".join(f'<template data-k="{k}"><b><span class="zh">{esc(zh)}</span><span class="en">{esc(en)}</span></b>'
+                   f'<span class="zh">{esc(rz)}</span><span class="en">{esc(re_)}</span></template>'
+                   for k, (zh, en, rz, re_) in enumerate(orgs))
     cid = "glCloud" if inner else "glCloudTop"
-    return (f'<div class="gl-cloud" id="{cid}">{cells}</div>'
-            '<script>(function(){var c=document.getElementById("' + cid + '");if(!c)return;'
-            'function place(b){var t=b.querySelector(".gl-tip");t.style.setProperty("--dx","0px");var r=t.getBoundingClientRect(),m=12,dx=0;'
-            'if(r.left<m)dx=m-r.left;else if(r.right>innerWidth-m)dx=innerWidth-m-r.right;t.style.setProperty("--dx",dx+"px");}'
-            'function shut(x){[].forEach.call(c.querySelectorAll(".gl-c.open"),function(b){if(b!==x){b.classList.remove("open");b.setAttribute("aria-expanded","false");}});}'
-            'c.addEventListener("click",function(e){var b=e.target.closest(".gl-c");if(!b)return;shut(b);var o=!b.classList.contains("open");b.classList.toggle("open",o);b.setAttribute("aria-expanded",o);if(o)place(b);});'
-            'c.addEventListener("mouseover",function(e){var b=e.target.closest(".gl-c");if(b)place(b);});'
-            'document.addEventListener("click",function(e){if(!e.target.closest||!e.target.closest(".gl-c"))shut(null);});'
-            'document.addEventListener("keydown",function(e){if(e.key==="Escape")shut(null);});'
-            'if(!("IntersectionObserver" in window)||matchMedia("(prefers-reduced-motion: reduce)").matches){c.classList.add("in");return;}'
-            'c.classList.add("wait");new IntersectionObserver(function(es,o){es.forEach(function(e){if(e.isIntersecting){c.classList.add("in");o.disconnect();}});},{threshold:.15}).observe(c);})();</script>')
+    return (f'<div class="gl-mq" id="{cid}">{rows}<p class="gl-say" aria-live="polite">'
+            f'</p>{info}</div>'
+            '<script>(function(){var c=document.getElementById("' + cid + '");if(!c)return;var say=c.querySelector(".gl-say");'
+            'function show(b){var k=b.getAttribute("data-k"),t=c.querySelector("template[data-k=\'"+k+"\']");if(!t)return;'
+            'say.innerHTML=t.innerHTML;say.classList.add("on");[].forEach.call(c.querySelectorAll(".gl-c"),function(x){x.classList.toggle("on",x.getAttribute("data-k")===k);});}'
+            'c.addEventListener("click",function(e){var b=e.target.closest(".gl-c");if(!b)return;show(b);c.classList.add("hold");});'
+            'if(matchMedia("(hover:hover)").matches)c.addEventListener("mouseover",function(e){var b=e.target.closest(".gl-c");if(b)show(b);});'
+            'c.addEventListener("focusin",function(e){var b=e.target.closest(".gl-c");if(b)show(b);});'
+            'document.addEventListener("click",function(e){if(!c.contains(e.target))c.classList.remove("hold");});})();</script>')
 
 def gallery_block(d, up="", private=False, extra=""):
     orgs = GAL_ORGS + (GAL_ORGS_PRIVATE if private else [])

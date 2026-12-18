@@ -504,6 +504,10 @@ EVENT_IMG = {
     "vol-charlie": ("img/design/p06.jpg", "我設計的活動海報", "The poster I designed"),
     "vol-fengshen": ("img/press/fengshen24.jpg", "2024 風神祭（蕃新聞）", "Wind Top Fest 2024 (yam news)"),
     "vol-nuit": ("img/press/nuit24.jpg", "2024 白晝之夜（蕃新聞）", "Nuit Blanche 2024 (yam news)"),
+    "act-xmas": ("img/photo/ev-xmas.jpg", "2024 耶誕晚會，我拍的", "Christmas party 2024 (my photo)"),
+    "act-dino": ("img/photo/ev-dino.jpg", "恐龍賽跑現場", "On the day of the dinosaur race"),
+    "vol-permaculture": ("img/photo/ev-permaculture.jpg", "樸門園區，和一起蓋的夥伴", "At the permaculture garden with the team"),
+    "act-techart": ("img/photo/ev-techart.jpg", "講唱會現場，我拍的", "At the talk-and-concert (my photo)"),
 }
 EVENT_CASE = {"act-meichu": "#r-m-event", "act-meichu-sp": "#r-m-sponsor"}
 MON = ["", "JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"]
