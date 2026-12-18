@@ -1607,10 +1607,10 @@ details.row>summary{padding:14px 44px 14px 0}
 .dm-t h3{margin:0;font-size:16px}.dm-t p{margin:0;font-size:13.5px;line-height:1.6;opacity:.8}
 .dm-t .fc-go{margin-top:auto}
 .dz-tz{display:block;text-decoration:none;color:inherit}
-.dz-tz-g{display:grid;grid-template-columns:1.25fr 1fr;gap:10px;margin-bottom:14px;align-items:start}
-.tz-d,.tz-p{display:grid;gap:10px}
-.tz-d{grid-template-columns:1fr;}
-.tz-p{display:flex;align-items:flex-start}
+.dz-tz-g{display:flex;gap:10px;margin-bottom:14px;align-items:flex-start}  /* 她 2026-12-18：版面怪（右邊三張很小、下面空一塊）→ 設計圖和三張照片排成同高的一整列 */
+.tz-d{flex:1.6 1 0;min-width:0;display:block}
+.tz-p{display:contents}
+.tz-p a{min-width:0}
 .dz-tz-g a{display:block;overflow:hidden;border-radius:4px;background:#111}
 .dz-tz-g figure{margin:0}
 .dz-tz-g img{width:100%;display:block;transition:transform .4s}
@@ -1618,7 +1618,7 @@ details.row>summary{padding:14px 44px 14px 0}
 .tz-d a:nth-child(n+2){display:none}
 .tz-p img{height:auto}
 .dz-tz-g a:hover img{transform:scale(1.03)}
-@media (max-width:820px){.dz-tz-g{grid-template-columns:1fr}}
+@media (max-width:820px){.dz-tz-g{flex-wrap:wrap}.tz-d{flex:1 1 100%}}
 .dz-tz-l{display:flex;gap:28px;flex-wrap:wrap;margin:0}
 .dz-tz-g figcaption{display:none}
 .cv-btns{margin:6px 0 26px}
