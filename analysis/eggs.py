@@ -141,7 +141,7 @@ html.egg-gray body{filter:grayscale(1) contrast(.9);transition:filter .4s}
     else { document.title = en() ? "You're back!" : "你回來了！"; back = setTimeout(function () { document.title = title0; }, 1800); }
   });
 
-  // 8. 頁尾那行「內容由 data/profile.json 產生」連點三下
+  // 8. 頁尾那行「© Celine Fu」連點三下
   var fn = document.querySelector(".foot-note"), fc = 0, ft;
   if (fn) fn.addEventListener("click", function () {
     fc++; clearTimeout(ft); ft = setTimeout(function () { fc = 0; }, 1200);

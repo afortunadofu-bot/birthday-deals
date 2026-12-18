@@ -344,8 +344,7 @@ def shell(*, title, desc, body, depth=0, now=None, cases=(), cur=None, title_en=
   </p>
   <p class="foot-soc">{"".join(f'<a href="{esc(x["href"])}"' + ("" if x["href"].startswith("mailto:") else ' target="_blank" rel="noopener"') + f' aria-label="{esc(x["zh"])}" title="{esc(x["zh"])}">{ICONS.get(x["k"], "")}</a>' for x in social() if x["sub"] != "@dayscount")}</p>
   {stay_html()}
-  <p class="foot-note"><span class="zh">內容由 <code>data/profile.json</code> 產生</span>
-     <span class="en">Generated from <code>data/profile.json</code></span>　·　{now:%Y-%m-%d}</p>
+  <p class="foot-note">© {now:%Y} Celine Fu</p>
 </footer>
 <script>
 (function () {{
