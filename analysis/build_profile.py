@@ -2436,13 +2436,13 @@ def rs_flow():
 # 先用舞台抓住注意力（最強的放第一張），再看人，接著安靜下來看光，最後停在天空。
 # 每段第一張放大，同一段裡直幅橫幅交錯，手機上滑起來不會連續好幾張長得一樣。
 PHOTO_CHAPTERS = [
-    ("stage", "舞台", "Stage", ["ph44", "ph42", "ph13", "ph16", "ph09", "ph49", "ph03", "ph45", "ph47"]),
     ("people", "人", "People", ["ph26", "ph76", "ph79", "ph82", "ph21", "ph77", "ph86", "ph75", "ph80", "ph78", "ph83", "ph84", "ph87", "ph89", "ph81", "ph90", "ph88", "ph85", "ph91", "ph48", "ph73", "ph19", "ph74", "ph31", "ph07", "ph32", "ph43"]),
+    ("stage", "舞台", "Stage", ["ph42", "ph09", "ph49", "ph03", "ph45", "ph47", "ph44", "ph13", "ph16"]),  # 人像先；韓舞社排到舞台最後（她 2026-12-18）
     ("light", "光", "Light", ["ph15", "ph27", "ph01", "ph40", "ph36"]),
     ("city", "城市", "City", ["ph62", "ph65", "ph63", "ph69", "ph66"]),
     ("sky", "天空", "Sky", ["ph64", "ph05", "ph67", "ph68", "ph28", "ph08"]),
 ]
-PHOTO_BEST = ["ph42", "ph26", "ph15"]  # 首頁預覽三張：舞台、人、光各一；韓舞社成發不放外面（她 2026-12-18），舞台換九降風音樂節
+PHOTO_BEST = ["ph26", "ph42", "ph15"]  # 首頁預覽三張：舞台、人、光各一；韓舞社成發不放外面（她 2026-12-18），舞台換九降風音樂節
 
 
 def dp_tabs(cur):
@@ -2521,6 +2521,16 @@ GAL_WORK = [  # (組中文, 組英文, [(圖, 名稱中文, 名稱英文, 類型
 ]
 
 
+GW_FOLD = 4  # 手機上一組超過 4 件先收起來，停留幾秒或按按鈕才展開（她 2026-12-18：不然很難滑）
+
+
+def gw_group(head, cards, n, cls="gw"):
+    more = n - GW_FOLD
+    fold = (f' gw-fold" data-n="{more}', f'<button type="button" class="gw-open"><span class="zh">還有 {more} 件 ↓</span>'
+            f'<span class="en">{more} more ↓</span><i aria-hidden="true"></i></button>') if more > 1 else ('', '')  # 只多 1 件就不收，按鈕比那張卡還佔位
+    return f'<section class="gw-g{fold[0]}">{head}<div class="{cls}">{cards}</div>{fold[1]}</section>'
+
+
 def gallery_wall(d, up=""):
     pre = up + (IMG_UP if not up else "")
     def href(h):
@@ -2535,17 +2545,28 @@ def gallery_wall(d, up=""):
     out = ""
     for gz, ge, items in GAL_WORK:
         items = [x for x in items if (SITE / x[0]).exists()]
-        out += (f'<section class="gw-g"><h3><span class="zh">{gz}</span><span class="en">{ge}</span><em>{len(items)}</em></h3>'
-                f'<div class="gw">{"".join(card(*x) for x in items)}</div></section>')
+        out += gw_group(f'<h3><span class="zh">{gz}</span><span class="en">{ge}</span><em>{len(items)}</em></h3>',
+                        "".join(card(*x) for x in items), len(items))
     des = [i for s_ in d.get("design", {}).get("sections", []) for i in s_["items"]][:10]
-    out += (f'<section class="gw-g"><h3><span class="zh">設計</span><span class="en">Design</span><em>{len(des)}</em></h3><div class="gw gw-v">'
-            + "".join(card(i["img"], i["zh"], i["en"], "設計", "Design", "", "", "design.html", "gw-c") for i in des) + '</div></section>')
+    out += gw_group(f'<h3><span class="zh">設計</span><span class="en">Design</span><em>{len(des)}</em></h3>',
+                    "".join(card(i["img"], i["zh"], i["en"], "設計", "Design", "", "", "design.html", "gw-c") for i in des), len(des), "gw gw-v")
     ph = {x["img"].rsplit("/", 1)[-1][:-4]: x for x in d.get("photos", [])}
     pk = [ph[k] for k in PHOTO_BEST if k in ph]
     out += (f'<section class="gw-g"><h3><span class="zh">攝影</span><span class="en">Photography</span><em>{len(d.get("photos", []))}</em></h3><div class="gw gw-v">'
             + "".join(card(x["img"], x["zh"], x["en"], "攝影", "Photo", "", "", "photo.html") for x in pk)
             + f'<a class="gw-more" href="{up}photo.html"><span class="zh">看全部 {len(d.get("photos", []))} 張 →</span><span class="en">All {len(d.get("photos", []))} photos →</span></a></div></section>')
-    return out
+    return out + GW_JS
+
+
+GW_JS = ("<script>(function(){var gs=[].slice.call(document.querySelectorAll('.gw-fold'));if(!gs.length)return;"
+         "function open(g){if(g.classList.contains('gw-on'))return;g.classList.add('gw-on');}"
+         "gs.forEach(function(g){g.querySelector('.gw-open').addEventListener('click',function(){open(g);});});"
+         # 這組的上緣進到畫面上半、下緣還沒離開，連續停 2.5 秒就展開；滑過去就重算
+         "var t0={};function chk(){if(!matchMedia('(max-width:620px)').matches)return;var vh=innerHeight,now=Date.now();"
+         "gs.forEach(function(g,i){if(g.classList.contains('gw-on'))return;var r=g.getBoundingClientRect(),b=g.querySelector('.gw-open');"
+         "var see=r.top<vh*.6&&r.bottom>vh*.35;if(!see){t0[i]=0;b.classList.remove('wait');return;}"
+         "if(!t0[i]){t0[i]=now;b.classList.add('wait');}else if(now-t0[i]>2500)open(g);});}"
+         "setInterval(chk,250);})();</script>")
 
 
 def gallery_covers(d):
@@ -2652,6 +2673,13 @@ GAL_CSS = """
 .gw-t i{align-self:flex-start;font-style:normal;font-size:11px;letter-spacing:.08em;padding:2px 8px;border-radius:9px;background:rgba(224,173,58,.16);color:var(--gold-d,#9a6b00)}
 .gw-t b{font-size:15.5px;line-height:1.35}.gw-t small{font-size:12.5px;line-height:1.55;color:var(--muted)}
 .gw-v{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}.gw-v .gw-i{aspect-ratio:4/5}.gw-v .gw-i img{object-position:center}
+.gw-open{display:none}
+@media (max-width:620px){.gw-fold:not(.gw-on) .gw>:nth-child(n+5){display:none}
+  .gw-fold .gw-open{display:flex;align-items:center;justify-content:center;gap:8px;position:relative;overflow:hidden;width:100%;margin:10px 0 0;padding:11px 0;border:1px dashed var(--gold);border-radius:10px;background:none;font:inherit;font-size:13.5px;font-weight:700;color:var(--gold-d,var(--gold));cursor:pointer}
+  .gw-open i{position:absolute;left:0;bottom:0;height:3px;width:100%;background:var(--gold);transform:scaleX(0);transform-origin:left}
+  .gw-open.wait i{transform:scaleX(1);transition:transform 2.5s linear}
+  .gw-fold.gw-on .gw-open{display:none}
+  .gw-fold.gw-on .gw>:nth-child(n+5){animation:hxFade .4s both}}
 .gw-more{display:flex;align-items:center;justify-content:center;border:1px dashed var(--gold);border-radius:10px;color:var(--gold-d,var(--gold));text-decoration:none;font-weight:700;min-height:120px}
 @media (max-width:620px){.gw{grid-template-columns:1fr 1fr;gap:10px}.gw-t{padding:9px 10px 11px}.gw-t b{font-size:13.5px}.gw-t small{font-size:11.5px}.gw-g h3{font-size:17px}}
 """
