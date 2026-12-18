@@ -518,11 +518,12 @@ EVENT_MORE = {
                    ("img/photo/ev-meichu-3.jpg", "梅竹工作會相見歡", "Committee kick-off")],
     "vol-fengshen": [("img/photo/ev-fengshen-1.jpg", "工作人員合照", "Crew photo"),
                      ("img/photo/ev-fengshen-2.jpg", "舞台邊的風神祭燈籠", "Festival lantern by the stage"),
-                     ("img/photo/ev-fengshen-3.jpg", "風神祭周邊卡", "Festival merch card")],
+                     ("img/photo/ev-fengshen-3.jpg", "風神祭周邊卡", "Festival merch card"),
+                     ("img/photo/ev-fengshen-4.jpg", "工作人員和演出藝人在後台合照", "Crew and a performer backstage")],
     "act-play": [("img/photo/ev-play-1.jpg", "謝幕合照", "Curtain-call photo")],
     "act-playweek": [("img/photo/ev-playweek-1.jpg", "劇有料神社的籤詩", "A fortune slip from the shrine")],
     "act-gradsong": [("img/photo/ev-gradsong-1.jpg", "MV 片尾名單：攝影助理（Assistant Camera）", "MV credits: Assistant Camera")],
-    "act-camp": [("img/photo/ev-camp-1.jpg", "營期中，和學員", "With a camper during the camp")],
+    "act-camp": [("img/photo/ev-camp-1.jpg", "營期中，和學員", "With a camper during the camp"), ("img/photo/ev-camp-2.jpg", "報到桌的工作人員（右一是我）", "Staff at the check-in desk (me on the right)")],
     "act-camp4": [("img/photo/ev-camp4-1.jpg", "工作人員", "Camp staff")],
 }
 
