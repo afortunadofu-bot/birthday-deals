@@ -4,7 +4,11 @@
    - 已完成的問題回報也能「再回覆一次」（當初用預設訊息結案，之後想補說改了什麼）
    - 都走既有的 admin_resolve_feedback，不用新 SQL
    - 鈴鐺上不再寫「你的問題回報已回覆」（稱讚也會收到），改成「你送出的回饋有回覆了」 */
+const fs = require('fs');
+const path = require('path');
 const { boot, tick, makeSb, makeAsserts } = require('./harness');
+
+const sql219 = fs.readFileSync(path.join(__dirname, '..', 'schema_v219_feedback_reply_quote.sql'), 'utf8');
 
 (async () => {
   const t = makeAsserts('t124 v218 回饋回覆通知');
@@ -72,7 +76,7 @@ const { boot, tick, makeSb, makeAsserts } = require('./harness');
 
   /* ===== 鈴鐺 ===== */
   win.__sb2 = makeSb({
-    tables: { notifications: [{ id: 1, kind: 'feedback_reply', body_preview: '謝謝你的支持，生日快樂！',
+    tables: { notifications: [{ id: 1, kind: 'feedback_reply', title: '超棒的！', body_preview: '謝謝你的支持，生日快樂！',
       created_at: '2026-12-18T08:00:00Z', read_at: null }] },
     rpcs: { mark_notifications_read: { data: null, error: null } },
   });
@@ -82,6 +86,17 @@ const { boot, tick, makeSb, makeAsserts } = require('./harness');
   const nt = $('#notifList').textContent;
   t.ok('鈴鐺寫「你送出的回饋有回覆了」（稱讚也通用）', /你送出的回饋有回覆了/.test(nt), nt.replace(/\s+/g, ' ').slice(0, 120));
   t.ok('不再寫「問題回報」', !/問題回報已回覆/.test(nt));
+  // v219 celine：「回覆要讓使用者看到他之前留言了什麼」
+  t.ok('v219：看得到他當時說的話', /你說：「超棒的！」/.test(nt), nt.replace(/\s+/g, ' ').slice(0, 160));
+
+  /* ===== v219 SQL ===== */
+  t.ok('v219：admin_resolve_feedback 插通知時帶 title（他的留言）',
+    /returning user_id, message into v_user, v_msg/.test(sql219)
+    && /insert into public\.notifications \(user_id, kind, brand, title, body_preview, actor_name\)/.test(sql219));
+  t.ok('v219：簽名跟 v34 一樣（前端不用改）',
+    /admin_resolve_feedback\(p_id bigint, p_reply text default ''\)\s*returns void/.test(sql219));
+  t.ok('v219：舊通知只補空的 title，不刪東西',
+    /n\.title = ''/.test(sql219) && !/\bdelete\b/i.test(sql219.replace(/--.*$/gm, '')));
 
   process.exit(t.done() ? 0 : 1);
 })();

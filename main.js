@@ -1469,6 +1469,7 @@ async function openNotifDialog(){
       </div>`;
     if(n.kind==='feedback_reply') return `<div class="sub-item notif-item" style="${n.read_at?'':'background:var(--accent-soft)'}">
         <b>💬 你送出的回饋有回覆了</b>
+        ${n.title?`<span class="notif-quote">你說：「${esc(n.title)}」</span>`:''}
         <span>${esc(n.body_preview||'')}</span>${when(n)}
       </div>`;
     // v217：問卷留言的回覆。title 是他當時留的話，讓他知道在回哪一則
