@@ -2436,8 +2436,9 @@ def rs_flow():
 # 先用舞台抓住注意力（最強的放第一張），再看人，接著安靜下來看光，最後停在天空。
 # 每段第一張放大，同一段裡直幅橫幅交錯，手機上滑起來不會連續好幾張長得一樣。
 PHOTO_CHAPTERS = [
-    ("people", "人", "People", ["ph26", "ph76", "ph79", "ph82", "ph21", "ph77", "ph86", "ph75", "ph80", "ph78", "ph83", "ph84", "ph87", "ph89", "ph81", "ph90", "ph88", "ph85", "ph91", "ph48", "ph73", "ph19", "ph74", "ph31", "ph07", "ph32", "ph43"]),
-    ("stage", "舞台", "Stage", ["ph42", "ph09", "ph49", "ph03", "ph45", "ph47", "ph44", "ph13", "ph16"]),  # 人像先；韓舞社排到舞台最後（她 2026-12-18）
+    ("people", "人", "People", ["ph26", "ph76", "ph79", "ph82", "ph21", "ph112", "ph77", "ph86", "ph75", "ph80", "ph78", "ph83", "ph84", "ph87", "ph89", "ph81", "ph90", "ph88", "ph85", "ph91", "ph48", "ph73", "ph19", "ph74", "ph31", "ph07", "ph32", "ph43"]),
+    ("stage", "舞台", "Stage", ["ph42", "ph95", "ph09", "ph92", "ph49", "ph94", "ph03", "ph96", "ph93", "ph97", "ph45", "ph47", "ph44", "ph13", "ph16"]),  # 人像先；韓舞社排到舞台最後（她 2026-12-18）
+    ("scene", "現場", "On set", ["ph98", "ph99", "ph109", "ph100", "ph110", "ph101", "ph102", "ph108", "ph103", "ph111", "ph104", "ph107", "ph105", "ph106", "ph113"]),  # 短片拍攝側拍＋梅竹賽（她 2026-12-18 給的雲端資料夾）
     ("light", "光", "Light", ["ph15", "ph27", "ph01", "ph40", "ph36"]),
     ("city", "城市", "City", ["ph62", "ph65", "ph63", "ph69", "ph66"]),
     ("sky", "天空", "Sky", ["ph64", "ph05", "ph67", "ph68", "ph28", "ph08"]),
@@ -2554,7 +2555,7 @@ def gallery_wall(d, up=""):
     pk = [ph[k] for k in PHOTO_BEST if k in ph]
     out += (f'<section class="gw-g"><h3><span class="zh">攝影</span><span class="en">Photography</span><em>{len(d.get("photos", []))}</em></h3><div class="gw gw-v">'
             + "".join(card(x["img"], x["zh"], x["en"], "攝影", "Photo", "", "", "photo.html") for x in pk)
-            + f'<a class="gw-more" href="{up}photo.html"><span class="zh">看全部 {len(d.get("photos", []))} 張 →</span><span class="en">All {len(d.get("photos", []))} photos →</span></a></div></section>')
+            + f'<a class="gw-more" href="{up}photo.html"><span class="zh">看全部 {sum(len(c[3]) for c in PHOTO_CHAPTERS)} 張 →</span><span class="en">All {sum(len(c[3]) for c in PHOTO_CHAPTERS)} photos →</span></a></div></section>')
     return out + GW_JS
 
 
@@ -3023,8 +3024,8 @@ def photo_page(d, now, featured_all=()):
     <a class="back" href="index.html#design-teaser"><span class="zh">← 回首頁</span><span class="en">← Home</span></a>
     {dp_tabs("p")}
     <h1 class="cx-h"><span class="zh">照片</span><span class="en">Photographs</span></h1>
-    <p class="cx-l"><span class="zh">大學四年幫社團和活動拍的。挑了 {total} 張，先看舞台，再看人，最後是光跟天空。點了放大看。</span>
-      <span class="en">Taken for clubs and events at university. {total} picks: the stage first, then people, then light and sky. Click to enlarge.</span></p>
+    <p class="cx-l"><span class="zh">大學四年幫社團和活動拍的。挑了 {total} 張，先看人，再看舞台和拍攝現場，最後是光、城市跟天空。點了放大看。</span>
+      <span class="en">Taken for clubs and events at university. {total} picks: people first, then the stage and film sets, then light, the city and the sky. Click to enlarge.</span></p>
     <nav class="pg-toc" aria-label="段落">{toc}</nav>
   </div>
 </section>
