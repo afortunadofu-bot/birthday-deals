@@ -80,7 +80,7 @@ BASE_URL = "https://afortunadofu-bot.github.io/celine.fu/"
 PERSON_LD = """<script type="application/ld+json">{"@context":"https://schema.org","@type":"Person",
 "name":"Fu Sheng-Lan","alternateName":["Celine Fu","傅聖嵐","Sheng-Lan Fu"],
 "url":"https://afortunadofu-bot.github.io/celine.fu/","jobTitle":"Project Manager and Product Analyst",
-"worksFor":{"@type":"Organization","name":"Justxtar"},
+"worksFor":{"@type":"Organization","name":"JustXtar"},
 "alumniOf":{"@type":"CollegeOrUniversity","name":"National Tsing Hua University"},
 "address":{"@type":"PostalAddress","addressCountry":"TW"},
 "knowsAbout":["Project management","MEP engineering","Procurement","Cash flow","SQL","Python","Power BI","Product analytics"],
@@ -1230,7 +1230,7 @@ p.addEventListener("click",function(){{p.classList.toggle("tap");}});}})();</scr
   <section class="nb rv">{nums}</section>
 
   <section class="blk" id="help">
-    <div class="bh"><h2><span class="zh">我能幫你做什麼</span><span class="en">What I can do for you</span></h2>
+    <div class="bh"><h2><span class="zh">我能幫你做什麼</span><span class="en">How I can help</span></h2>
       <p class="bn"><span class="zh">碰到下面這幾種事可以找我，每一條都附了我做過的案子。</span>
         <span class="en">Whatever your field, these are the problems I can take on. Each one links to work I've done.</span></p></div>
     <p class="swipe-h" aria-hidden="true"><span class="zh">左右滑看更多 →</span><span class="en">Swipe for more →</span></p>
@@ -1249,7 +1249,7 @@ p.addEventListener("click",function(){{p.classList.toggle("tap");}});}})();</scr
   <section class="blk" id="featured">
     <div class="bh"><h2><span class="zh">精選案例</span><span class="en">Selected cases</span></h2>
       <p class="bn"><span class="zh">這 4 件我寫得最多：卡在哪、怎麼解、最後數字多少。</span>
-        <span class="en">Four, written up in full: where it was stuck, what I did, how it ended.</span></p></div>
+        <span class="en">Four in-depth case studies: the challenge, my approach and the outcome.</span></p></div>
     <p class="swipe-h" aria-hidden="true"><span class="zh">左右滑看更多 →</span><span class="en">Swipe for more →</span></p>
     <div class="fcs">{''.join(cards)}</div>
   </section>
@@ -1279,7 +1279,7 @@ p.addEventListener("click",function(){{p.classList.toggle("tap");}});}})();</scr
   <section class="blk" id="skills">
     <div class="bh"><h2><span class="zh">技能</span><span class="en">Skills</span></h2>
       <p class="bn"><span class="zh">數字是用過幾件作品，點了看是哪幾件。</span>
-        <span class="en">The number is how many pieces use it. Tap a skill to see where.</span></p></div>
+        <span class="en">The number shows how many projects use each skill. Tap one to see which.</span></p></div>
     {skill_all}
     <div class="sku" id="sku" hidden></div>
     <button type="button" class="rows-more sk-more" onclick="this.parentNode.classList.add('sk-all');this.remove()"><span class="zh">展開全部技能</span><span class="en">Show all skills</span></button>
@@ -1332,7 +1332,7 @@ button.sk2:hover,button.sk2[aria-expanded=true]{{border-color:var(--gold);color:
       <p class="duo-k"><span class="zh">這個網站</span><span class="en">This site</span></p>
       <h2><span class="zh">做過的案子</span><span class="en">Cases</span></h2>
       <p><span class="zh">每件寫當時卡在哪、我怎麼處理、最後的數字。</span>
-        <span class="en">Where each one was stuck, what I did, and the numbers at the end.</span></p>
+        <span class="en">The challenge, what I did, and the measurable outcome.</span></p>
     </div>
     <a class="duo-c duo-nb" href="work/">
       <p class="duo-k"><span class="zh">分析筆記</span><span class="en">Analysis notes</span></p>
@@ -1375,7 +1375,7 @@ button.sk2:hover,button.sk2[aria-expanded=true]{{border-color:var(--gold);color:
         <a class="btn ghost" href="{esc(cv.get("en", ""))}" download><span class="zh">英文履歷 PDF</span><span class="en">Résumé (English)</span></a>
       </div>
       <div class="play">
-        <a class="play-run" id="runMail" href="mailto:{esc(c["email"])}"><span class="zh">✉ 寄信給我</span><span class="en">✉ Mail me</span></a>
+        <a class="play-run" id="runMail" href="mailto:{esc(c["email"])}"><span class="zh">✉ 寄信給我</span><span class="en">✉ Email me</span></a>
         <button type="button" class="play-no" id="noBtn"><span class="zh">不要按</span><span class="en">Don't press</span></button>
         <p class="play-n" id="playN" aria-live="polite"><span class="zh">旁邊那顆按鈕沒什麼用。</span><span class="en">The other button does nothing.</span></p>
       </div>
@@ -2425,7 +2425,7 @@ def dp_tabs(cur):
 
 # 單位與作品牆：做過事的單位（文字牌，不放別人的 logo 檔）＋作品封面（不裁切，照原比例排）
 GAL_ORGS = [  # (中文, 英文, 關係中文, 關係英文)
-    ("集星資通", "Justxtar", "工作", "Work"), ("AirQuant", "AirQuant", "工作 · 量化交易新創", "Work · Quant-trading start-up"),
+    ("集星資通", "JustXtar", "工作", "Work"), ("AirQuant", "AirQuant", "工作 · 量化交易新創", "Work · Quant-trading start-up"),
     ("燦通國際資產管理", "CrypToDAM", "實習 · Web3 與數位資產投資", "Internship · Web3 and digital-asset investing"), ("小數據所", "Small Data Office", "自己的品牌", "My studio"),
     ("台灣電力公司", "Taipower", "客戶 · 停車場系統送審", "Client · parking-system submittal"),
     ("桃園市政府", "Taoyuan City Government", "客戶 · 公共工程送審", "Client · public-works submittals"),

@@ -6,10 +6,10 @@ from journey import postcard_html  # 跟首頁同一張點單
 SERVICES = [
     dict(k="01", zh="社群小編", en="Social media",
          do=("貼文企劃、文案和配圖，一手包。", "Planning, copy and visuals for posts, end to end."),
-         proof=[("清大經濟系學會行銷組：新生茶會、聖誕舞會的宣傳和粉專貼文", "NTHU Economics Society: promotion and Facebook posts for freshman tea and the Christmas ball"),
+         proof=[("清大經濟系學會行銷組：新生茶會、聖誕舞會的宣傳和粉專貼文", "NTHU Economics Student Association: promotion and Facebook posts for freshman tea and the Christmas ball"),
                 ("潛力新苗營：粉專貼文、獎狀和營手冊都是我做的", "Business-school camp: I made the Facebook posts, certificates and camp handbook"),
                 ("個人 Threads 帳號三篇貼文破萬讚，近 90 天 281 萬次瀏覽（見下方洞察截圖）", "Three posts on my own Threads account passed 10K likes; 2.81M views in 90 days (Insights below)"),
-                ("經營自己的品牌帳號「小數據所」Threads @dayscount", "I run my own brand account, Small Data Lab, on Threads (@dayscount)")]),
+                ("經營自己的品牌帳號「小數據所」Threads @dayscount", "I run my own brand account, Small Data Office, on Threads (@dayscount)")]),
     dict(k="02", zh="活動行銷與贊助提案", en="Event marketing and sponsorship",
          do=("寫贊助提案、談贊助，活動宣傳從頭排到尾。", "Sponsorship proposals and negotiation; event promotion from start to finish."),
          proof=[("每家贊助商分開看它要的受眾和 KPI，改寫提案後活動成本降 30%", "Rewrote the deck per sponsor around its audience and KPIs; event costs fell 30%"),
@@ -28,10 +28,10 @@ SERVICES = [
 ]
 
 SHOTS = [("img/design/p05.jpg", "潛力新苗營粉專貼文", "Camp Facebook posts"),
-         ("img/design/p07.jpg", "經濟系學會粉專貼文", "Economics Society Facebook posts"),
+         ("img/design/p07.jpg", "經濟系學會粉專貼文", "Economics Student Association Facebook posts"),
          ("img/design/p06.jpg", "藝術治療活動海報", "Art therapy event poster"),
          ("img/design/p09.jpg", "營隊獎狀與營手冊", "Camp certificates and handbook"),
-         ("img/demo/brand.jpg", "小數據所品牌頁", "Small Data Lab brand page")]
+         ("img/demo/brand.jpg", "小數據所品牌頁", "Small Data Office brand page")]
 
 CSS = """
 .mk-sv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:0}
@@ -85,7 +85,7 @@ def body(esc, email, img="", extra=""):
     <p class="bn">{z("粉專貼文、海報、手冊和品牌頁，圖都是我做的。點圖看完整的設計作品。", "Facebook posts, posters, handbooks and a brand page, all designed by me. Tap for the full design portfolio.")}</p></div>
     <div class="mk-shots">{shots}</div>
     <div class="mk-go"><a href="design.html">{z("設計作品 →", "Design work →")}</a><a href="photo.html">{z("活動與舞台攝影 →", "Event and stage photos →")}</a>
-      <a href="https://afortunadofu-bot.github.io/celinefubrandpage/" target="_blank" rel="noopener">{z("小數據所品牌頁 ↗", "Small Data Lab ↗")}</a></div>
+      <a href="https://afortunadofu-bot.github.io/celinefubrandpage/" target="_blank" rel="noopener">{z("小數據所品牌頁 ↗", "Small Data Office ↗")}</a></div>
   </section>
   <div class="mk-end"><p>{z("想找人經營社群、辦活動或寫贊助提案，填這張點單寄給我。", "Need someone for social, an event or a sponsorship deck? Send me this slip.")}</p>
     {postcard_html(email, esc)}</div>

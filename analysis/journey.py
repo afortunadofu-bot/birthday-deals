@@ -493,11 +493,11 @@ EVENT_NAME = {"club-lanyang": ("蘭陽校友會「蘭陽周」", "Lanyang Week, 
 LEAD = ("總召", "召集人", "主要策劃", "統籌", "長", "活動策畫", "籌辦")
 # 活動照片：自己拍的／做的設計優先，沒有就用活動新聞圖（2026-12-17 她要「盡量找網路照片」）
 EVENT_IMG = {
-    "act-meichu": ("img/photo/ph11.jpg", "梅竹音樂祭現場，我拍的", "At the festival, my photo"),
+    "act-meichu": ("img/photo/ph11.jpg", "梅竹音樂祭現場，我拍的", "At the festival (my photo)"),
     "act-meichu-run": ("img/photo/meichu-run.jpg", "梅竹 Cheers Fun 酒精路跑現場（梅竹工作會 IG）", "Meichu Cheers Fun run (Meichu committee IG)"),
     "act-gradsong": ("img/photo/ph06.jpg", "畢業歌 MV 劇照", "MV still"),
-    "act-play": ("img/photo/ph18.jpg", "公演劇照，我拍的", "Show still, my photo"),
-    "act-playweek": ("img/photo/ph29.jpg", "公演週劇照，我拍的", "Show week, my photo"),
+    "act-play": ("img/photo/ph18.jpg", "公演劇照，我拍的", "Production still (my photo)"),
+    "act-playweek": ("img/photo/ph29.jpg", "公演週劇照，我拍的", "Show week (my photo)"),
     "act-camp": ("img/design/p09.jpg", "我做的獎狀和營手冊", "Certificates and handbook I made"),
     "act-camp4": ("img/design/p05.jpg", "我做的營隊粉專貼文", "Camp posts I made"),
     "act-econnight": ("img/design/p07.jpg", "經濟系學會粉專貼文", "Economics association posts"),
@@ -580,7 +580,7 @@ def events_html(bi, esc):
   <section class="blk" id="events">
     <div class="bh"><h2><span class="zh">辦過的活動</span><span class="en">Events I've worked on</span></h2>
       <p class="bn"><span class="zh">精選 {len(evs)} 場，其中 {lead} 場是我當幹部或帶頭的。</span>
-        <span class="en">{len(evs)} picks; on {lead} of them I was a lead or officer.</span></p></div>
+        <span class="en">{len(evs)} selected events; I held a lead or officer role in {lead}.</span></p></div>
     <p class="swipe-h" aria-hidden="true"><span class="zh">左右滑看更多 →</span><span class="en">Swipe for more →</span></p>
     <ul class="bds">{cards}</ul>
     <p class="bd-all"><button type="button" onclick="this.closest('section').classList.add('bd-open');this.parentNode.remove()"><span class="zh">看全部 {len(evs)} 場</span><span class="en">Show all {len(evs)}</span></button></p>
@@ -709,7 +709,7 @@ def press_html(esc, up=""):
                   f'<p class="pr-t"><span class="zh">{esc(t)}</span><span class="en">{esc(PRESS_T_EN.get(t, t))}</span></p>'
                   f'<p class="pr-ln" aria-hidden="true"><i></i><i></i><i></i></p>'
                   f'<p class="pr-tg"><span># <span class="zh">{tz}</span><span class="en">{te}</span></span>'
-                  f'<em><span class="zh">我：{rz}</span><span class="en">Me: {re_}</span></em></p></a>')
+                  f'<em><span class="zh">我：{rz}</span><span class="en">My role: {re_}</span></em></p></a>')
     return f"""
   <section class="blk" id="press">
     <div class="bh"><h2><span class="zh">相關媒體報導</span><span class="en">In the news</span></h2>

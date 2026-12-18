@@ -17,7 +17,7 @@ SKILL_EN = {
  '機器學習': 'Machine learning', '決策支援報告': 'Decision-support reports', '法規遵循': 'Regulatory compliance',
  '活動企劃': 'Event planning', '活動攝影': 'Event photography', '海報與文宣': 'Posters and print',
  '演算法效能優化': 'Algorithm optimisation', '特徵工程': 'Feature engineering', '現金流管理': 'Cash-flow management',
- '生成式 AI 工具應用': 'Generative AI tools', '產品上架': 'App store launch', '產品定位': 'Product positioning',
+ '生成式 AI 工具應用': 'Generative AI tools', '產品上架': 'App publishing (Google Play)', '產品定位': 'Product positioning',
  '社群貼文設計': 'Social post design', '空間資料分析': 'Spatial data analysis', '競品與市場研究': 'Competitor and market research',
  '管理報表': 'Management reporting', '簡報設計': 'Slide design', '系統整合': 'Systems integration',
  '網路爬蟲': 'Web scraping', '網頁介面': 'Web UI', '自動化流程': 'Workflow automation', '自動化測試': 'Automated testing',
