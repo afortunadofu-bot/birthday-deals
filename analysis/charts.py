@@ -223,7 +223,7 @@ def column(rows, *, label, value, unit="", width=720, height=240, title=None, su
 
 
 def scatter(points, *, x, y, name, width=720, height=340, xlabel="", ylabel="",
-            xticks=None, annotate=(), log_x=True, title=None):
+            xticks=None, annotate=(), log_x=True, title=None, tip="{x} 家店、面額 {y} 元"):
     """散佈圖：兩個連續變數的關係。x 取 log10（門市數從 1 到 583，不取對數會擠成一團）。"""
     import math
     pts = list(points)
@@ -259,8 +259,7 @@ def scatter(points, *, x, y, name, width=720, height=340, xlabel="", ylabel="",
         out.append(f'<text class="tick" x="{xx:.1f}" y="{y0 + plot_h + 18}" '
                    f'text-anchor="middle">{fmt_int(t)}</text>')
     for p, vx, vy in zip(pts, xs, ys):
-        out.append(f'<g class="row"><title>{esc(p[name])}：{fmt_int(p[x])} 家店、'
-                   f'面額 {fmt_int(p[y])} 元</title>'
+        out.append(f'<g class="row"><title>{esc(p[name])}：{esc(tip.format(x=fmt_int(p[x]), y=fmt_int(p[y])))}</title>'
                    f'<circle class="dot" cx="{px(vx):.1f}" cy="{py(vy):.1f}" r="4.5"/></g>')
     for nm, dx, dy in annotate:
         for p, vx, vy in zip(pts, xs, ys):

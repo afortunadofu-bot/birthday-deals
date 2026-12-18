@@ -588,7 +588,7 @@ def ml_autofill():
     其餘留白給人。所以要挑的是<b>門檻</b>：信心超過多少才敢填。</p>
   <p class="caption">優惠型態：每一點是一個信心門檻，橫軸是會自動填的比例，
     縱軸是這些自動填的準確率</p>
-  {ch.scatter(pts, x="cov", y="acc", name="th", log_x=False,
+  {ch.scatter(pts, x="cov", y="acc", name="th", log_x=False, tip="覆蓋 {x}%、準確 {y}%",
               xlabel="覆蓋率（%）", ylabel="準確率（%）",
               xticks=[0, 20, 40, 60, 80, 100],
               annotate=[(f'門檻 {op["threshold"]}', -9, -8)],

@@ -3073,6 +3073,55 @@ RELOAD_TOP = ("<script>(function(){try{var n=performance.getEntriesByType('navig
               "scrollTo(0,0);addEventListener('load',function(){scrollTo(0,0)});}catch(e){}})();</script>")
 
 
+# 她 2026-12-18：每個分頁都要讓人想往下滑。全站共用：頂端閱讀進度條、剛打開沒捲時底部冒出「往下看：下一段標題」、
+# 沒有自己進場動畫的頁面，下面的區塊捲到才淡入。
+SCROLL_PULL = """<style>
+#spBar{position:fixed;top:0;left:0;height:3px;width:100%;background:var(--gold,#e0ad3a);transform-origin:0 50%;transform:scaleX(0);z-index:10000;pointer-events:none}
+.sp-cue{position:fixed;left:50%;bottom:22px;z-index:9000;transform:translate(-50%,14px);opacity:0;visibility:hidden;display:flex;align-items:center;gap:8px;max-width:calc(100vw - 40px);
+  padding:10px 16px 10px 18px;border:0;border-radius:999px;background:var(--gold,#e0ad3a);color:#15140f;font:700 13px/1.3 var(--sans,system-ui,sans-serif);
+  box-shadow:0 10px 26px rgba(0,0,0,.2);cursor:pointer;transition:opacity .35s,transform .35s,visibility .35s}
+.sp-cue.on{opacity:1;visibility:visible;transform:translate(-50%,0)}
+.sp-cue span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sp-cue i{font-style:normal;display:inline-block;animation:spB 1.4s ease-in-out infinite}
+@keyframes spB{50%{transform:translateY(4px)}}
+.sp-rv{opacity:0;transform:translateY(26px);transition:opacity .7s,transform .7s cubic-bezier(.2,.8,.2,1)}
+.sp-rv.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.sp-cue i{animation:none}.sp-rv{opacity:1;transform:none;transition:none}}
+@media print{#spBar,.sp-cue{display:none}.sp-rv{opacity:1;transform:none}}
+</style>
+<div id="spBar" aria-hidden="true"></div>
+<script>(function(){
+  var bar=document.getElementById("spBar"),de=document.documentElement;
+  function prog(){var m=de.scrollHeight-innerHeight;bar.style.transform="scaleX("+(m>0?Math.min(1,scrollY/m):0)+")";}
+  addEventListener("scroll",prog,{passive:true});addEventListener("resize",prog);prog();
+  var en=function(){var l=de.getAttribute("data-lang");return l?l==="en":/^en/i.test(de.lang||"");};
+  function txt(h){var s=h.querySelector(en()?".en":".zh");return ((s||h).textContent||"").replace(/\\s+/g," ").trim();}
+  var cue=null,shown=false;
+  function hide(){if(cue)cue.classList.remove("on");}
+  function next(){var hs=document.querySelectorAll("main h2, article h2, section h2, main h3");
+    for(var i=0;i<hs.length;i++){var h=hs[i],r=h.getBoundingClientRect();if(r.top>innerHeight*.55&&r.height>0&&txt(h))return h;}return null;}
+  setTimeout(function(){
+    if(scrollY>40||de.scrollHeight<innerHeight*1.5||document.querySelector("dialog[open]"))return;
+    var h=next(),t=h?txt(h):"";if(t.length>22)t=t.slice(0,21)+"…";
+    cue=document.createElement("button");cue.type="button";cue.className="sp-cue";
+    cue.innerHTML="<span></span><i aria-hidden='true'>↓</i>";
+    cue.firstChild.textContent=t?(en()?"Next: ":"往下看：")+t:(en()?"More below":"往下還有");
+    var pill=document.querySelector("nav.pill");
+    if(pill){var pr=pill.getBoundingClientRect();if(pr.height&&getComputedStyle(pill).position==="fixed"&&pr.top>innerHeight/2)cue.style.bottom=(innerHeight-pr.top+12)+"px";}
+    cue.onclick=function(){hide();var y=h?h.getBoundingClientRect().top+scrollY-90:innerHeight*.85;scrollTo({top:y,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});};
+    document.body.appendChild(cue);requestAnimationFrame(function(){cue.classList.add("on");shown=true;});
+    setTimeout(hide,9000);
+  },1400);
+  addEventListener("scroll",function(){if(shown&&scrollY>80)hide();},{passive:true});
+  if(document.querySelector(".rv")||!("IntersectionObserver" in window)||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  var els=[].slice.call(document.querySelectorAll("main > section, main > article > section, article > section, main > .blk, main > figure, main > div > section"))
+    .filter(function(e){return e.getBoundingClientRect().top>innerHeight;});
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target);}});},{rootMargin:"0px 0px -8% 0px"});
+  els.forEach(function(e){e.classList.add("sp-rv");io.observe(e);});
+  addEventListener("scroll",function(){els.forEach(function(e){if(!e.classList.contains("in")&&e.getBoundingClientRect().top<innerHeight){e.classList.add("in");io.unobserve(e);}});},{passive:true});  // 捲很快跳過去的也要出現
+})();</script>"""
+
+
 def img_sizes(root):
     """每個 <img> 補上圖檔原始寬高（測速報告 2026-12-18：沒寫寬高，圖載入時版面會跳）。
     只動 <script> 外面、src 指到本機檔案的；搭配 :where(img){height:auto}，CSS 有指定高度的照舊。"""
@@ -3110,6 +3159,10 @@ def img_sizes(root):
             h2 = h2.replace("</head>", IMG_SIZE_CSS + "</head>", 1)
         if "scrollRestoration='manual'" not in h2 and "</head>" in h2:
             h2 = h2.replace("</head>", RELOAD_TOP + "</head>", 1)
+        h2 = re.sub(r'<style>\s*#spBar[\s\S]*?\}\)\(\);</script>', "", h2)  # 舊版先拿掉再放新的
+        if "</body>" in h2 and rel != "links/index.html":
+            i = h2.rfind("</body>")
+            h2 = h2[:i] + SCROLL_PULL + h2[i:]
         if h2 != h:
             f.write_text(h2, encoding="utf-8")
 
