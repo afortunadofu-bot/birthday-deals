@@ -83,7 +83,7 @@ CSS = """
 """
 
 
-def body(esc, email, img="", extra=""):
+def body(esc, email, img="", extra="", slip=""):
     def z(a, b):
         return f'<span class="zh">{a}</span><span class="en">{b}</span>'
     cards = "".join(
@@ -119,5 +119,5 @@ def body(esc, email, img="", extra=""):
       <a href="https://afortunadofu-bot.github.io/celinefubrandpage/" target="_blank" rel="noopener">{z("小數據所品牌頁 ↗", "Small Data Office ↗")}</a></div>
   </section>
   <div class="mk-end"><p>{z("想找人經營社群、辦活動或寫贊助提案，填這張點單寄給我。", "Need someone for social, an event or a sponsorship deck? Send me this slip.")}</p>
-    {postcard_html(email, esc)}</div>
+    {slip or postcard_html(email, esc)}</div>
 </main>"""

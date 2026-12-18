@@ -239,6 +239,15 @@ def link_cards(cls="lk"):
         '<span class="lk-go" aria-hidden="true">↗</span></a></li>' for x in social() if x["k"] != "mail") + "</ul>"
 
 
+def slip_side(email, up=""):
+    """點單右邊的空白放信箱和帳號（她 2026-12-18）；窄螢幕排到點單下面。"""
+    return (f'<div class="slp">{postcard_html(email, esc, up)}<div class="slp-s">'
+            f'<p class="slp-k"><span class="zh">不想填單，直接寫信也可以</span><span class="en">Or just email me</span></p>'
+            f'<a class="slp-m" href="mailto:{esc(email)}">{esc(email).replace("@", "<wbr>@")}</a>'
+            f'<p class="slp-k slp-k2"><span class="zh">其他找得到我的地方</span><span class="en">Elsewhere</span></p>'
+            f'{link_cards("lk lk-col")}</div></div>')
+
+
 def shell(*, title, desc, body, depth=0, now=None, cases=(), cur=None, title_en=None, desc_en=None, ld=""):
     up = "../" * depth
     title_en = title_en or title
@@ -306,14 +315,17 @@ def shell(*, title, desc, body, depth=0, now=None, cases=(), cur=None, title_en=
       <ol class="menu-cases">{case_links}</ol>
     </div>
     <div class="menu-col menu-col-2">
-      <p class="menu-h"><span class="zh">頁面</span><span class="en">Pages</span></p>
+      <p class="menu-h"><span class="zh">其他頁面</span><span class="en">More pages</span></p>
       <ul class="menu-list">
-        <li><a href="{up}index.html#demos"><span class="zh">可以點開的作品</span><span class="en">Live demos</span></a></li>
-        <li><a href="{up}blog/"><span class="zh">分析筆記與文章</span><span class="en">Analysis and writing</span></a></li>
+        <li><a href="{up}marketing.html"><span class="zh">行銷、公關與社群</span><span class="en">Marketing, PR and social</span></a></li>
         <li><a href="{up}design.html"><span class="zh">設計與攝影</span><span class="en">Design and photography</span></a></li>
         <li><a href="{up}gallery.html"><span class="zh">單位與作品牆</span><span class="en">Gallery</span></a></li>
-        <li><a href="{up}marketing.html"><span class="zh">行銷、公關與社群</span><span class="en">Marketing, PR and social</span></a></li>
+        <li><a href="{up}blog/"><span class="zh">分析筆記與文章</span><span class="en">Analysis and writing</span></a></li>
+      </ul>
+      <p class="menu-h menu-h2"><span class="zh">首頁段落</span><span class="en">On the home page</span></p>
+      <ul class="menu-list">
         <li><a href="{up}index.html#about"><span class="zh">關於我</span><span class="en">About</span></a></li>
+        <li><a href="{up}index.html#demos"><span class="zh">可以點開的作品</span><span class="en">Live demos</span></a></li>
         <li><a href="{up}index.html#contact"><span class="zh">聯絡與履歷</span><span class="en">Contact and résumé</span></a></li>
       </ul>
     </div>
@@ -1987,6 +1999,13 @@ body{margin:0;background:var(--page);color:var(--ink);font:16px/1.85 var(--sans)
 .dm-go{display:flex;flex-wrap:wrap;gap:6px 22px;margin:0}.lk-s{grid-column:2;font-size:12.5px;color:var(--muted)}
 .lk-go{grid-row:1/span 2;grid-column:3;color:var(--gold-d);font-size:14px}
 .ct-lk{grid-column:1/-1;margin-top:8px}
+.slp{display:grid;grid-template-columns:minmax(0,540px) minmax(0,1fr);gap:28px 48px;align-items:start}
+.slp-s{padding-top:24px}
+.slp-k{margin:0 0 10px;font-size:13px;letter-spacing:.06em;color:var(--muted)}.slp-k2{margin-top:28px}
+.slp-m{display:inline-block;font-family:var(--serif);font-weight:900;font-size:clamp(19px,1.9vw,24px);color:var(--ink);text-decoration:none;border-bottom:2px solid var(--gold);overflow-wrap:anywhere}
+.slp-m:hover{color:var(--gold-d)}
+.lk.lk-col{grid-template-columns:1fr;max-width:380px}
+@media (max-width:860px){.slp{grid-template-columns:1fr}.slp-s{padding-top:0}.lk.lk-col{max-width:none}}
 .ct-hb{grid-column:1/-1}.ct-hb .ct-k2{margin-top:0}
 @media (min-width:821px){.ap2s{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 28px;align-items:start}}
 .foot-soc{display:flex;gap:14px;margin:0 0 10px}
@@ -2080,7 +2099,7 @@ a{color:inherit}
 .menu{position:fixed;inset:0;padding-top:49px;background:var(--page);z-index:17;overflow:auto}.menu-x{position:absolute;top:62px;right:max(20px,calc((100vw - 1100px)/2));background:none;border:1px solid var(--line);border-radius:999px;width:38px;height:38px;padding:0;font:inherit;font-size:20px;line-height:1;color:var(--ink-2);cursor:pointer}.menu-x:hover{border-color:var(--accent);color:var(--accent)}
 .menu-in{display:grid;grid-template-columns:1.3fr 1fr;gap:48px;padding-top:54px;padding-bottom:54px}
 .menu-h{font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);
-  margin:0 0 18px;font-weight:600}
+  margin:0 0 18px;font-weight:600}.menu-h2{margin-top:36px}
 .menu-cases{list-style:none;counter-reset:mc;margin:0;padding:0}
 .menu-cases li{border-top:1px solid var(--line)}
 .menu-cases a{display:block;padding:15px 0;text-decoration:none;font-family:var(--serif);
@@ -2711,7 +2730,7 @@ def gallery_block(d, up="", private=False, extra=""):
             f'<ul class="gl-tools">{"".join(f"<li><b>{n}</b><small><span class=\"zh\">{z}</span><span class=\"en\">{e}</span></small></li>" for n, z, e in GAL_TOOLS)}</ul>'
             f'{extra}'
             f'<div class="gl-end gl-mail"><p><span class="zh">想看哪一件的細節，或想聊聊，填這張點單寄給我。</span><span class="en">Want the detail behind any of these, or a chat? Send me this slip.</span></p>'
-            f'{postcard_html(d["contact"]["email"], esc, up)}</div>'
+            f'{slip_side(d["contact"]["email"], up)}</div>'
             f'<div class="gl-end">'
             f'<a class="fc-go zh" href="{up}{IMG_UP if not up else ""}{esc(d["resume"]["zh"])}" target="_blank" rel="noopener">看履歷 →</a>'
             f'<a class="fc-go en" href="{up}{IMG_UP if not up else ""}{esc(d["resume"]["en"])}" target="_blank" rel="noopener">Résumé →</a></div>')
@@ -2736,7 +2755,7 @@ def gallery_page(d, now, featured_all=()):
 
 def marketing_page(d, now, featured_all=()):
     import marketing as mk
-    b = f"<style>{HOME_CSS}{CASE_CSS}{mk.CSS}</style>" + mk.body(esc, d["contact"]["email"], IMG_UP, threads_block({k: v for k, v in json.loads(Path("C:/Users/user/Desktop/工作/9私/履歷/threads.json").read_text(encoding="utf-8")).items() if k != "lab"}, IMG_UP)) + f"<script>{HOME_JS}</script>"
+    b = f"<style>{HOME_CSS}{CASE_CSS}{mk.CSS}</style>" + mk.body(esc, d["contact"]["email"], IMG_UP, slip=slip_side(d["contact"]["email"]), extra=threads_block({k: v for k, v in json.loads(Path("C:/Users/user/Desktop/工作/9私/履歷/threads.json").read_text(encoding="utf-8")).items() if k != "lab"}, IMG_UP)) + f"<script>{HOME_JS}</script>"
     return shell(title="行銷、公關與社群作品｜傅聖嵐", title_en="Marketing, PR and social | Fu Sheng-Lan",
                  desc="傅聖嵐的社群小編、活動行銷與贊助提案、公關聯繫與成效報表作品，可接案。",
                  desc_en="Social media, event marketing and sponsorship, PR and reporting work by Fu Sheng-Lan (Celine Fu). Available for remote freelance work.",

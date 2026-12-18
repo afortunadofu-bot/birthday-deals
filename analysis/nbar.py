@@ -47,12 +47,16 @@ body:has(.nbar) .lang-sw, body:has(.nbar) header.top .theme, body:has(.nbar) hea
   zh.textContent = "中文";
   zh.href = inEn ? "../" + file : file; ee.href = inEn ? file : "en/" + file;
   (en ? ee : zh).classList.add("on");
-  var L = en ? ["Pages", "Home", "Selected cases", "Live demos", "Analysis and writing", "Design and photography", "Gallery", "Marketing, PR and social", "About", "Contact and résumé", "Analysis notes", "All notes"]
-             : ["頁面", "首頁", "精選案例", "可以點開的作品", "分析筆記與文章", "設計與攝影", "單位與作品牆", "行銷、公關與社群", "關於我", "聯絡與履歷", "分析筆記", "全部筆記"];
-  var H = [root + "index.html", root + "index.html#featured", root + "index.html#demos", root + "blog/", root + "design.html", root + "gallery.html", root + "marketing.html", root + "index.html#about", root + "index.html#contact"];
+  var L = en ? ["More pages", "Home", "Marketing, PR and social", "Design and photography", "Gallery", "Analysis and writing", "On the home page", "Selected cases", "About", "Live demos", "Contact and résumé", "Analysis notes", "All notes"]
+             : ["其他頁面", "首頁", "行銷、公關與社群", "設計與攝影", "單位與作品牆", "分析筆記與文章", "首頁段落", "精選案例", "關於我", "可以點開的作品", "聯絡與履歷", "分析筆記", "全部筆記"];
+  // 分兩組：獨立頁面、首頁裡的段落（她 2026-12-18：混在一起怪）
+  var H = [root + "index.html", root + "marketing.html", root + "design.html", root + "gallery.html", root + "blog/"],
+      H2 = [root + "index.html#featured", root + "index.html#about", root + "index.html#demos", root + "index.html#contact"];
   var m = document.querySelector(".nb-menu"), s = '<p class="nb-h">' + L[0] + '</p><ul>';
   for (var i = 0; i < H.length; i++) s += '<li><a href="' + H[i] + '">' + L[i + 1] + '</a></li>';
-  s += '</ul><p class="nb-h nb-h2">' + L[10] + '</p><ul><li><a href="' + (inEn ? "index.html" : "index.html") + '">' + L[11] + '</a></li></ul>';
+  s += '</ul><p class="nb-h nb-h2">' + L[6] + '</p><ul>';
+  for (var j = 0; j < H2.length; j++) s += '<li><a href="' + H2[j] + '">' + L[j + 7] + '</a></li>';
+  s += '</ul><p class="nb-h nb-h2">' + L[11] + '</p><ul><li><a href="' + (inEn ? "index.html" : "index.html") + '">' + L[12] + '</a></li></ul>';
   m.innerHTML = s;
   var bg = bar.querySelector(".nb-bg"), tog = bar.querySelector(".nb-tog");
   bg.setAttribute("aria-label", en ? "Menu" : "選單"); tog.setAttribute("aria-label", en ? "Light or dark" : "切換深淺色");
