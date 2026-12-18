@@ -2418,9 +2418,10 @@ def rs_flow():
 # 每段第一張放大，同一段裡直幅橫幅交錯，手機上滑起來不會連續好幾張長得一樣。
 PHOTO_CHAPTERS = [
     ("stage", "舞台", "Stage", ["ph44", "ph42", "ph13", "ph16", "ph09", "ph49", "ph03", "ph45", "ph47"]),
-    ("people", "人", "People", ["ph26", "ph21", "ph48", "ph19", "ph31", "ph07", "ph32", "ph43"]),
+    ("people", "人", "People", ["ph26", "ph71", "ph21", "ph70", "ph75", "ph48", "ph73", "ph19", "ph72", "ph74", "ph31", "ph07", "ph32", "ph43"]),
     ("light", "光", "Light", ["ph15", "ph27", "ph01", "ph40", "ph36"]),
-    ("sky", "天空", "Sky", ["ph05", "ph28", "ph08"]),
+    ("city", "城市", "City", ["ph62", "ph65", "ph63", "ph69", "ph66"]),
+    ("sky", "天空", "Sky", ["ph64", "ph05", "ph67", "ph68", "ph28", "ph08"]),
 ]
 PHOTO_BEST = ["ph44", "ph26", "ph15"]  # 首頁預覽三張：舞台、人、光各一
 
