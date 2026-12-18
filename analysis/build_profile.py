@@ -2418,7 +2418,7 @@ def rs_flow():
 # 每段第一張放大，同一段裡直幅橫幅交錯，手機上滑起來不會連續好幾張長得一樣。
 PHOTO_CHAPTERS = [
     ("stage", "舞台", "Stage", ["ph44", "ph42", "ph13", "ph16", "ph09", "ph49", "ph03", "ph45", "ph47"]),
-    ("people", "人", "People", ["ph26", "ph70", "ph21", "ph75", "ph48", "ph73", "ph19", "ph74", "ph31", "ph07", "ph32", "ph43"]),
+    ("people", "人", "People", ["ph26", "ph21", "ph75", "ph48", "ph73", "ph19", "ph74", "ph31", "ph07", "ph32", "ph43"]),
     ("light", "光", "Light", ["ph15", "ph27", "ph01", "ph40", "ph36"]),
     ("city", "城市", "City", ["ph62", "ph65", "ph63", "ph69", "ph66"]),
     ("sky", "天空", "Sky", ["ph64", "ph05", "ph67", "ph68", "ph28", "ph08"]),
@@ -2701,7 +2701,7 @@ def gallery_block(d, up="", private=False, extra=""):
                    f'<span class="c"><span class="zh">{esc(zh)}</span><span class="en">{esc(en)}</span></span></a>'
                    for im, zh, en, h in gallery_covers(d))
     return (f'<p class="gl-h"><span class="zh">做過事的單位 · {len(orgs)} · 點一下看我在那裡做什麼</span><span class="en">Where I have worked and taken part · {len(orgs)} · tap one to see what I did</span></p>'
-            f'{cloud}'
+            f'{cloud}'
 ''
             f'<p class="gl-h"><span class="zh">作品 · 點一張看那一件</span><span class="en">Work · tap one to open it</span></p>'
             f'{gallery_wall(d, up)}'
