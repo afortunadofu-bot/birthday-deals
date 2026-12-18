@@ -50,7 +50,7 @@ SHOTS = [("img/design/p05.jpg", "潛力新苗營粉專貼文", "Camp Facebook po
          ("img/demo/brand.jpg", "小數據所品牌頁", "Small Data Office brand page")]
 
 CSS = """
-.mk-st{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.12);border-radius:8px;overflow:hidden;margin:0 0 8px;animation:hxFade .9s .45s both}
+.mk-st{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.12);border-radius:8px;overflow:hidden;margin:0 0 8px;animation:hxFade .5s .2s both}
 .mk-st div{background:#1b1a14;padding:16px 16px 14px}
 .mk-st b{display:block;font:900 clamp(24px,3.2vw,34px)/1.05 var(--serif);color:var(--gold)}
 .mk-st small{display:block;margin-top:6px;font-size:12.5px;line-height:1.45;color:var(--dim)}

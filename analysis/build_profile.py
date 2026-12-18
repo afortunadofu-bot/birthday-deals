@@ -284,7 +284,7 @@ def shell(*, title, desc, body, depth=0, now=None, cases=(), cur=None, title_en=
 <style>{CSS}{FX_CSS}</style>
 <script>if(/[?&]embed=1/.test(location.search))document.documentElement.classList.add("emb")</script>
 <style>.emb .bar,.emb .foot,.emb .ld,.emb .prog,.emb .skip,.emb [class^="msc-"],.emb .pill-nav,.emb .fab,.emb .stp,.emb .stay{{display:none!important}}.emb body{{padding-top:0!important}}</style>
-<script>try{{if(!document.documentElement.classList.contains("emb")&&!sessionStorage.getItem("fsl-ld")&&!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("ld-on")}}catch(e){{}}</script>
+<!-- 載入畫面拿掉（2026-12-18）：靜態頁不需要等，HR 第一次進站會多等快一秒 -->
 {GA_SNIPPET if LIVE else ""}
 </head>
 <body>
@@ -1172,7 +1172,7 @@ def home(d, orgs, caps, featured, rest, now):
 var tw=document.createTreeWalker(w,NodeFilter.SHOW_TEXT),ns=[],x,k=0;while(x=tw.nextNode())ns.push(x);
 ns.forEach(function(t){{var f=document.createDocumentFragment();t.textContent.split("").forEach(function(c){{var s=document.createElement("span");s.className="hx-ch";s.style.setProperty("--d",k++);s.textContent=c;f.appendChild(s);}});t.parentNode.replaceChild(f,t);}});
 w.classList.add("hx-split");var R=document.documentElement,dragging=0;
-function go(){{w.classList.add("hx-go");setTimeout(function(){{var tip=document.querySelector(".hx-tip");if(tip)tip.classList.add("on");}},k*70+1400);
+function go(){{w.classList.add("hx-go");setTimeout(function(){{var tip=document.querySelector(".hx-tip");if(tip)tip.classList.add("on");}},k*35+900);
 setInterval(function(){{if(dragging||document.hidden||w.getBoundingClientRect().bottom<0)return;w.classList.remove("hx-wave");void w.offsetWidth;w.classList.add("hx-wave");}},6500);}}
 if(R.classList.contains("ld-on")){{var mo=new MutationObserver(function(){{if(!R.classList.contains("ld-on")||R.classList.contains("ld-done")){{mo.disconnect();go();}}}});mo.observe(R,{{attributes:true,attributeFilter:["class"]}});}}else go();
 var moved=0;w.addEventListener("pointerdown",function(e){{var c=e.target.closest(".hx-ch");if(!c)return;e.preventDefault();dragging=1;w.classList.remove("hx-wave");var sx=e.clientX,sy=e.clientY;c.classList.add("drag");
@@ -1196,7 +1196,7 @@ addEventListener("pointermove",mv);addEventListener("pointerup",up);}});}})();</
 .hx-tip.on{{opacity:.85;transform:none;animation:hxNudge 1.6s .6s ease-in-out 2}}
 @keyframes hxNudge{{50%{{transform:translateY(-4px)}}}}
 .hx-w.hx-go~.hx-c{{animation:hxFade .5s calc(var(--n,9)*35ms + .1s) both}}
-.hx-w.hx-go~.hx-c .hx-hl{{animation:hxSweep .7s calc(var(--n,9)*35ms + .5s) cubic-bezier(.6,0,.2,1) both}}</style>
+.hx-w.hx-go~.hx-c .hx-hl{{animation:hxSweep .55s calc(var(--n,9)*35ms + .25s) cubic-bezier(.6,0,.2,1) both}}</style>
       <h1 class="hx-c"><span class="zh">{hl_title(d, "zh")}</span><span class="en">{hl_title(d, "en")}</span></h1>
       <p class="hx-s">{bi(d["sub"])}</p>
       <script>(function(){{var a=document.getElementById("heroCt");if(!a)return;a.addEventListener("click",function(e){{
@@ -1215,7 +1215,7 @@ setTimeout(function(){{pc.scrollIntoView({{behavior:still?"auto":"smooth",block:
     <div class="hx-p" id="hxP"><img src="{IMG_UP}img/me-hero.jpg" alt="傅聖嵐" width="880" height="1100"></div>
     <p class="hx-s hx-s2" aria-hidden="true">{bi(d["sub"])}</p>
     <script>(function(){{var p=document.getElementById("hxP");if(!p)return;if(!("IntersectionObserver" in window)){{p.classList.add("in");return;}}
-new IntersectionObserver(function(es,o){{if(es[0].isIntersecting){{p.classList.add("in");o.disconnect();}}}},{{threshold:.25}}).observe(p);
+new IntersectionObserver(function(es,o){{if(es[0].isIntersecting){{p.classList.add("in");o.disconnect();}}}},{{threshold:.05}}).observe(p);
 p.addEventListener("click",function(){{p.classList.toggle("tap");}});}})();</script>
   </div>
 </section>
@@ -1684,7 +1684,7 @@ body:has(.hx,.cx) .prog{background:var(--gold)}
   margin:0 0 22px;max-width:17em;letter-spacing:0}
 .hx-hl{background:linear-gradient(var(--gold),var(--gold)) no-repeat 0 88%/100% .38em;color:inherit;
   -webkit-box-decoration-break:clone;box-decoration-break:clone;padding:0 .08em;
-  animation:hxSweep .8s .85s cubic-bezier(.6,0,.2,1) both}
+  animation:hxSweep .55s .35s cubic-bezier(.6,0,.2,1) both}
 @keyframes hxSweep{from{background-size:0 .38em}}
 .hx-s{color:var(--dim);font-size:15.5px;line-height:1.9;max-width:36em;margin:0;animation:hxFade .5s .2s both}
 @keyframes hxFade{from{opacity:0;transform:translateY(10px)}}
@@ -1699,13 +1699,13 @@ body:has(.hx,.cx) .prog{background:var(--gold)}
 .hx .btn.ghost:hover{border-color:var(--gold);color:var(--gold)}
 .hx-p{position:relative;justify-self:center;width:100%;max-width:400px}
 .hx-p::before{content:"";position:absolute;inset:9% -7% -7% 9%;background:var(--gold);
-  animation:hxWipeA .9s .25s cubic-bezier(.6,0,.2,1) both}
+  animation:hxWipeA .45s 0s cubic-bezier(.6,0,.2,1) both}
 .hx-p img{position:relative;display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;
-  animation:hxWipeB 1.05s .5s cubic-bezier(.6,0,.2,1) both}
+  animation:hxWipeB .55s .1s cubic-bezier(.6,0,.2,1) both}
 @keyframes hxWipeA{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0)}}
 /* 照片小動畫（她 2026-12-18）：進到畫面才開始刷進來；金框慢慢飄；滑鼠移上去或點一下會微微傾斜 */
 .hx-p:not(.in)::before,.hx-p:not(.in) img{animation-play-state:paused}
-.hx-p.in::before{animation:hxWipeA .9s .1s cubic-bezier(.6,0,.2,1) both,hxDrift 7s 1.2s ease-in-out infinite alternate}
+.hx-p.in::before{animation:hxWipeA .45s 0s cubic-bezier(.6,0,.2,1) both,hxDrift 7s .8s ease-in-out infinite alternate}
 @keyframes hxDrift{to{transform:translate(-8px,-6px)}}
 .hx-p img{transition:transform .5s cubic-bezier(.2,.9,.3,1.2)}.hx-p:hover img,.hx-p.tap img{transform:rotate(-1.6deg) translate(-4px,-4px)}
 @keyframes hxWipeB{from{clip-path:inset(100% 0 0 0)}to{clip-path:inset(0)}}
@@ -1749,7 +1749,7 @@ body:has(.hx,.cx) .prog{background:var(--gold)}
 .tl .tl-n{font-size:12px}.fab{display:none!important}.bw-scroll{overflow:auto!important;touch-action:pan-x pan-y}.bw-scroll img{width:180%!important;max-width:none}.bw-view iframe{width:143%!important;height:143%!important;transform:scale(.7)!important}section.dk{margin-top:40px!important;padding:52px 0 64px!important}#skills .skg{display:block!important;padding:10px 0!important}#skills .skg h3{margin:0 0 6px!important}#skills .skg .sks{-webkit-mask-image:none!important;mask-image:none!important;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;will-change:scroll-position;display:grid!important;grid-template-rows:auto auto;grid-auto-flow:column;grid-auto-columns:max-content;gap:6px!important;justify-content:start}#featured{margin-top:0!important;padding-top:36px!important}#featured>.bh{margin-bottom:18px}#featured .fc{padding:16px 18px!important;gap:12px!important;align-content:start!important}#featured .fc-img{height:150px;max-height:none;overflow:hidden}#featured .fc-img img{height:150px!important;max-height:none;width:100%;object-fit:cover;object-position:top center}#featured .fc-t h3{font-size:19px!important;line-height:1.35}#featured .fc-sk{display:none}#featured .fc-big{margin-bottom:6px}#featured .fc .kicker{margin-bottom:4px}.tl .tl-pj{flex-wrap:wrap;gap:5px}.tl .tl-pjk{flex-basis:100%;margin:0 0 1px}.tl .tl-pjc{font-size:11.5px;padding:2px 9px}
 #about .ab-lede{font-size:16px;line-height:1.75}.row-m .row-t{max-width:calc(100% - 26px)}.row-m .row-pg{margin-left:-10px;align-self:flex-start;padding-top:4px}}
 .swipe-h{display:none;justify-content:flex-end;align-items:center;gap:6px;margin:-4px 0 4px;font-size:12px;color:var(--muted)}
-.rv{opacity:0;transform:translateY(34px);transition:opacity .8s,transform .8s cubic-bezier(.2,.8,.2,1)}
+.rv{opacity:0;transform:translateY(16px);transition:opacity .45s,transform .45s cubic-bezier(.2,.8,.2,1)}
 .rv.in{opacity:1;transform:none}
 .fc{transition:transform .3s,box-shadow .3s,border-color .3s,opacity .8s}
 .fc.rv.in:hover{transform:translate(-5px,-5px);box-shadow:7px 7px 0 var(--ink);border-color:var(--ink)}
@@ -1795,15 +1795,15 @@ CASE_CSS = """
   animation:hxFade .7s both}
 .cx-k .kdot{color:#57524a}
 .cx-h{font-family:var(--serif);font-weight:900;font-size:clamp(30px,4.6vw,56px);line-height:1.28;
-  margin:0 0 22px;max-width:18em;color:var(--cream);animation:hxFade .9s .1s both}
-.cx-l{color:var(--dim);font-size:17.5px;line-height:1.85;max-width:38em;margin:0 0 40px;animation:hxFade .9s .3s both}
+  margin:0 0 22px;max-width:18em;color:var(--cream);animation:hxFade .5s .05s both}
+.cx-l{color:var(--dim);font-size:17.5px;line-height:1.85;max-width:38em;margin:0 0 40px;animation:hxFade .5s .12s both}
 .cx-big{display:flex;align-items:baseline;flex-wrap:wrap;gap:8px 20px;padding:26px 0 28px;
-  border-top:1px solid #34312a;border-bottom:1px solid #34312a;margin:0 0 30px;animation:hxFade .9s .45s both}
+  border-top:1px solid #34312a;border-bottom:1px solid #34312a;margin:0 0 30px;animation:hxFade .5s .18s both}
 .cx-v{font-family:"Archivo Black",sans-serif;font-size:clamp(46px,8vw,104px);line-height:.95;color:var(--gold);
   letter-spacing:-.01em;white-space:nowrap;font-variant-numeric:tabular-nums}
 .cx-v .nb-u{color:var(--gold)}
 .cx-bl{color:var(--dim);font-size:15px}
-.cx .skills{margin:0;animation:hxFade .9s .6s both}
+.cx .skills{margin:0;animation:hxFade .5s .24s both}
 .cx .skills-h{color:#8e887a}
 .cx .sk{color:var(--cream);border-color:#4a463d;background:none}
 .case{max-width:900px;padding-top:64px}
@@ -1904,7 +1904,7 @@ HOME_JS = """
     if (reduce || !(to > 0)) return;
     var t0 = performance.now();
     (function f(now){
-      var p = Math.min(1, (now - t0) / 1300), e = 1 - Math.pow(1 - p, 3);
+      var p = Math.min(1, (now - t0) / 900), e = 1 - Math.pow(1 - p, 3);
       el.textContent = (to * e).toLocaleString('en-US', {minimumFractionDigits: dp, maximumFractionDigits: dp});
       if (p < 1) requestAnimationFrame(f);
     })(t0);
@@ -1920,7 +1920,7 @@ HOME_JS = """
         e.target.querySelectorAll('[data-n]').forEach(count);
         io.unobserve(e.target);
       });
-    }, {threshold: .18});
+    }, {threshold: 0, rootMargin: "0px 0px -4% 0px"});
     els.forEach(function(el){ io.observe(el); });
   }
   var wraps = document.querySelectorAll('.tlw');
@@ -3229,7 +3229,7 @@ SCROLL_PULL = """<style>
 .sp-cue span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sp-cue i{font-style:normal;display:inline-block;animation:spB 1.4s ease-in-out infinite}
 @keyframes spB{50%{transform:translateY(4px)}}
-.sp-rv{opacity:0;transform:translateY(26px);transition:opacity .7s,transform .7s cubic-bezier(.2,.8,.2,1)}
+.sp-rv{opacity:0;transform:translateY(14px);transition:opacity .45s,transform .45s cubic-bezier(.2,.8,.2,1)}
 .sp-rv.in{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){.sp-cue i{animation:none}.sp-rv{opacity:1;transform:none;transition:none}}
 @media print{#spBar,.sp-cue{display:none}.sp-rv{opacity:1;transform:none}}
