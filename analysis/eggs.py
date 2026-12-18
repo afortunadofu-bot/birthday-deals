@@ -331,10 +331,14 @@ STAMP = r"""<style>
   if (bn) bn.addEventListener("click", function (e) { if (home) e.preventDefault(); bc++; clearTimeout(bt); bt = setTimeout(function () { bc = 0; }, 700);
     if (bc === 3) { e.preventDefault(); bc = 0; bn.classList.remove("egg-jump"); void bn.offsetWidth; bn.classList.add("egg-jump"); say("叫我嗎？我在這。", "You called? I'm here."); }
     else if (bc > 1) e.preventDefault(); });
-  // 5. 首頁大數字點一下：重新數一次
-  [].forEach.call(document.querySelectorAll(".nb-c"), function (c) { c.style.cursor = "pointer"; c.addEventListener("click", function () {
-    var v = c.querySelector(".nb-v"); if (!v || still) return; v.classList.remove("egg-roll"); void v.offsetWidth; v.classList.add("egg-roll");
-    say("數字是真的，再數幾次都一樣。", "The number is real. Count it again, same result."); }); });
+  // 5. 首頁大數字：點一下打開「這個數字厲害在哪」，再點或點別處就關（2026-12-18 取代原本的重數彩蛋）
+  var nbs = [].slice.call(document.querySelectorAll(".nb-has"));
+  function nbSet(c, o) { c.classList.toggle("open", o); c.setAttribute("aria-expanded", o); }
+  nbs.forEach(function (c) {
+    c.addEventListener("click", function () { var o = !c.classList.contains("open"); nbs.forEach(function (x) { nbSet(x, false); }); nbSet(c, o); });
+    c.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); c.click(); } else if (e.key === "Escape") nbSet(c, false); });
+  });
+  if (nbs.length) document.addEventListener("click", function (e) { if (e.target.closest && e.target.closest(".nb-has")) return; nbs.forEach(function (x) { nbSet(x, false); }); });
   // 6. 雙擊空白處：冒出一顆星星
   document.addEventListener("dblclick", function (e) { if (still || e.target.closest("a,button,input,textarea,img,.tr,.pt")) return;
     var s = document.createElement("span"); s.className = "egg-star"; s.textContent = ["★", "✦", "♪", "✿"][Math.floor(Math.random() * 4)];
@@ -352,11 +356,10 @@ STAMP = r"""<style>
     if (!row || h.querySelector(".sw-b")) return;
     function cur() { var mid = row.scrollLeft + row.clientWidth / 2, best = 0, bd = 1e9;
       [].forEach.call(row.children, function (c, i) { var d = Math.abs(c.offsetLeft + c.offsetWidth / 2 - mid); if (d < bd) { bd = d; best = i; } }); return best; }
-    var auto = 0;
+    var auto = 0, anim = 0;
     function to(i) { var c = row.children[i]; if (!c) return; var x1 = Math.max(0, Math.min(row.scrollWidth - row.clientWidth, c.offsetLeft + c.offsetWidth / 2 - row.clientWidth / 2)), x0 = row.scrollLeft, t0 = 0;
-      if (matchMedia("(prefers-reduced-motion: reduce)").matches) { row.scrollLeft = x1; return; }
-      row.style.scrollSnapType = "none"; auto = Date.now();
-      requestAnimationFrame(function f(t) { if (!t0) t0 = t; var k = Math.min(1, (t - t0) / 240), q = 1 - Math.pow(1 - k, 3); row.scrollLeft = x0 + (x1 - x0) * q;
+      row.style.scrollSnapType = "none"; auto = Date.now(); var me = ++anim;  // 同一時間只跑一段動畫，不然兩段會互搶
+      requestAnimationFrame(function f(t) { if (me !== anim) return; if (!t0) t0 = t; var k = Math.min(1, (t - t0) / 420), q = 1 - Math.pow(1 - k, 3); row.scrollLeft = x0 + (x1 - x0) * q;
         if (k < 1) requestAnimationFrame(f); else row.style.scrollSnapType = ""; }); }
     function step(d) { var n = row.children.length, i = cur() + d; to(i >= n ? 0 : Math.max(0, i)); }
     var a = document.createElement("button"), b = document.createElement("button");
@@ -376,17 +379,17 @@ STAMP = r"""<style>
     var touched = 0, seen = false, first = true;
     var finger = 0;
     ["touchstart", "pointerdown"].forEach(function (ev) { row.addEventListener(ev, function () { finger = Date.now(); }, { passive: true }); });
-    row.addEventListener("scroll", function () { var now = Date.now(); if (now - auto > 400 && now - finger < 2000) touched = now; }, { passive: true });
+    row.addEventListener("scroll", function () { var now = Date.now(); if (now - auto > 700 && now - finger < 2000) touched = now; }, { passive: true });
     ["wheel", "keydown"].forEach(function (ev) { row.addEventListener(ev, function () { touched = Date.now(); }, { passive: true }); });
     a.addEventListener("click", function () { touched = Date.now(); }); b.addEventListener("click", function () { touched = Date.now(); });
     if ("IntersectionObserver" in window) new IntersectionObserver(function (es) { var was = seen; seen = es[0].intersectionRatio > .3;
-      if (seen && !was && first) { first = false; setTimeout(tick, 900); } }, { threshold: [0, .3, .6, 1] }).observe(row);
+      if (seen && !was && first) { first = false; setTimeout(tick, 400); } }, { threshold: [0, .3, .6, 1] }).observe(row);
     function tick() {
-      if (!seen || document.hidden || Date.now() - touched < 8000 || document.querySelector("dialog[open]")) return;
+      if (!seen || document.hidden || Date.now() - auto < 900 || Date.now() - touched < 5000 || document.querySelector("dialog[open]")) return;
       if (getComputedStyle(row).overflowX === "visible" || row.scrollWidth <= row.clientWidth + 4) return;
       step(1);
     }
-    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) setInterval(tick, 2800);
+    setInterval(tick, 2600);  // 她 2026-12-18：左右滑的列一律預設自動循環
   });
   var q = document.getElementById("stayQ"), p = document.getElementById("stayP");
   if (q) q.addEventListener("click", function () { var o = q.getAttribute("aria-expanded") === "true"; q.setAttribute("aria-expanded", !o); p.hidden = o; });

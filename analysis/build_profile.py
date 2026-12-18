@@ -938,6 +938,10 @@ def archive_gate():
 def home(d, orgs, caps, featured, rest, now):
     def num_cell(h):
         v = f'<span class="nb-v">{num_bi(h, "value")}</span>'
+        if h.get("why"):  # 2026-12-18 她要：點一下或滑鼠移上去，說這個數字厲害在哪
+            w = f'<span class="nb-why" role="tooltip">{bi(h["why"])}</span><span class="nb-i" aria-hidden="true">?</span>'
+            return (f'<div class="nb-c nb-has" tabindex="0" role="button" aria-expanded="false">'
+                    f'{v}{bi(h, cls="nb-l")}{bi(h["note"], cls="nb-n")}{w}</div>')
         return f'<div class="nb-c">{v}{bi(h, cls="nb-l")}{bi(h["note"], cls="nb-n")}</div>'
     nums = "".join(num_cell(h) for h in d["headline"])
     marquee = "".join(f'<span>{esc(t(c, "en").upper())}</span>' for c in d["caps"]) * 2
@@ -1715,6 +1719,16 @@ body:has(.hx,.cx) .prog{background:var(--gold)}
 .nb-u{font-family:var(--serif);font-weight:900;font-size:.46em;margin-left:.18em;letter-spacing:0}
 .nb-l{display:block;font-weight:700;font-size:14px;margin-top:12px}
 .nb-n{display:block;color:var(--muted);font-size:12.5px;margin-top:4px;line-height:1.6}
+.nb-has{position:relative;cursor:pointer;outline:0}
+.nb-i{position:absolute;top:22px;right:14px;width:18px;height:18px;border-radius:50%;border:1px solid var(--line);color:var(--muted);font:700 10.5px/16px var(--sans,sans-serif);text-align:center;transition:.2s}
+.nb-has:hover .nb-i,.nb-has.open .nb-i,.nb-has:focus-visible .nb-i{background:var(--gold,#e0ad3a);border-color:var(--gold,#e0ad3a);color:#15140f}
+.nb-why{position:absolute;z-index:30;top:calc(100% - 6px);left:0;width:min(310px,86vw);padding:14px 16px;border-radius:10px;background:var(--ink,#15140f);color:var(--paper,#faf8f3);
+  font-size:13px;line-height:1.7;box-shadow:0 12px 30px rgba(0,0,0,.18);opacity:0;visibility:hidden;transform:translateY(6px);transition:opacity .18s,transform .18s,visibility .18s;pointer-events:none}
+.nb-has:last-child .nb-why{left:auto;right:0}
+.nb-has.open .nb-why,.nb-has:focus-visible .nb-why{opacity:1;visibility:visible;transform:none}
+@media (hover:hover){.nb-has:hover .nb-why{opacity:1;visibility:visible;transform:none}}
+:root[data-theme="dark"] .nb-why{background:#f3efe6;color:#15140f}
+@media (max-width:760px){.nb-has .nb-why{left:0;right:auto}.nb-has:nth-child(even) .nb-why{left:auto;right:0}.nb-i{top:18px;right:8px}}
 @media (max-width:760px){.nb{grid-template-columns:1fr 1fr}.nb-c{border-right:0;border-bottom:1px solid var(--line);padding:22px 12px 18px 0}
   .nb-c+.nb-c{padding-left:0}.nb-c:nth-child(even){padding-left:16px;border-left:1px solid var(--line)}}
 /* 手機：長的卡片區改成左右滑，首頁不用滑那麼久 */
