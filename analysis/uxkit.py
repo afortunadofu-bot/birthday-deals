@@ -85,7 +85,7 @@ def flow_html():
            f'<span><i class="fl-d fl-main"></i>{z("主要路徑", "Main path")}</span>'
            f'<span><i class="fl-d fl-alt"></i>{z("分岔", "Branch")}</span>'
            f'<span><i class="fl-d fl-dec"></i>{z("使用者選擇", "Choice")}</span>'
-           f'<span><i class="fl-d fl-stuck"></i>{z("可能卡住", "Drop-off risk")}</span></div><ol class="fl">']
+           f'<span><i class="fl-d fl-stuck"></i>{z("可能卡住", "Drop-off risk")}</span></div><div class="fl-wrap"><ol class="fl">']
     for i, (tz, te, dz, de, br) in enumerate(FLOW):
         last = " fl-end" if i == len(FLOW) - 1 else ""
         bs = "".join(f'<li class="fl-b fl-{k}"><em>{z(*kinds[k])}</em><b>{z(az, ae)}</b><span>{z(bz, be)}</span></li>'
@@ -360,28 +360,45 @@ CSS = """
 .ux-h4{font-size:11.5px;letter-spacing:.08em;color:#4A6373;margin:0 0 10px;font-weight:700}
 .rs-mark{display:inline-block;flex:none;vertical-align:middle}
 .rs-tg{display:inline-block;font:700 11px/1.5 var(--sans);padding:1px 7px;border-radius:5px;white-space:nowrap}
-/* flow */
-.fl-lg{display:flex;flex-wrap:wrap;gap:6px 14px;margin:0 0 14px;font-size:12px;color:#64748B}
-.fl-lg span{display:inline-flex;align-items:center;gap:6px}
-.fl-d{width:12px;height:12px;border-radius:4px;display:inline-block}
-.fl-main{background:#3E4A54}.fl-alt{background:#fff;border:1.5px dashed #94A3B8}.fl-dec{background:#F8EEDB;border:1px solid #D3A45E}.fl-stuck{background:#F4E3E1;border:1px solid #C08A85}
-.fl{list-style:none;margin:0;padding:0;counter-reset:f}
-.fl-s{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:10px 26px;padding:0 0 22px}
-.fl-s:not(.fl-end)::before{content:"";position:absolute;left:19px;top:40px;bottom:2px;width:2px;background:#CBD5E1}
-.fl-s:not(.fl-end)::after{content:"";position:absolute;left:14px;bottom:0;border:6px solid transparent;border-top:7px solid #CBD5E1}
-.fl-c{display:flex;gap:12px;align-items:flex-start;background:#fff;border:1px solid #E4E8ED;border-radius:12px;padding:12px 14px 12px 8px;position:relative;z-index:1}
-.fl-n{flex:none;width:24px;height:24px;border-radius:50%;background:#3E4A54;color:#fff;font:800 12px/24px var(--sans);text-align:center;font-style:normal}
-.fl-end .fl-n{background:#3B82F6}
-.fl-c b{font-size:15px;display:block;margin:1px 0 3px;color:#0F172A}
-.fl-c p{margin:0;font-size:13px;line-height:1.6;color:#64748B}
-.fl-bs{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;align-self:center}
-.fl-b{position:relative;border-radius:10px;padding:9px 12px 9px 12px;font-size:12.5px;line-height:1.55;color:#475569;display:grid;grid-template-columns:auto 1fr;gap:0 8px;align-items:baseline}
-.fl-b em{grid-row:1/span 2;font:700 10px/1 var(--sans);font-style:normal;padding:4px 6px;border-radius:4px;letter-spacing:.04em}
-.fl-b b{color:#0F172A;font-size:13px}
-.fl-b::before{content:"";position:absolute;left:-22px;top:50%;width:18px;border-top:1.5px dashed #94A3B8}
-.fl-alt{}.fl-b.fl-alt{background:#fff;border:1.5px dashed #CBD5E1}.fl-b.fl-alt em{background:#EEF2F6;color:#4A6373}
-.fl-b.fl-dec{background:#FBF5E8;border:1px solid #EAD7AE}.fl-b.fl-dec em{background:#F8EEDB;color:#8A6418}
-.fl-b.fl-stuck{background:#FBF0EE;border:1px solid #E7C7C2}.fl-b.fl-stuck em{background:#F4E3E1;color:#9A554F}
+/* flow：2026-12-18 她說原本的圖不夠好看，改成真的流程圖：主線一排深色節點用箭頭連，分岔掛在節點下面 */
+.fl-lg{display:flex;flex-wrap:wrap;gap:8px 18px;margin:0 0 18px;font-size:12px;color:#475569}
+.fl-lg span{display:inline-flex;align-items:center;gap:7px}
+.fl-d{width:14px;height:14px;border-radius:4px;display:inline-block}
+.fl-d.fl-main{background:#1E2A3A}.fl-d.fl-alt{background:#fff;border:1.5px dashed #94A3B8}.fl-d.fl-dec{background:#FEF3C7;border:1.5px solid #F59E0B;transform:rotate(45deg) scale(.8);border-radius:2px}.fl-d.fl-stuck{background:#FFE4E6;border:1.5px solid #E11D48}
+.fl-wrap{container-type:inline-size}
+.fl{list-style:none;margin:0;padding:4px 0 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:34px 24px;align-items:start}
+.fl-s:nth-child(3n)::after,.fl-s:nth-child(3n)::before{display:none}
+.fl-s{position:relative;display:flex;flex-direction:column;min-width:0}
+.fl-c{position:relative;z-index:1;background:#1E2A3A;color:#fff;border-radius:14px;padding:14px 14px 16px;min-height:178px;box-shadow:0 8px 18px rgba(15,23,42,.14)}
+.fl-s:first-child .fl-c{border-radius:14px 14px 14px 30px}
+.fl-end .fl-c{background:#2563EB;border-radius:14px 30px 14px 14px}
+.fl-n{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:#fff;color:#1E2A3A;font:800 12px/1 var(--sans);font-style:normal}
+.fl-end .fl-n{color:#2563EB}
+.fl-c b{display:block;font-size:15px;line-height:1.35;margin:10px 0 6px;color:#fff}
+.fl-c p{margin:0;font-size:12.5px;line-height:1.65;color:#C3CEDC}
+.fl-end .fl-c p{color:#DBE6FF}
+.fl-s:not(.fl-end)::after{content:"";position:absolute;z-index:2;top:88px;right:-19px;width:13px;height:2.5px;background:#1E2A3A;border-radius:2px}
+.fl-s:not(.fl-end)::before{content:"";position:absolute;z-index:2;top:83.5px;right:-24px;border:6px solid transparent;border-left:8px solid #1E2A3A;border-right:0}
+.fl-bs{list-style:none;margin:22px 0 0;padding:0;position:relative;display:flex;flex-direction:column;gap:10px}
+.fl-bs::before{content:"";position:absolute;left:50%;top:-22px;height:22px;border-left:2px dashed #94A3B8}
+.fl-b{position:relative;border-radius:11px;padding:10px 11px 11px;font-size:12px;line-height:1.6;color:#475569;background:#fff;border:1.5px dashed #CBD5E1}
+.fl-b em{display:inline-flex;align-items:center;gap:4px;font:800 10.5px/1 var(--sans);font-style:normal;letter-spacing:.04em;padding:4px 7px;border-radius:999px;margin-bottom:7px;background:#EEF2F6;color:#334155}
+.fl-b b{display:block;color:#0F172A;font-size:13px;margin-bottom:2px}
+.fl-b.fl-alt em::before{content:"↳"}
+.fl-b.fl-dec{background:#FFFBEB;border:1.5px solid #FCD34D}.fl-b.fl-dec em{background:#FEF3C7;color:#92400E}.fl-b.fl-dec em::before{content:"◆";font-size:9px}
+.fl-b.fl-stuck{background:#FFF1F2;border:1.5px solid #FDA4AF;box-shadow:0 0 0 4px rgba(225,29,72,.06)}.fl-b.fl-stuck em{background:#E11D48;color:#fff}.fl-b.fl-stuck em::before{content:"!";font-size:11px}
+@container (min-width:1060px){.fl{grid-template-columns:repeat(6,minmax(0,1fr));gap:0 24px}.fl-s:nth-child(3n):not(.fl-end)::after,.fl-s:nth-child(3n):not(.fl-end)::before{display:block}}
+@container (max-width:599px){
+  .fl{display:block}
+  .fl-s{padding:0 0 30px}
+  .fl-c{min-height:0;padding:13px 14px 14px}
+  .fl-c b{margin:8px 0 4px}
+  .fl-s:not(.fl-end)::after{display:block;top:auto;bottom:9px;right:auto;left:calc(50% - 1px);width:2.5px;height:16px}
+  .fl-s:not(.fl-end)::before{display:block;top:auto;bottom:2px;right:auto;left:calc(50% - 6px);border:6px solid transparent;border-top:8px solid #1E2A3A;border-bottom:0}
+  .fl-bs{margin:14px 0 0 22px}
+  .fl-bs::before{left:-12px;top:-14px;height:calc(100% + 6px)}
+  .fl-b::after{content:"";position:absolute;left:-13px;top:18px;width:11px;border-top:2px dashed #94A3B8}
+}
 /* wireframe */
 .ux-wfs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
 .ux-wf{margin:0}.ux-wf svg{width:100%;height:auto;display:block;filter:drop-shadow(0 6px 14px rgba(15,23,42,.08))}
@@ -496,10 +513,6 @@ CSS = """
 @media (max-width:820px){
   .ux-p{padding:14px;border-radius:14px}
   .ux-tabs{margin-left:-2px;margin-right:-2px}
-  .fl-s{grid-template-columns:1fr;gap:8px;padding-bottom:20px}
-  .fl-bs{padding-left:34px;align-self:stretch}
-  .fl-b::before{left:-16px;width:12px}
-  .fl-s:not(.fl-end)::before{bottom:2px}
   .ux-wfs,.ux-mk{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
   .ds,.pt,.sp{grid-template-columns:1fr}
   .ds>div{padding:14px}

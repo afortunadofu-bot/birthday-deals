@@ -2438,18 +2438,18 @@ def dp_tabs(cur):
 
 # 單位與作品牆：做過事的單位（文字牌，不放別人的 logo 檔）＋作品封面（不裁切，照原比例排）
 GAL_ORGS = [  # (中文, 英文, 關係中文, 關係英文)
-    ("集星資通", "JustXtar", "工作", "Work"), ("AirQuant", "AirQuant", "工作 · 量化交易新創", "Work · Quant-trading start-up"),
-    ("燦通國際資產管理", "CrypToDAM", "實習 · Web3 與數位資產投資", "Internship · Web3 and digital-asset investing"), ("小數據所", "Small Data Office", "自己的品牌", "My studio"),
+    ("集星資通", "JustXtar", "工作 · 業務專案經理，同時管 20 多件案子", "Work · Sales project manager, 20+ projects at once"), ("AirQuant", "AirQuant", "工作 · 量化交易新創", "Work · Quant-trading start-up"),
+    ("燦通國際資產管理", "CrypToDAM", "實習 · Web3 與數位資產投資", "Internship · Web3 and digital-asset investing"), ("小數據所", "Small Data Office", "自己的品牌 · 壽星日和自己做的 app", "My studio · Birthday Deals and my own apps"),
     ("台灣電力公司", "Taipower", "客戶 · 停車場系統送審", "Client · parking-system submittal"),
     ("桃園市政府", "Taoyuan City Government", "客戶 · 公共工程送審", "Client · public-works submittals"),
     ("台灣水泥", "Taiwan Cement", "客戶", "Client"),
     ("伊甸基金會", "Eden Social Welfare Foundation", "客戶", "Client"),
     ("COMPUTEX 台北國際電腦展", "COMPUTEX Taipei", "智慧廁所展出專案", "Smart-restroom showcase"),
-    ("國立清華大學", "National Tsing Hua University", "經濟學系", "B.A. Economics"),
+    ("國立清華大學", "National Tsing Hua University", "經濟學系 · 2021–2025", "B.A. Economics · 2021–2025"),
     ("梅竹工作會", "NTHU Meichu Games Committee", "活動策畫 · 行銷長", "Event planning · Head of marketing"),
     ("清大科技管理學院", "NTHU College of Technology Management", "150 人營隊副召集人", "Deputy lead, 150-camper camp"),
     ("清大人文社會學院", "NTHU College of Humanities and Social Sciences", "公演公關長", "Head of PR, annual production"),
-    ("新竹市政府勞工局", "Hsinchu City Labor Affairs Dept.", "專案", "Project"),
+    ("新竹市政府勞工局", "Hsinchu City Labor Affairs Dept.", "高齡者職缺媒合平台", "Job-matching platform for older workers"),
     ("新竹市政府", "Hsinchu City Government", "黑客松題目", "Hackathon brief"),
     ("玉山銀行", "E.SUN Bank", "校園競賽", "Campus competition"),
     ("永豐金控", "SinoPac Holdings", "校園競賽", "Campus competition"),
@@ -2530,20 +2530,28 @@ GAL_CSS = """
 .gl-end{margin:64px 0 24px;padding:28px 0 0;border-top:2px solid var(--ink);display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center}
 .gl-end>p{flex:1 1 100%;margin:0;font-family:var(--serif);font-weight:900;font-size:clamp(20px,3vw,26px);line-height:1.4}
 .gl-cloud{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin:0 0 40px}
-.gl-cloud a{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 6px 10px;border:1px solid var(--line);border-radius:6px;text-decoration:none;color:inherit;
+.gl-cloud .gl-c{position:relative;font:inherit;background:transparent;cursor:pointer;width:100%;display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 6px 10px;border:1px solid var(--line);border-radius:6px;text-decoration:none;color:inherit;
   min-width:0;transition:border-color .2s,transform .2s}
-.gl-cloud a:hover{border-color:var(--gold);transform:translateY(-2px)}
+.gl-cloud .gl-c:hover,.gl-cloud .gl-c.open{border-color:var(--gold);transform:translateY(-2px)}
+.gl-tip{position:absolute;z-index:40;left:50%;top:calc(100% + 8px);width:max-content;max-width:230px;padding:11px 14px;border-radius:9px;background:var(--ink,#15140f);color:var(--paper,#faf8f3);
+  text-align:left;font-size:12.5px;line-height:1.6;box-shadow:0 10px 26px rgba(0,0,0,.2);opacity:0;visibility:hidden;pointer-events:none;
+  transform:translate(calc(-50% + var(--dx,0px)),6px);transition:opacity .16s,transform .16s,visibility .16s}
+.gl-tip b{display:block;font-size:13.5px;margin-bottom:2px;color:var(--gold,#e0ad3a)}
+.gl-c.open .gl-tip,.gl-c:focus-visible .gl-tip{opacity:1;visibility:visible;transform:translate(calc(-50% + var(--dx,0px)),0)}
+@media (hover:hover){.gl-c:hover .gl-tip{opacity:1;visibility:visible;transform:translate(calc(-50% + var(--dx,0px)),0)}}
+:root[data-theme="dark"] .gl-tip{background:#f3efe6;color:#15140f}:root[data-theme="dark"] .gl-tip b{color:#9a6b00}
+.gl-cloud.in .gl-c.open,.gl-cloud.in .gl-c:hover{z-index:41}
 .gl-cloud .gl-lg{height:44px;margin:0}.gl-cloud .gl-lg img{max-height:44px;max-width:80px}
 .gl-cloud .gl-mono i{width:44px;height:44px;font-size:20px}
-.gl-cloud a>span:not(.gl-lg){font-size:11.5px;line-height:1.3;text-align:center;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink-2)}
-.gl-cloud.wait a{opacity:0;transform:translateY(10px) scale(.85)}
-.gl-cloud.in a{opacity:1;transform:none;transition:opacity .45s calc(var(--i)*45ms),transform .55s cubic-bezier(.3,1.5,.5,1) calc(var(--i)*45ms),border-color .2s}
+.gl-cloud .gl-c>span:not(.gl-lg):not(.gl-tip){font-size:11.5px;line-height:1.3;text-align:center;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink-2)}
+.gl-cloud.wait .gl-c{opacity:0;transform:translateY(10px) scale(.85)}
+.gl-cloud.in .gl-c{opacity:1;transform:none;transition:opacity .45s calc(var(--i)*45ms),transform .55s cubic-bezier(.3,1.5,.5,1) calc(var(--i)*45ms),border-color .2s}
 .gl-dt{margin-top:8px}
 .gl-orgs li{scroll-margin-top:90px}.gl-orgs li:target{background:rgba(224,173,58,.1)}
 @media (max-width:620px){
   .gl-cloud{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
-  .gl-cloud a{padding:9px 3px 7px;gap:4px}.gl-cloud .gl-lg{height:34px}.gl-cloud .gl-lg img{max-height:34px;max-width:58px}
-  .gl-cloud .gl-mono i{width:34px;height:34px;font-size:16px}.gl-cloud a>span:not(.gl-lg){font-size:10px}
+  .gl-cloud .gl-c{padding:9px 3px 7px;gap:4px}.gl-cloud .gl-lg{height:34px}.gl-cloud .gl-lg img{max-height:34px;max-width:58px}
+  .gl-cloud .gl-mono i{width:34px;height:34px;font-size:16px}.gl-cloud .gl-c>span:not(.gl-lg):not(.gl-tip){font-size:10px}
   .gl-orgs{grid-template-columns:1fr 1fr}
   .gl-orgs li{padding:16px 12px 14px;min-height:0}.gl-lg{height:40px;margin-bottom:10px}.gl-lg img{max-height:40px;max-width:100px}
   .gl-mono i{width:40px;height:40px;font-size:18px}.gl-orgs b{font-size:15px}.gl-orgs b .en{font-size:14px}.gl-orgs small{font-size:11px;letter-spacing:.04em}
@@ -2552,23 +2560,30 @@ GAL_CSS = """
 
 
 def org_cloud(up="", private=False, inner=False):
-    """一眼看完全部單位：小格子依序冒出來，點一格跳到單位牆那一家的細節（在收起來的區塊裡就先打開）。"""
+    """一眼看完全部單位：小格子依序冒出來。點一格（電腦滑鼠移上去）跳出小卡說在那裡做了什麼。
+    她 2026-12-18：原本下面還有一份「每一家做了什麼」清單，跟這裡重複，改成只留這面牆、細節放小卡。"""
     orgs = GAL_ORGS + (GAL_ORGS_PRIVATE if private else [])
     pre = up + (IMG_UP if not up else "")
     def logo(zh):
         f = GAL_LOGO.get(zh)
         return (f'<span class="gl-lg"><img src="{pre}img/logo/{f}" alt="" loading="lazy"></span>' if f
                 else f'<span class="gl-lg gl-mono" aria-hidden="true"><i>{esc(zh[0])}</i></span>')
-    cells = "".join(f'<a href="#glo-{k}" style="--i:{k}" title="{esc(zh)}">{logo(zh)}<span class="zh">{esc(zh)}</span><span class="en">{esc(en)}</span></a>'
+    cells = "".join(f'<button type="button" class="gl-c" style="--i:{k}" aria-expanded="false">{logo(zh)}<span class="zh">{esc(zh)}</span><span class="en">{esc(en)}</span>'
+                    f'<span class="gl-tip" role="tooltip"><b><span class="zh">{esc(zh)}</span><span class="en">{esc(en)}</span></b>'
+                    f'<span class="zh">{esc(rz)}</span><span class="en">{esc(re_)}</span></span></button>'
                     for k, (zh, en, rz, re_) in enumerate(orgs))
     cid = "glCloud" if inner else "glCloudTop"
     return (f'<div class="gl-cloud" id="{cid}">{cells}</div>'
             '<script>(function(){var c=document.getElementById("' + cid + '");if(!c)return;'
-            'c.addEventListener("click",function(e){var a=e.target.closest("a");if(!a)return;var t=document.querySelector(a.getAttribute("href"));'
-            'if(!t)return;var d=t.closest("details");if(d&&!d.open){d.open=true;}e.preventDefault();t.scrollIntoView({behavior:"smooth",block:"center"});history.replaceState(null,"",a.getAttribute("href"));});'
+            'function place(b){var t=b.querySelector(".gl-tip");t.style.setProperty("--dx","0px");var r=t.getBoundingClientRect(),m=12,dx=0;'
+            'if(r.left<m)dx=m-r.left;else if(r.right>innerWidth-m)dx=innerWidth-m-r.right;t.style.setProperty("--dx",dx+"px");}'
+            'function shut(x){[].forEach.call(c.querySelectorAll(".gl-c.open"),function(b){if(b!==x){b.classList.remove("open");b.setAttribute("aria-expanded","false");}});}'
+            'c.addEventListener("click",function(e){var b=e.target.closest(".gl-c");if(!b)return;shut(b);var o=!b.classList.contains("open");b.classList.toggle("open",o);b.setAttribute("aria-expanded",o);if(o)place(b);});'
+            'c.addEventListener("mouseover",function(e){var b=e.target.closest(".gl-c");if(b)place(b);});'
+            'document.addEventListener("click",function(e){if(!e.target.closest||!e.target.closest(".gl-c"))shut(null);});'
+            'document.addEventListener("keydown",function(e){if(e.key==="Escape")shut(null);});'
             'if(!("IntersectionObserver" in window)||matchMedia("(prefers-reduced-motion: reduce)").matches){c.classList.add("in");return;}'
             'c.classList.add("wait");new IntersectionObserver(function(es,o){es.forEach(function(e){if(e.isIntersecting){c.classList.add("in");o.disconnect();}});},{threshold:.15}).observe(c);})();</script>')
-
 
 def gallery_block(d, up="", private=False, extra=""):
     orgs = GAL_ORGS + (GAL_ORGS_PRIVATE if private else [])
@@ -2585,10 +2600,8 @@ def gallery_block(d, up="", private=False, extra=""):
     figs = "".join(f'<a href="{href(h)}"><img src="{up}{IMG_UP if not up else ""}{esc(im)}" alt="{esc(zh)}" loading="lazy">'
                    f'<span class="c"><span class="zh">{esc(zh)}</span><span class="en">{esc(en)}</span></span></a>'
                    for im, zh, en, h in gallery_covers(d))
-    return (f'<p class="gl-h"><span class="zh">做過事的單位 · {len(orgs)}</span><span class="en">Where I have worked and taken part · {len(orgs)}</span></p>'
-            f'{cloud}'
-            f'<p class="gl-h gl-dt"><span class="zh">每一家做了什麼</span><span class="en">What I did at each</span></p>'
-            f'<ul class="gl-orgs">{lis}</ul>'
+    return (f'<p class="gl-h"><span class="zh">做過事的單位 · {len(orgs)} · 點一下看我在那裡做什麼</span><span class="en">Where I have worked and taken part · {len(orgs)} · tap one to see what I did</span></p>'
+            f'{cloud}'
 ''
             f'<p class="gl-h"><span class="zh">作品 · 點圖看那一件</span><span class="en">Work · tap to open</span></p>'
             f'<div class="gl-wall">{figs}</div>'
