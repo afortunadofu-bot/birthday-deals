@@ -2423,7 +2423,7 @@ PHOTO_CHAPTERS = [
     ("city", "城市", "City", ["ph62", "ph65", "ph63", "ph69", "ph66"]),
     ("sky", "天空", "Sky", ["ph64", "ph05", "ph67", "ph68", "ph28", "ph08"]),
 ]
-PHOTO_BEST = ["ph44", "ph26", "ph15"]  # 首頁預覽三張：舞台、人、光各一
+PHOTO_BEST = ["ph42", "ph26", "ph15"]  # 首頁預覽三張：舞台、人、光各一；韓舞社成發不放外面（她 2026-12-18），舞台換九陽風音樂節
 
 
 def dp_tabs(cur):
@@ -2608,9 +2608,9 @@ GAL_CSS = """
   .gl-mono i{width:40px;height:40px;font-size:18px}.gl-orgs b{font-size:15px}.gl-orgs b .en{font-size:14px}.gl-orgs small{font-size:11px;letter-spacing:.04em}
 }
 .gl-mq{margin:0 0 44px;--gap:14px}
-.gl-row{overflow-x:auto;overflow-y:hidden;scrollbar-width:none;cursor:grab;padding:6px 0;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+.gl-row{overflow:hidden;touch-action:pan-y;cursor:grab;user-select:none;padding:6px 0;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
 .gl-row::-webkit-scrollbar{display:none}.gl-row.drag{cursor:grabbing}.gl-row.drag .gl-c{pointer-events:none}
-.gl-trk{display:flex;gap:var(--gap);width:max-content}
+.gl-trk{display:flex;gap:var(--gap);width:max-content;will-change:transform}
 .gl-mq .gl-c{flex:none;width:180px;height:132px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:14px 12px;
   font:inherit;color:inherit;background:var(--paper,#fff);border:1px solid var(--line);border-radius:10px;cursor:pointer;transition:border-color .2s,transform .2s,box-shadow .2s}
 .gl-mq .gl-c:hover,.gl-mq .gl-c.on{border-color:var(--gold);transform:translateY(-3px);box-shadow:0 8px 20px rgba(0,0,0,.08)}
@@ -2670,18 +2670,21 @@ def org_cloud(up="", private=False, inner=False):
             'if(matchMedia("(hover:hover)").matches)c.addEventListener("mouseover",function(e){var b=e.target.closest(".gl-c");if(b)show(b);});'
             'c.addEventListener("focusin",function(e){var b=e.target.closest(".gl-c");if(b)show(b);});'
             'document.addEventListener("click",function(e){if(!c.contains(e.target))c.classList.remove("hold");});'
-            # 三排各自可以左右滑（手機用手指、電腦用滑鼠拖）；沒人碰的時候自己慢慢跑，跑到一半接回開頭，看起來不會斷
+            # 三排各自可以左右滑（手指、滑鼠拖、觸控板橫滑）；沒人碰時自己跑。用 transform 移動，小數像素也順，不再用 scrollLeft（會被捨入成整數，慢速時一格停一格走，她 2026-12-18 說會卡）
             'var rows=[].slice.call(c.querySelectorAll(".gl-row")),still=matchMedia("(prefers-reduced-motion: reduce)").matches,until=0,hov=false;'
             'c.addEventListener("mouseenter",function(){hov=true;});c.addEventListener("mouseleave",function(){hov=false;});'
-            'function rest(){until=Date.now()+2500;}'
-            'rows.forEach(function(r,i){var half=function(){return r.scrollWidth/2;};if(r.classList.contains("rev"))r.scrollLeft=half();r._x=r.scrollLeft;'
-            'r.addEventListener("touchstart",rest,{passive:true});r.addEventListener("touchend",rest,{passive:true});r.addEventListener("wheel",rest,{passive:true});'
-            'var dn=null;r.addEventListener("pointerdown",function(e){if(e.pointerType!=="mouse")return;dn={x:e.clientX,l:r.scrollLeft,m:false};});'
-            'window.addEventListener("pointermove",function(e){if(!dn)return;var d=e.clientX-dn.x;if(Math.abs(d)>4){dn.m=true;r.classList.add("drag");}r.scrollLeft=dn.l-d;r._x=r.scrollLeft;rest();});'
-            'window.addEventListener("pointerup",function(){if(dn&&dn.m){r.addEventListener("click",function k(ev){ev.stopPropagation();ev.preventDefault();r.removeEventListener("click",k,true);},true);}dn=null;r.classList.remove("drag");});'
-            'r.addEventListener("scroll",function(){if(!(Date.now()<until||hov||dn))return;var h=half();if(r.scrollLeft>=h)r.scrollLeft-=h;else if(r.scrollLeft<=0)r.scrollLeft+=h;r._x=r.scrollLeft;},{passive:true});r._h=half;});'
+            'function rest(){until=Date.now()+2000;}'
+            'function per(r){var k=r.t.children,n=k.length/2;return still?Math.max(0,r.t.scrollWidth-r.clientWidth):k[n].offsetLeft-k[0].offsetLeft;}'
+            'function put(r){var p=per(r);if(!p)return;if(still){r._x=Math.min(p,Math.max(0,r._x));}else{r._x=((r._x%p)+p)%p;}r.t.style.transform="translate3d("+(-r._x)+"px,0,0)";}'
+            'rows.forEach(function(r){r.t=r.querySelector(".gl-trk");r._x=r.classList.contains("rev")&&!still?per(r)/2:0;put(r);'
+            'var dn=null;r.addEventListener("pointerdown",function(e){dn={x:e.clientX,y:e.clientY,l:r._x,m:false,id:e.pointerId};});'
+            'r.addEventListener("pointermove",function(e){if(!dn||e.pointerId!==dn.id)return;var d=e.clientX-dn.x;if(!dn.m&&Math.abs(d)>6&&Math.abs(d)>Math.abs(e.clientY-dn.y)){dn.m=true;r.classList.add("drag");try{r.setPointerCapture(e.pointerId);}catch(_){}}if(dn.m){r._x=dn.l-d;put(r);rest();}});'
+            'function up(){if(dn&&dn.m){r.addEventListener("click",function k(ev){ev.stopPropagation();ev.preventDefault();r.removeEventListener("click",k,true);},true);rest();}dn=null;r.classList.remove("drag");}'
+            'r.addEventListener("pointerup",up);r.addEventListener("pointercancel",up);'
+            'r.addEventListener("wheel",function(e){if(Math.abs(e.deltaX)>Math.abs(e.deltaY)){e.preventDefault();r._x+=e.deltaX;put(r);rest();}},{passive:false});});'
+            'addEventListener("resize",function(){rows.forEach(put);});'
             'if(still)return;var last=0;function tick(t){var dt=last?Math.min(t-last,50):16;last=t;'
-            'if(!hov&&!c.classList.contains("hold")&&Date.now()>until&&!document.hidden){rows.forEach(function(r,i){var v=(i===1?-1:1)*(0.028+0.006*i)*dt,h=r._h();r._x+=v;if(r._x>=h)r._x-=h;else if(r._x<=0)r._x+=h;r.scrollLeft=r._x;});}'
+            'if(!hov&&!c.classList.contains("hold")&&Date.now()>until&&!document.hidden){rows.forEach(function(r,i){r._x+=(i===1?-1:1)*(0.038+0.006*i)*dt;put(r);});}'
             'requestAnimationFrame(tick);}requestAnimationFrame(tick);})();</script>')
 
 def gallery_block(d, up="", private=False, extra=""):
@@ -2900,6 +2903,17 @@ def design_page(d, now, featured_all=()):
   root.addEventListener("keydown", function (e) {{ if (e.key === "ArrowRight") {{ fwd(); e.preventDefault(); }} if (e.key === "ArrowLeft") {{ back(); e.preventDefault(); }} }});
   mq.addEventListener("change", function () {{ if (!mq.matches && cur % 2) cur += 1; paint(); }});
   paint();
+  // 捲到冊子時自己翻一頁，讓人知道這是可以翻的（她 2026-12-18）；只翻一次，使用者先動過就不翻
+  var touched = false; root.addEventListener("pointerdown", function () {{ touched = true; }}); root.addEventListener("keydown", function () {{ touched = true; }});
+  if (!still.matches) {{
+    var bk = root.querySelector(".fb-book"), done = false;
+    function chk() {{
+      if (done) return; var r = bk.getBoundingClientRect(), vh = innerHeight;
+      if (r.top < vh * 0.55 && r.bottom > vh * 0.45) {{ done = true; removeEventListener("scroll", chk);
+        setTimeout(function () {{ if (!touched && cur === first()) fwd(); }}, 500); }}
+    }}
+    addEventListener("scroll", chk, {{ passive: true }}); chk();
+  }}
 }})();
 </script>
 <script>{HOME_JS}</script>"""
