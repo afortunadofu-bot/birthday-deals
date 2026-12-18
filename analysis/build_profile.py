@@ -2109,7 +2109,7 @@ a{color:inherit}
   font-variant-numeric:tabular-nums}
 .menu-cases a:hover{color:var(--accent)}
 .menu-cases a{display:grid;grid-template-columns:30px 1fr;align-items:baseline}.menu-cases a::before{grid-row:1/span 4;margin-right:0}
-.mc-k{display:block;font-family:var(--sans);font-weight:400;font-size:12.5px;color:var(--muted);margin:4px 0 0 28px;letter-spacing:.02em}
+.mc-k{display:block;font-family:var(--sans);font-weight:400;font-size:12.5px;color:var(--muted);margin:4px 0 0;grid-column:2;letter-spacing:.02em}
 .menu-list{list-style:none;margin:0;padding:0}
 .menu-list li{border-top:1px solid var(--line)}
 .menu-list a{display:block;padding:12px 0;text-decoration:none;font-size:15px;color:var(--ink-2)}
@@ -2442,7 +2442,7 @@ PHOTO_CHAPTERS = [
     ("city", "城市", "City", ["ph62", "ph65", "ph63", "ph69", "ph66"]),
     ("sky", "天空", "Sky", ["ph64", "ph05", "ph67", "ph68", "ph28", "ph08"]),
 ]
-PHOTO_BEST = ["ph42", "ph26", "ph15"]  # 首頁預覽三張：舞台、人、光各一；韓舞社成發不放外面（她 2026-12-18），舞台換九陽風音樂節
+PHOTO_BEST = ["ph42", "ph26", "ph15"]  # 首頁預覽三張：舞台、人、光各一；韓舞社成發不放外面（她 2026-12-18），舞台換九降風音樂節
 
 
 def dp_tabs(cur):
