@@ -5228,7 +5228,7 @@ async function openNotifDialog(){
         ${n.body_preview?`<span>${esc(n.body_preview)}</span>`:''}${when(n)}
       </div>`;
     if(n.kind==='feedback_reply') return `<div class="sub-item notif-item" style="${n.read_at?'':'background:var(--accent-soft)'}">
-        <b>你的問題回報已回覆</b>
+        <b>💬 你送出的回饋有回覆了</b>
         <span>${esc(n.body_preview||'')}</span>${when(n)}
       </div>`;
     // v217：問卷留言的回覆。title 是他當時留的話，讓他知道在回哪一則
@@ -17104,8 +17104,10 @@ function renderPraiseList(){
       <div class="praise-msg">${esc(f.message)}</div>
       <div class="meta"><span>${esc(fmtDT(f.created_at))}</span>
         ${f.display_name?`<span>${esc(f.display_name)}</span>`:''}</div>
+      ${fbReplyHtml(f)}
     </div>`).join('')
     : '<div style="color:var(--ink-3);font-size:.86rem">還沒有人寫。</div>';
+  wireFbReply(box);
 }
 function renderFbList(){
   renderPraiseList();
@@ -17140,7 +17142,7 @@ function renderFbList(){
               dup.missing.length?`　<span class="dim">（${dup.missing.map(i=>'#'+i).join('、')} 已經不在站上了）</span>`:''}</div>`
           : `<div class="fb-plan dim">認不出要併哪兩筆${dup.missing.length?`（${dup.missing.map(i=>'#'+i).join('、')} 已經不在站上了）`:''}，請用下面「合併重複的優惠」面板自己挑。</div>`)
         :''}
-        ${f.status==='resolved'&&f.admin_reply?`<div style="margin-top:4px;font-size:.8rem;color:var(--ink-2)">回覆：${esc(f.admin_reply)}</div>`:''}
+        ${f.status==='resolved'?fbReplyHtml(f):''}
         <div class="meta" style="margin-top:2px">
           <span>${esc(fmtDT(f.created_at))}</span>
           ${f.display_name?`<span>${esc(f.display_name)}</span>`:''}
@@ -17155,6 +17157,7 @@ function renderFbList(){
         ${f.status!=='open'?`<button class="btn sm fb-toggle" data-id="${f.id}" data-status="open">改回未完成</button>`:''}
       </div>
     </div>`;}).join('') : '<div style="color:var(--ink-3);font-size:.86rem">目前沒有符合的內容。</div>';
+  wireFbReply($('#fbList'));
   $$('.fb-toggle').forEach(b=>b.onclick=async()=>{
     if(b.dataset.status==='resolved'){
       // 標記已處理：可以順手留一句回覆，登入的送出者會在站內通知看到；
@@ -17648,46 +17651,80 @@ function renderSurveyComments(){
 /* v217：問卷留言可以回覆（celine：提的功能其實已經有了，想跟他說在哪裡、謝謝他）。
    會員會收到站內通知（鈴鐺），訪客沒有帳號收不到，按鈕旁邊直接講清楚。 */
 const SV_REPLY_DEFAULT='謝謝你的回饋！';
-function surveyReplyHtml(r){
-  if(r.id==null) return '';
-  const done=String(r.reply||'').trim();
-  return `<div class="sv-reply" data-id="${esc(String(r.id))}">
-    ${done?`<div class="sv-reply-done">↩️ 已回覆${r.replied_at?`（${esc(fmtDT(r.replied_at))}）`:''}：${esc(done)}</div>`:''}
-    <button type="button" class="btn sm sv-reply-open">${done?'再回覆一次':(r.user_id?'回覆並通知他':'回覆（訪客收不到通知）')}</button>
+/* 共用的「回覆並通知」小框（v217 問卷、v218 問題回報／一句回饋都用這個）。
+   member：對方有沒有帳號（訪客收不到通知，按鈕上直接講）；done／doneAt：之前回過的內容。 */
+function replyBoxHtml(key, {member, done='', doneAt=null, quoteHint='他會在鈴鐺看到這則回覆和他當時說的話。'}){
+  done=String(done||'').trim();
+  return `<div class="sv-reply" data-id="${esc(String(key))}">
+    ${done?`<div class="sv-reply-done">↩️ 已回覆${doneAt?`（${esc(fmtDT(doneAt))}）`:''}：${esc(done)}</div>`:''}
+    <button type="button" class="btn sm sv-reply-open">${done?'再回覆一次':(member?'回覆並通知他':'回覆（訪客收不到通知）')}</button>
     <div class="sv-reply-form" hidden>
       <textarea class="sv-reply-text" rows="3" maxlength="500"></textarea>
       <div class="sv-reply-actions">
-        <button type="button" class="btn sm primary sv-reply-send">送出${r.user_id?'並通知':''}</button>
+        <button type="button" class="btn sm primary sv-reply-send">送出${member?'並通知':''}</button>
         <button type="button" class="btn sm sv-reply-cancel">取消</button>
-        <span class="hint">${r.user_id?'他會在鈴鐺看到這則回覆和他當時說的話。':'訪客沒有帳號，回覆只會留在後台。'}</span>
+        <span class="hint">${member?quoteHint:'訪客沒有帳號，回覆只會留在後台。'}</span>
       </div>
     </div>
   </div>`;
 }
-function wireSurveyReply(root){
+// find(key) 找回那一筆；send(row, text) 回傳 {data, error}；sent(row, text, data) 送成功後更新畫面
+function wireReplyBoxes(root, {find, current, send, sent}){
   root.querySelectorAll('.sv-reply').forEach(box=>{
-    const r=SV_RAW.find(x=>String(x.id)===box.dataset.id);
+    const r=find(box.dataset.id);
     if(!r) return;
     const form=box.querySelector('.sv-reply-form'), ta=box.querySelector('.sv-reply-text'),
-          open=box.querySelector('.sv-reply-open'), send=box.querySelector('.sv-reply-send');
-    open.onclick=()=>{ form.hidden=false; open.hidden=true; ta.value=String(r.reply||'').trim()||SV_REPLY_DEFAULT; ta.focus(); };
+          open=box.querySelector('.sv-reply-open'), btn=box.querySelector('.sv-reply-send');
+    open.onclick=()=>{ form.hidden=false; open.hidden=true; ta.value=String(current(r)||'').trim()||SV_REPLY_DEFAULT; ta.focus(); };
     box.querySelector('.sv-reply-cancel').onclick=()=>{ form.hidden=true; open.hidden=false; };
-    send.onclick=async()=>{
+    btn.onclick=async()=>{
       const text=ta.value.trim();
       if(!text){ ta.focus(); return; }
-      send.disabled=true;
-      const {data,error}=await sb.rpc('admin_reply_survey',{p_id:Number(r.id), p_reply:text});
-      send.disabled=false;
+      btn.disabled=true;
+      const {data,error}=await send(r, text);
+      btn.disabled=false;
       if(error){
-        showToast(/function|does not exist/i.test(error.message)
-          ? '回覆功能還沒啟用（要先跑 schema_v217_survey_reply.sql）'
-          : '回覆失敗：'+zhErr(error), 4000);
+        showToast('回覆失敗：'+zhErr(error), 4000);
         return;
       }
+      sent(r, text, data);
+    };
+  });
+}
+function surveyReplyHtml(r){
+  if(r.id==null) return '';
+  return replyBoxHtml(r.id, {member:!!r.user_id, done:r.reply, doneAt:r.replied_at});
+}
+function wireSurveyReply(root){
+  wireReplyBoxes(root, {
+    find:id=>SV_RAW.find(x=>String(x.id)===id),
+    current:r=>r.reply,
+    send:(r,text)=>sb.rpc('admin_reply_survey',{p_id:Number(r.id), p_reply:text}),
+    sent:(r,text,data)=>{
       r.reply=text; r.replied_at=new Date().toISOString();
       showToast(data ? '已回覆，他會收到通知' : '已回覆（訪客收不到通知）');
       renderSurveyComments();
-    };
+    }
+  });
+}
+/* v218 celine：「依據回饋也要可以通知」。問題回報／建議／一句回饋也用同一個框：
+   走既有的 admin_resolve_feedback（會標成已完成，有帳號的會插一則站內通知），不用新 SQL。
+   已完成的也能再回一次（例如當初用預設訊息結案，之後想補說改了什麼）。 */
+function fbReplyHtml(f){
+  return replyBoxHtml('fb'+f.id, {member:!!f.account_email, done:f.status==='resolved'?f.admin_reply:'',
+    quoteHint:'他會在鈴鐺看到這則回覆，這則也會標成已完成。'});
+}
+function wireFbReply(root){
+  if(!root) return;
+  wireReplyBoxes(root, {
+    find:key=>FB_ROWS.find(f=>'fb'+f.id===key),
+    current:f=>f.status==='resolved'?f.admin_reply:'',
+    send:(f,text)=>sb.rpc('admin_resolve_feedback',{p_id:Number(f.id), p_reply:text}),
+    sent:(f,text)=>{
+      f.status='resolved'; f.admin_reply=text;
+      showToast(f.account_email ? '已回覆，他會收到通知' : '已回覆（訪客收不到通知）');
+      renderFbList();
+    }
   });
 }
 
