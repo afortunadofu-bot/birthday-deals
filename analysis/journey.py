@@ -487,7 +487,7 @@ def traits_html(bi):
 
 
 # ── 辦過的活動：票根卡片 ──────────────────────────────────────
-EVENTS = ["act-meichu", "act-meichu-run", "act-techart", "act-dino", "act-gradsong", "hs-grad", "hs-mv", "act-play", "act-playweek", "act-camp", "act-econnight",
+EVENTS = ["act-meichu", "act-meichu-run", "act-xmas", "act-techart", "act-dino", "act-gradsong", "hs-grad", "hs-mv", "act-play", "act-playweek", "act-camp", "act-econnight",
           "act-camp4", "club-lanyang", "vol-charlie", "vol-permaculture", "vol-fengshen", "vol-nuit"]
 EVENT_NAME = {"club-lanyang": ("蘭陽校友會「蘭陽周」", "Lanyang Week, Yilan alumni association")}
 LEAD = ("總召", "召集人", "主要策劃", "統籌", "長", "活動策畫", "籌辦")
