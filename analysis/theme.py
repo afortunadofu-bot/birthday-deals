@@ -177,7 +177,7 @@ def page(*, filename, title, lead, meta, body, desc=""):
 <meta name="theme-color" content="#15140f">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;700;900&family=Noto+Sans+TC:wght@400;500;700&family=Archivo+Black&family=IBM+Plex+Mono:wght@500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@700;900&family=Noto+Sans+TC:wght@400;700&family=Archivo+Black&family=IBM+Plex+Mono:wght@500&display=swap">
 <style>{CSS}{DG_CSS}</style>
 {GA_SNIPPET}
 </head>

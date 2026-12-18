@@ -31,7 +31,7 @@ KIND_EN = {k: e for k, _, e, _ in KINDS}
 KIND_C = {k: c for k, _, _, c in KINDS}
 
 # 她 2026-12-17：伊利諾那場先不要放公開頁（總表維持「是」，vault 照放）
-NOT_PUBLIC = {"act-illinois", "job-tutor"}  # 家教只放私人頁（她 2026-12-18）
+NOT_PUBLIC = {"act-illinois", "job-tutor", "act-computex"}  # 不進大學時間軸：家教只放私人頁；COMPUTEX 是畢業後的工作，只放活動卡（2026-12-18）
 
 
 def _rows():
@@ -487,7 +487,7 @@ def traits_html(bi):
 
 
 # ── 辦過的活動：票根卡片 ──────────────────────────────────────
-EVENTS = ["act-meichu", "act-meichu-run", "act-xmas", "act-techart", "act-dino", "act-gradsong", "hs-grad", "hs-mv", "act-play", "act-playweek", "act-camp", "act-econnight",
+EVENTS = ["act-meichu", "act-meichu-run", "act-xmas", "act-computex", "act-filmfest", "act-techart", "act-dino", "act-gradsong", "hs-grad", "hs-mv", "act-play", "act-playweek", "act-camp", "act-econnight",
           "act-camp4", "club-lanyang", "vol-charlie", "vol-permaculture", "vol-fengshen", "vol-nuit"]
 EVENT_NAME = {"club-lanyang": ("蘭陽校友會「蘭陽周」", "Lanyang Week, Yilan alumni association")}
 LEAD = ("總召", "召集人", "主要策劃", "統籌", "長", "活動策畫", "籌辦")

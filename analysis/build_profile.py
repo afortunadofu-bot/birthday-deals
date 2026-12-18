@@ -35,8 +35,9 @@ HERE = Path(__file__).resolve().parent
 SITE = HERE.parent.parent.parent / "celine.fu"
 DATA = SITE / "data" / "profile.json"
 TPE = timezone(timedelta(hours=8))
-FONTS = ("https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;700&"
-         "family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@900&"
+# 中文字型只留 4 種粗細（宋 700／900、黑 400／700）：測速報告 2026-12-18，原本 6 種是第一次來最大的一包下載
+FONTS = ("https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@700;900&"
+         "family=Noto+Sans+TC:wght@400;700&"
          "family=Archivo+Black&family=IBM+Plex+Mono:wght@500&display=swap")
 
 # 草稿在 draft/ 底下，圖片要多退一層；main() 會依 --live 設定
@@ -1720,7 +1721,7 @@ body:has(.hx,.cx) .prog{background:var(--gold)}
 /* 手機：長的卡片區改成左右滑，首頁不用滑那麼久 */
 @media (max-width:620px){.fcs,.dms,.bds,.hp{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto;scroll-snap-type:x mandatory;gap:14px!important;margin-left:-24px;margin-right:-24px;padding:8px 24px 16px!important;scrollbar-width:none;-webkit-overflow-scrolling:touch}.fcs::-webkit-scrollbar,.dms::-webkit-scrollbar,.bds::-webkit-scrollbar,.hp::-webkit-scrollbar{display:none}.fcs>*,.dms>*,.bds>*,.hp>*{flex:0 0 84%!important;max-width:84%;scroll-snap-align:center;margin:0!important}.swipe-h{display:flex!important}#skills .sks{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;padding-bottom:4px;margin-right:-24px;padding-right:24px}#skills .sks>*{flex:none}#skills .skg{margin-bottom:14px}}
 @media (max-width:620px){#skills .skg{display:grid!important;grid-template-columns:78px 1fr;align-items:center;gap:8px;margin-bottom:0;padding:10px 0!important}#skills .skg h3{margin:0;font-size:12.5px;line-height:1.35}
-.tl .tl-n{font-size:12px}#featured{margin-top:0!important;padding-top:36px!important}#featured>.bh{margin-bottom:18px}#featured .fc{padding:16px 18px!important;gap:12px!important}#featured .fc-img{max-height:104px;overflow:hidden}#featured .fc-img img{max-height:104px;width:100%;object-fit:contain}#featured .fc-t h3{font-size:19px!important;line-height:1.35}#featured .fc-sk{display:none}#featured .fc-big{margin-bottom:6px}#featured .fc .kicker{margin-bottom:4px}.tl .tl-pj{flex-wrap:wrap;gap:5px}.tl .tl-pjk{flex-basis:100%;margin:0 0 1px}.tl .tl-pjc{font-size:11.5px;padding:2px 9px}
+.tl .tl-n{font-size:12px}.fab{display:none!important}#skills .skg{display:block!important;padding:10px 0!important}#skills .skg h3{margin:0 0 6px!important}#skills .skg .sks{-webkit-mask-image:none!important;mask-image:none!important;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;will-change:scroll-position;display:grid!important;grid-template-rows:auto auto;grid-auto-flow:column;grid-auto-columns:max-content;gap:6px!important;justify-content:start}#featured{margin-top:0!important;padding-top:36px!important}#featured>.bh{margin-bottom:18px}#featured .fc{padding:16px 18px!important;gap:12px!important}#featured .fc-img{max-height:104px;overflow:hidden}#featured .fc-img img{max-height:104px;width:100%;object-fit:contain}#featured .fc-t h3{font-size:19px!important;line-height:1.35}#featured .fc-sk{display:none}#featured .fc-big{margin-bottom:6px}#featured .fc .kicker{margin-bottom:4px}.tl .tl-pj{flex-wrap:wrap;gap:5px}.tl .tl-pjk{flex-basis:100%;margin:0 0 1px}.tl .tl-pjc{font-size:11.5px;padding:2px 9px}
 #about .ab-lede{font-size:16px;line-height:1.75}.row-m .row-t{max-width:calc(100% - 26px)}.row-m .row-pg{margin-left:-10px;align-self:flex-start;padding-top:4px}}
 .swipe-h{display:none;justify-content:flex-end;align-items:center;gap:6px;margin:-4px 0 4px;font-size:12px;color:var(--muted)}
 .rv{opacity:0;transform:translateY(34px);transition:opacity .8s,transform .8s cubic-bezier(.2,.8,.2,1)}
@@ -3051,6 +3052,48 @@ def blog_pages(now, featured_all=(), d_all=None):
     return out
 
 
+IMG_SIZE_CSS = "<style>:where(img){height:auto}</style>"
+
+
+def img_sizes(root):
+    """每個 <img> 補上圖檔原始寬高（測速報告 2026-12-18：沒寫寬高，圖載入時版面會跳）。
+    只動 <script> 外面、src 指到本機檔案的；搭配 :where(img){height:auto}，CSS 有指定高度的照舊。"""
+    from PIL import Image
+    cache = {}
+    tag = re.compile(r'<img\b[^>]*>')
+    parts = re.compile(r'(<script\b[\s\S]*?</script>)')
+    for f in root.rglob("*.html"):
+        rel = f.relative_to(root).as_posix()
+        if rel.split("/")[0] in ("vault", "files", "draft", "wireframe"):
+            continue
+        h = f.read_text(encoding="utf-8")
+
+        def fix(m):
+            t = m.group(0)
+            if " width=" in t and " height=" in t:
+                return t
+            src = re.search(r'\ssrc="([^"]+)"', t)
+            if not src or src.group(1).startswith(("http", "data:", "//")):
+                return t
+            fp = (f.parent / src.group(1).split("?")[0]).resolve()
+            if fp not in cache:
+                try:
+                    with Image.open(fp) as im:
+                        cache[fp] = im.size
+                except Exception:
+                    cache[fp] = None
+            if not cache[fp]:
+                return t
+            w, hh = cache[fp]
+            t = re.sub(r'\s(width|height)="[^"]*"', "", t)
+            return t[:4] + f' width="{w}" height="{hh}"' + t[4:]
+        h2 = "".join(x if x.startswith("<script") else tag.sub(fix, x) for x in parts.split(h))
+        if h2 != h and IMG_SIZE_CSS not in h2 and "</head>" in h2:
+            h2 = h2.replace("</head>", IMG_SIZE_CSS + "</head>", 1)
+        if h2 != h:
+            f.write_text(h2, encoding="utf-8")
+
+
 def seo_finish(root):
     """正式版：每頁補 canonical、og:url，產 sitemap.xml（要到 Search Console 提交，GitHub 專案頁放不了根目錄 robots.txt）。"""
     urls = []
@@ -3117,6 +3160,7 @@ def main():
         (root / "blog" / name).write_text(page, encoding="utf-8")
     if args.live:
         seo_finish(root)
+    img_sizes(root)
     where = "celine.fu/" if args.live else "celine.fu/draft/"
     print(f"寫好 {where}index.html 與 {len(featured)} 個案例頁（其餘 {len(rest)} 件在索引）")
 

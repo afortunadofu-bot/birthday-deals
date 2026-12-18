@@ -10,6 +10,8 @@ FAB = r"""
   opacity:0;visibility:hidden;transform:translateY(8px);transition:opacity .25s,transform .25s,visibility .25s,background .2s}
 .fab2 button.show{opacity:1;visibility:visible;transform:none}
 .fab2 button:hover{background:#e0ad3a;color:#15140f}
+/* 手機：底部導覽列和右緣捲動條已經夠用，上下圓鈕會蓋到內容（測速報告 2026-12-18） */
+@media (max-width:620px){.fab2{display:none!important}}
 .fab2 svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 @media (max-width:640px){.fab2{right:12px;bottom:max(14px,env(safe-area-inset-bottom))}.fab2 button{width:42px;height:42px}}
 @media (prefers-reduced-motion:reduce){.fab2 button{transition:none}}
