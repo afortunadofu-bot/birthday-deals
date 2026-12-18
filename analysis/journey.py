@@ -493,26 +493,27 @@ EVENT_NAME = {"club-lanyang": ("蘭陽校友會「蘭陽周」", "Lanyang Week, 
 LEAD = ("總召", "召集人", "主要策劃", "統籌", "長", "活動策畫", "籌辦")
 # 活動照片：自己拍的／做的設計優先，沒有就用活動新聞圖（2026-12-17 她要「盡量找網路照片」）
 EVENT_IMG = {
-    "act-meichu": ("img/photo/ph11.jpg", "梅竹音樂祭現場，我拍的", "At the festival (my photo)"),
+    "act-meichu": ("img/photo/ph11.jpg", "梅竹音樂祭現場", "At the festival"),
     "act-meichu-run": ("img/photo/meichu-run.jpg", "梅竹 Cheers Fun 酒精路跑現場（梅竹工作會 IG）", "Meichu Cheers Fun run (Meichu committee IG)"),
     "act-gradsong": ("img/photo/ph06.jpg", "畢業歌 MV 劇照", "MV still"),
-    "act-play": ("img/photo/ph18.jpg", "公演劇照，我拍的", "Production still (my photo)"),
-    "act-playweek": ("img/photo/ph29.jpg", "公演週劇照，我拍的", "Show week (my photo)"),
+    "act-play": ("img/photo/ph18.jpg", "公演劇照", "Production still"),
+    "act-playweek": ("img/photo/ph29.jpg", "公演週劇照", "Show week"),
     "act-camp": ("img/design/p09.jpg", "我做的獎狀和營手冊", "Certificates and handbook I made"),
     "act-camp4": ("img/design/p05.jpg", "我做的營隊粉專貼文", "Camp posts I made"),
     "act-econnight": ("img/design/p07.jpg", "經濟系學會粉專貼文", "Economics association posts"),
     "vol-charlie": ("img/design/p06.jpg", "我設計的活動海報", "The poster I designed"),
     "vol-fengshen": ("img/press/fengshen24.jpg", "2024 風神祭（蕃新聞）", "Wind Top Fest 2024 (yam news)"),
     "vol-nuit": ("img/press/nuit24.jpg", "2024 白晝之夜（蕃新聞）", "Nuit Blanche 2024 (yam news)"),
-    "act-xmas": ("img/photo/ev-xmas.jpg", "2024 耶誕晚會，我拍的", "Christmas party 2024 (my photo)"),
+    "act-xmas": ("img/photo/ev-xmas.jpg", "2024 耶誕晚會", "Christmas party 2024"),
     "act-dino": ("img/photo/ev-dino.jpg", "恐龍賽跑現場", "On the day of the dinosaur race"),
     "vol-permaculture": ("img/photo/ev-permaculture.jpg", "樸門園區，和一起蓋的夥伴", "At the permaculture garden with the team"),
     "hs-mv": ("img/photo/ev-hsmv.jpg", "《You All Interest In》MV 畫面（YouTube 封面）", "Still from the MV (YouTube thumbnail)"),
-    "act-techart": ("img/photo/ev-techart.jpg", "講唱會現場，我拍的", "At the talk-and-concert (my photo)"),
+    "act-techart": ("img/photo/ev-techart-poster.jpg", "格式塔少女講唱會海報（2025.04.11，清大蒙民偉樓）", "Gestalt Girl talk-and-concert poster (11 Apr 2025, NTHU)"),  # 她 2026-12-18 從 Dcard 指定換這張
 }
 EVENT_CASE = {"act-meichu": "#r-m-event", "act-meichu-sp": "#r-m-sponsor"}
 # 詳情裡多放幾張現場、合照和掛名截圖，當作有參與的證明（她 2026-12-18：跟活動證明有關的合照可以放）
 EVENT_MORE = {
+    "act-techart": [("img/photo/ev-techart.jpg", "講唱會現場", "At the talk-and-concert")],
     "act-meichu": [("img/photo/ev-meichu-1.jpg", "梅竹賽場邊，和工作會夥伴", "Courtside with the committee"),
                    ("img/photo/ev-meichu-2.jpg", "梅竹結束後的大合照", "Group photo after Meichu"),
                    ("img/photo/ev-meichu-3.jpg", "梅竹工作會相見歡", "Committee kick-off"),
@@ -556,6 +557,18 @@ def spread(items, key, gap=2, w=3):
     return out
 
 
+def slides(ims, bi):
+    """活動詳情的照片：一張就直接放；多張就做成一次一張、左右切換（按鈕、手指滑、鍵盤左右鍵）。"""
+    if not ims:
+        return ""
+    figs = "".join(f'<figure><img src="{m[0]}" alt="" loading="lazy"><figcaption>{bi({"zh": m[1], "en": m[2]})}</figcaption></figure>' for m in ims)
+    if len(ims) == 1:
+        return f'<div class="bd-car bd-one"><div class="bd-cv">{figs}</div></div>'
+    return (f'<div class="bd-car"><div class="bd-cv">{figs}</div>'
+            f'<button type="button" class="bd-cb bd-cp" aria-label="上一張">‹</button><button type="button" class="bd-cb bd-cn" aria-label="下一張">›</button>'
+            f'<p class="bd-cc">1 / {len(ims)}</p></div>')
+
+
 def events_html(bi, esc):
     en = json.loads((PRIV / "archive_en.json").read_text(encoding="utf-8"))
     roles = en.get("_roles", {})
@@ -591,8 +604,7 @@ def events_html(bi, esc):
         def sec(kz, ke, vz, ve):
             return f'<div><dt>{bi({"zh": kz, "en": ke})}</dt><dd>{bi({"zh": vz, "en": ve or vz})}</dd></div>' if vz else ""
         det = (f'<div class="bd-x" hidden>'
-               + (f'<figure><img src="{im[0]}" alt="" loading="lazy"><figcaption>{bi({"zh": im[1], "en": im[2]})}</figcaption></figure>' if im else "")
-               + (f'<div class="bd-mp">' + "".join(f'<a href="{m[0]}" target="_blank" rel="noopener"><img src="{m[0]}" alt="" loading="lazy"><span>{bi({"zh": m[1], "en": m[2]})}</span></a>' for m in EVENT_MORE.get(x["id"], [])) + '</div>' if EVENT_MORE.get(x["id"]) else "")
+               + slides([im] + list(EVENT_MORE.get(x["id"], [])) if im else [], bi)
                + f'<p class="bd-xm">{esc(yr)}{"." + mm if mm else ""} · {bi(stamp)}</p><h3>{bi({"zh": nz, "en": ne})}</h3><dl>'
                + sec("角色", "Role", x["角色"], roles.get(x["角色"], x["角色"]))
                + sec("我做了什麼", "What I did", x["做了什麼"], ee.get("d"))
@@ -647,8 +659,15 @@ def events_html(bi, esc):
 .bd-d{{width:min(560px,94vw);max-height:88vh;padding:0;border:1.5px solid var(--ink);border-radius:14px;background:var(--card);color:var(--ink);overflow:auto}}
 .bd-d[open]{{animation:pvIn .28s cubic-bezier(.2,.9,.3,1.2)}}.bd-d::backdrop{{background:rgba(15,14,10,.55);backdrop-filter:blur(3px)}}
 .bd-dx{{position:sticky;top:8px;float:right;margin:8px 8px 0 0;width:34px;height:34px;border-radius:50%;border:1px solid var(--ink);background:var(--card);color:var(--ink);font-size:20px;line-height:1;cursor:pointer;z-index:2}}
-.bd-db{{padding:0 0 22px}}.bd-db figure{{margin:0}}.bd-db figure img{{width:100%;max-height:46vh;object-fit:cover;display:block}}
-.bd-db figcaption{{font-size:11.5px;color:var(--muted);padding:6px 22px 0}}
+.bd-db{{padding:0 0 22px}}.bd-db figure{{margin:0}}
+.bd-car{{position:relative}}
+.bd-cv{{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}}.bd-cv::-webkit-scrollbar{{display:none}}
+.bd-cv figure{{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always}}
+.bd-cv img{{width:100%;height:min(46vh,380px);object-fit:contain;background:#15140f;display:block}}
+.bd-db figcaption{{font-size:11.5px;color:var(--muted);padding:6px 22px 0;min-height:1.4em}}
+.bd-cb{{position:absolute;top:calc(min(46vh,380px)/2);transform:translateY(-50%);width:38px;height:38px;border-radius:50%;border:0;background:rgba(243,239,230,.92);color:#15140f;font-size:24px;line-height:1;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.25)}}
+.bd-cp{{left:10px}}.bd-cn{{right:10px}}.bd-cb:disabled{{opacity:0;pointer-events:none}}
+.bd-cc{{position:absolute;right:12px;top:10px;margin:0;padding:2px 9px;border-radius:10px;background:rgba(21,20,15,.72);color:#f3efe6;font:600 11.5px "IBM Plex Mono",monospace}}
 .bd-xm{{margin:16px 22px 0;font:500 12px "IBM Plex Mono",monospace;color:var(--gold-d)}}
 .bd-db h3{{margin:6px 22px 0;font-family:var(--serif);font-size:22px;line-height:1.35}}
 .bd-db dl{{margin:14px 22px 0;display:grid;gap:12px}}.bd-db dt{{font:500 10.5px "IBM Plex Mono",monospace;letter-spacing:.12em;color:var(--muted)}}.bd-db dd{{margin:3px 0 0;font-size:15px;line-height:1.7}}
@@ -661,6 +680,13 @@ function open(li){{var x=li.querySelector(".bd-x");if(!x)return;b.innerHTML=x.in
 document.querySelectorAll(".bds>.bd").forEach(function(li){{li.addEventListener("click",function(e){{if(e.target.closest("a"))return;if(li.closest(".bds").dataset.drag==="1")return;open(li);}});
 li.addEventListener("keydown",function(e){{if(e.key==="Enter"||e.key===" "){{e.preventDefault();open(li);}}}});}});
 d.querySelector(".bd-dx").addEventListener("click",function(){{d.close();}});d.addEventListener("click",function(e){{if(e.target===d)d.close();}});
+// 照片輪播：按鈕、滑動、左右鍵；計數跟著捲動位置更新
+function car(){{var c=b.querySelector(".bd-car:not(.bd-one)");if(!c)return;var v=c.querySelector(".bd-cv"),n=v.children.length,cc=c.querySelector(".bd-cc"),p=c.querySelector(".bd-cp"),q=c.querySelector(".bd-cn");
+function at(){{return Math.round(v.scrollLeft/v.clientWidth);}}function upd(){{var i=at();cc.textContent=(i+1)+" / "+n;p.disabled=i<=0;q.disabled=i>=n-1;}}
+function go(k){{v.scrollTo({{left:(at()+k)*v.clientWidth,behavior:"smooth"}});}}
+p.onclick=function(){{go(-1);}};q.onclick=function(){{go(1);}};v.addEventListener("scroll",upd,{{passive:true}});upd();
+d.onkeydown=function(e){{if(e.key==="ArrowRight"){{go(1);e.preventDefault();}}if(e.key==="ArrowLeft"){{go(-1);e.preventDefault();}}}};}}
+var _o=d.showModal.bind(d);d.showModal=function(){{_o();car();}};
 b.addEventListener("click",function(e){{var a=e.target.closest("a[data-case]");if(!a)return;e.preventDefault();d.close();var r=document.getElementById(a.dataset.case);if(r){{r.open=true;r.scrollIntoView({{behavior:"smooth",block:"start"}});}}}});}})();</script>
 """
 

@@ -2981,7 +2981,7 @@ def photo_page(d, now, featured_all=()):
         r = ratio(x)
         st = f' style="flex:{r:.3f} 1 {r * 210:.0f}px"' if row else ""
         return (f'<figure{st}><img src="{IMG_UP}{esc(x["img"])}" alt="{esc(x["zh"])}" width="{round(r * 1000)}" height="1000"'
-                + (' loading="lazy"' if lazy else "") + f'><figcaption>{bi(x)}</figcaption></figure>')
+                + (' loading="lazy"' if lazy else "") + '></figure>')  # 照片下的說明字拿掉（她 2026-12-18），只留在 alt
     secs, total = "", 0
     for n, (cid, zh, en, keys) in enumerate(PHOTO_CHAPTERS):
         xs = [ph[k] for k in keys if k in ph]
