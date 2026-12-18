@@ -165,7 +165,7 @@ FX_CSS = """
 }
 /* 漏斗 */
 .fx-fun ol{list-style:none;margin:14px 0 0;padding:0}
-.fx-fun li{display:grid;grid-template-columns:5.2em 1fr 5.5em;gap:0 18px;align-items:start;padding:14px 0;border-top:1px solid var(--line)}
+.fx-fun li{display:grid;grid-template-columns:6.2em 1fr 5.5em;gap:0 18px;align-items:start;padding:14px 0;border-top:1px solid var(--line)}
 .fx-fun li:first-child{border-top:0}
 .fx-num{font-family:var(--serif);font-weight:900;font-size:30px;line-height:1;text-align:right;font-variant-numeric:tabular-nums}
 .fx-fun li.on .fx-num,.fx-fun li.on b{color:var(--gold-d)}
