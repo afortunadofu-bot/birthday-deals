@@ -1051,7 +1051,7 @@ def home(d, orgs, caps, featured, rest, now):
         f'{bi(o["note"], cls="tl-n")}'
         + (('<p class="tl-pj"><span class="tl-pjk"><span class="zh">處理過的案子</span><span class="en">Projects I handled</span></span>'
             + "".join(f'<span class="tl-pjc">{bi(x)}</span>' for x in o["projects"]) + "</p>") if o.get("projects") else "")
-        + '</li>' for o in d["orgs"])
+        + '</li>' for o in d["orgs"] if not o.get("no_tl"))  # no_tl：只掛案子用、不進「待過的地方」
 
     ap = "".join(f'<details class="ap2"><summary>{bi(a)}</summary><p>{bi(a["body"])}</p></details>'
                  for a in d["approach"])
