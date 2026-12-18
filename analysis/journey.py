@@ -642,7 +642,7 @@ def events_html(bi, esc):
 .bd-ph0{{position:relative;display:flex;align-items:center;justify-content:center;background:#1f1d17;background-image:radial-gradient(rgba(224,173,58,.18) 1px,transparent 1.5px);background-size:12px 12px}}
 .bd-ph0 b{{font-family:var(--serif);font-weight:900;font-size:54px;color:#e0ad3a;line-height:1}}.bd-ph0 i{{position:absolute;right:10px;bottom:8px;font:500 11px "IBM Plex Mono",monospace;font-style:normal;color:rgba(243,239,230,.55)}}
 .bd-lead .bd-ph0 b{{color:#f3efe6}}
-.bd-ph img{{width:100%;height:100%;object-fit:cover;display:block;transition:transform .4s}}.bd:hover .bd-ph img{{transform:scale(1.05)}}
+.bd-ph img{{width:100%;height:100%;object-fit:cover;object-position:50% 25%;display:block;transition:transform .4s}}.bd:hover .bd-ph img{{transform:scale(1.05)}}
 .bd-more{{font-style:normal;font:500 11px/1 "IBM Plex Mono",monospace;color:var(--gold-d);margin-top:6px}}
 .bd-d{{width:min(560px,94vw);max-height:88vh;padding:0;border:1.5px solid var(--ink);border-radius:14px;background:var(--card);color:var(--ink);overflow:auto}}
 .bd-d[open]{{animation:pvIn .28s cubic-bezier(.2,.9,.3,1.2)}}.bd-d::backdrop{{background:rgba(15,14,10,.55);backdrop-filter:blur(3px)}}
