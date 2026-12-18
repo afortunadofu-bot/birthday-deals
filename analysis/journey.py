@@ -31,7 +31,7 @@ KIND_EN = {k: e for k, _, e, _ in KINDS}
 KIND_C = {k: c for k, _, _, c in KINDS}
 
 # 她 2026-12-17：伊利諾那場先不要放公開頁（總表維持「是」，vault 照放）
-NOT_PUBLIC = {"act-illinois"}
+NOT_PUBLIC = {"act-illinois", "job-tutor"}  # 家教只放私人頁（她 2026-12-18）
 
 
 def _rows():
@@ -278,7 +278,7 @@ def traits_html(bi):
     tags = "".join(
         f'<span class="tr tr-{c} tr-{z2}"><i>{i + 1:02d}</i>{bi({"zh": z, "en": e})}</span>'
         for i, (z, e, c, z2) in enumerate(TRAITS)) + "".join(
-        f'<span class="tr tr-v tr-s"><i>訪</i>{bi({"zh": z, "en": e or z})}</span>' for z, e, c in VISITOR_TAGS)
+        f'<span class="tr tr-v tr-s"><i><span class="zh">訪</span><span class="en">G</span></i>{bi({"zh": z, "en": e or z})}</span>' for z, e, c in VISITOR_TAGS)
     return f"""
     <div class="trs-w"><div class="trs" id="trs" aria-label="特質吊牌" data-api="{TAGS_URL}" data-key="{TAGS_KEY}">{tags}</div>
       <p class="trs-n"><button type="button" id="trsShake"><span class="zh">再倒一次</span><span class="en">Pour again</span></button>
@@ -328,10 +328,11 @@ def traits_html(bi):
   // 吊牌：簡單的 2D 物理（重力、牆、互相堆疊），抓起來丟會飛、點一下會跳
   var box=document.getElementById("trs"); if(!box) return;
   // 她 2026-12-17：開始玩吊牌之後，才跳出「你覺得我還有什麼特質？」
-  function played(){{ var w=box.parentNode; if(w&&!w.classList.contains("played")) w.classList.add("played"); }}
+  // 她 2026-12-18：玩兩下吊牌才跳出來
+  var nPlay=0; function played(f){{ var w=box.parentNode; nPlay++; if(w&&(f||nPlay>=2)&&!w.classList.contains("played")) w.classList.add("played"); }}
   box.addEventListener("pointerdown",function(e){{ if(e.target.closest(".tr")) played(); }});
-  var shk=document.getElementById("trsShake"); if(shk) shk.addEventListener("click",played);
-  function mk(t,c,w){{ var el=document.createElement("span"); el.className="tr tr-v tr-s"; var i=document.createElement("i"); i.textContent=w||"你"; el.appendChild(i); el.appendChild(document.createTextNode(t)); box.appendChild(el); return el; }}
+  var shk=document.getElementById("trsShake"); if(shk) shk.addEventListener("click",function(){{ played(); }});
+  function mk(t,c,w){{ var el=document.createElement("span"); el.className="tr tr-v tr-s"; var i=document.createElement("i"); i.innerHTML=(w==="訪")?'<span class="zh">訪</span><span class="en">G</span>':'<span class="zh">你</span><span class="en">U</span>'; el.appendChild(i); el.appendChild(document.createTextNode(t)); box.appendChild(el); return el; }}
   var mine=[]; try{{ mine=JSON.parse(localStorage.getItem("cf-tags")||"[]"); }}catch(_){{}} mine.forEach(function(m){{ mk(m.t,m.c); }});
   var els=[].slice.call(box.querySelectorAll(".tr")), B=[], W=0, H=0, raf=0, drag=null, seen=false;
   var still=matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -339,6 +340,9 @@ def traits_html(bi):
     W=box.clientWidth; var nar=W<500, pad=nar?10:16, gap=nar?6:10, rw=pad, rows=1, rh=0;
     els.forEach(function(el){{ var w=el.offsetWidth; rh=Math.max(rh,el.offsetHeight); if(rw+w+pad>W){{ rows++; rw=pad; }} rw+=w+gap; }});
     H=Math.round(pad*2+rows*(rh+(nar?3:6))+(nar?36:60)); box.style.height=H+"px";
+    // 框變矮或變窄時，已經停好的吊牌一起收回框內
+    B.forEach(function(b){{ var ch=false; if(b.y+b.h>H){{ b.y=H-b.h; ch=true; }} if(b.x+b.w>W){{ b.x=Math.max(0,W-b.w); ch=true; }} if(ch) draw(b); }});
+    if(seen&&!still&&B.length) go();
   }}
   function body(el){{ return {{el:el,w:el.offsetWidth,h:el.offsetHeight,x:0,y:0,vx:0,vy:0,r:0,rest:(Math.random()-.5)*4,c:(" "+el.className+" ").match(/ tr-([cgkv]) /)[1]}}; }}
   function draw(b){{ b.el.style.transform="translate3d("+b.x.toFixed(1)+"px,"+b.y.toFixed(1)+"px,0) rotate("+b.r.toFixed(2)+"deg)"; }}
@@ -347,7 +351,10 @@ def traits_html(bi):
     var nar=W<500, pad=nar?10:16, gap=nar?6:10, x=pad, y=H-pad, rowH=0, order=B.slice().sort(function(){{return Math.random()-.5;}});
     order.forEach(function(b){{ if(x+b.w+pad>W){{ x=pad; y-=rowH+6; rowH=0; }} b.x=x; b.y=y-b.h; b.r=b.rest; rowH=Math.max(rowH,b.h); x+=b.w+gap; draw(b); }});
   }}
+  // 字型載入後吊牌會變寬：倒之前重量一次，免得一開始就有一半卡在框外
+  function remeasure(){{ size(); ALL.forEach(function(b){{ b.w=b.el.offsetWidth; b.h=b.el.offsetHeight; b.x=Math.max(0,Math.min(b.x,W-b.w)); }}); }}
   function pour(){{
+    remeasure();
     B.forEach(function(b,i){{ b.x=16+Math.random()*Math.max(1,W-b.w-32); b.y=-b.h-40-i*38-Math.random()*30; b.vx=(Math.random()-.5)*160; b.vy=0; b.r=(Math.random()-.5)*16; draw(b); }});
     go();
   }}
@@ -400,7 +407,7 @@ def traits_html(bi):
   function init(){{ size(); ALL=els.map(body); B=ALL.slice(); tidy(); mark();
     var n=document.querySelector(".trs-n"); if(n){{ scEl=document.createElement("span"); scEl.className="trs-sc"; scEl.textContent="0 pts"; n.appendChild(scEl); }} }}
   function revive(){{ size(); got=[]; sc=0; if(scEl) scEl.textContent="0 pts"; listGot(); B=ALL.slice(); B.forEach(function(b){{ b.el.classList.remove("pop"); b.el.style.opacity=""; }}); }}
-  function name(b){{ var z=b.el.querySelector(".zh"), e=b.el.querySelector(".en"), t=z?z.textContent:b.el.lastChild.textContent; return [t, e?e.textContent:t, b.c]; }}
+  function name(b){{ var z=b.el.querySelector(":scope>.zh"), e=b.el.querySelector(":scope>.en"), t=z?z.textContent:b.el.lastChild.textContent; return [t, e?e.textContent:t, b.c]; }}
   function listGot(){{
     if(!gotEl) return; if(!got.length){{ gotEl.innerHTML=""; return; }}
     var done=got.length===ALL.length;
@@ -431,6 +438,7 @@ def traits_html(bi):
     listGot(); go(); if(still) mark();
   }}
   init();
+  if(document.fonts&&document.fonts.ready) document.fonts.ready.then(function(){{ remeasure(); if(!seen||still) tidy(); else go(); }});
   new IntersectionObserver(function(es,o){{ if(es[0].isIntersecting&&!seen){{ seen=true; o.disconnect(); if(!still) pour(); }} }},{{threshold:.3}}).observe(box);
   document.getElementById("trsShake").addEventListener("click",function(){{ revive(); if(still) tidy(); else pour(); }});
   var rz=0; addEventListener("resize",function(){{ clearTimeout(rz); rz=setTimeout(function(){{ if(box.clientWidth!==W){{ size(); B.forEach(function(b){{ b.x=Math.min(b.x,W-b.w); }}); still?tidy():go(); }} }},200); }});
@@ -613,7 +621,8 @@ def events_html(bi, esc):
 .bd-db h3{{margin:6px 22px 0;font-family:var(--serif);font-size:22px;line-height:1.35}}
 .bd-db dl{{margin:14px 22px 0;display:grid;gap:12px}}.bd-db dt{{font:500 10.5px "IBM Plex Mono",monospace;letter-spacing:.12em;color:var(--muted)}}.bd-db dd{{margin:3px 0 0;font-size:15px;line-height:1.7}}
 .bd-xl{{margin:16px 22px 0;display:flex;flex-direction:column;gap:8px}}.bd-xl a{{font-weight:700;color:var(--ink)}}.bd-xl .bd-cs{{background:var(--gold);color:#15140f;padding:10px 14px;border-radius:8px;text-decoration:none}}
-@media (max-width:620px){{.bd-d{{width:100vw;max-height:90vh;margin:auto 0 0;border-radius:14px 14px 0 0}}}}
+@keyframes pvIn{{from{{transform:translateY(24px) scale(.97);opacity:0}}}}
+@media (max-width:620px){{.bd-d{{width:100vw;max-width:none;box-sizing:border-box;border-left:0;border-right:0;max-height:90vh;margin:auto 0 0;border-radius:14px 14px 0 0}}}}
 </style>
 <script>(function(){{var d=document.getElementById("bdD");if(!d||!d.showModal)return;var b=d.querySelector(".bd-db");
 function open(li){{var x=li.querySelector(".bd-x");if(!x)return;b.innerHTML=x.innerHTML;d.showModal();d.scrollTop=0;}}
@@ -669,13 +678,35 @@ PRESS = [  # (媒體, 年, 標題（照原文）, 連結, 圖, 標籤中文, 標
 ]
 
 
+# 英文版：媒體名稱和標題的英譯（標題原文是中文，英文版顯示譯文）
+PRESS_SRC_EN = {"工商時報": "Commercial Times", "清華大學新聞稿": "NTHU press release", "聯合報": "United Daily News",
+                "風傳媒": "Storm Media", "自由時報": "Liberty Times", "陽明交大電子報": "NYCU newsletter",
+                "蕃新聞": "Fan News", "The Hub News": "The Hub News", "中央社": "Central News Agency", "主辦單位 IG": "Organiser's Instagram"}
+PRESS_T_EN = {
+    "清交年度盛事 甲辰梅竹開賽": "NTHU and NYCU's big annual event: the 2024 Meichu Games begin",
+    "甲辰梅竹激戰三日 陽明交大以6比4奪總錦標": "After three days of play, NYCU wins the 2024 Meichu Games 6–4",
+    "高虹安見證、雙長擊鑼宣布 清交梅竹賽正式交鋒": "Mayor looks on as both presidents strike the gong: Meichu Games open",
+    "梅竹賽3/1開戰！清大校長訪選手 一起吃狐狸麵包「整頓交通」": "Meichu Games start 1 March: NTHU's president visits the athletes",
+    "乙巳梅竹七比三再奪總錦標": "2025 Meichu Games: NYCU wins again, 7–3",
+    "大型音樂活動x日式成年禮　新竹「風神祭」6/22南寮15組團體輪番接唱": "Wind Top Fest, Hsinchu: 15 acts at Nanliao on 22 June",
+    "風神音樂祭「一站瘋神」 獨立樂團開唱南寮": "Wind Top Fest brings indie bands to Nanliao",
+    "新竹大型音樂盛會6/28重磅登場　風神音樂祭多組超人氣樂團嗨翻南寮": "Wind Top Fest returns to Nanliao on 28 June with popular bands",
+    "2024臺北白晝之夜活動大公開　11/2準時開啟「夜行動物派對」模式": "Nuit Blanche Taipei 2024 line-up: a nocturnal-animal party on 2 November",
+    "台北白晝之夜大安森林公園登場 法國動物大遊行吸睛民眾搶拍【圖輯】": "Nuit Blanche Taipei in Daan Park: a French animal parade draws crowds",
+    "白晝之夜大安森林公園登場亮點一覽 生態走讀變裝遊行玩整晚": "Nuit Blanche in Daan Park: eco walks and a costume parade all night",
+    "清大音樂文化發展社 × 好樂團 GoodBand 校園講唱會（2024/06/06）": "NTHU music culture club × GoodBand campus live talk (6 June 2024)",
+    "第十五屆人社公演《23:59》首場演出順利結束": "The 15th humanities production 23:59 opens",
+}
+
+
 def press_html(esc, up=""):
     cards = ""
     for i, (src, yr, t, href, img, tz, te, (rz, re_)) in enumerate(spread(PRESS, lambda r: r[5], gap=1)):  # 同一場活動的報導錯開
         pic = (f'<img src="{up}{img}" alt="" loading="lazy">' if img else
                f'<span class="pr-np" aria-hidden="true"><b>{esc(src)}</b><i></i><i></i><i></i><i></i><i></i><i></i></span>')
         cards += (f'<a class="pr{" pr-x8" if i >= 8 else ""}{" pr-x6" if i >= 6 else ""}" href="{esc(href)}" target="_blank" rel="noopener" style="--r:{(-1.4, 1, -.6, 1.3, -1)[i % 5]}deg">'
-                  f'<p class="pr-hd"><b>{esc(src)}</b><span>{yr}</span></p>{pic}<p class="pr-t">{esc(t)}</p>'
+                  f'<p class="pr-hd"><b><span class="zh">{esc(src)}</span><span class="en">{esc(PRESS_SRC_EN.get(src, src))}</span></b><span>{yr}</span></p>{pic}'
+                  f'<p class="pr-t"><span class="zh">{esc(t)}</span><span class="en">{esc(PRESS_T_EN.get(t, t))}</span></p>'
                   f'<p class="pr-ln" aria-hidden="true"><i></i><i></i><i></i></p>'
                   f'<p class="pr-tg"><span># <span class="zh">{tz}</span><span class="en">{te}</span></span>'
                   f'<em><span class="zh">我：{rz}</span><span class="en">Me: {re_}</span></em></p></a>')

@@ -1198,6 +1198,9 @@ setTimeout(function(){{pc.scrollIntoView({{behavior:still?"auto":"smooth",block:
     </div>
     <div class="hx-p" id="hxP"><img src="{IMG_UP}img/me-hero.jpg" alt="傅聖嵐" width="880" height="1100"></div>
     <p class="hx-s hx-s2" aria-hidden="true">{bi(d["sub"])}</p>
+    <script>(function(){{var p=document.getElementById("hxP");if(!p)return;if(!("IntersectionObserver" in window)){{p.classList.add("in");return;}}
+new IntersectionObserver(function(es,o){{if(es[0].isIntersecting){{p.classList.add("in");o.disconnect();}}}},{{threshold:.25}}).observe(p);
+p.addEventListener("click",function(){{p.classList.toggle("tap");}});}})();</script>
   </div>
 </section>
 <div class="mq" aria-hidden="true"><div class="mq-t">{marquee}</div></div>
@@ -1684,6 +1687,11 @@ body:has(.hx,.cx) .prog{background:var(--gold)}
 .hx-p img{position:relative;display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;
   animation:hxWipeB 1.05s .5s cubic-bezier(.6,0,.2,1) both}
 @keyframes hxWipeA{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0)}}
+/* 照片小動畫（她 2026-12-18）：進到畫面才開始刷進來；金框慢慢飄；滑鼠移上去或點一下會微微傾斜 */
+.hx-p:not(.in)::before,.hx-p:not(.in) img{animation-play-state:paused}
+.hx-p.in::before{animation:hxWipeA .9s .1s cubic-bezier(.6,0,.2,1) both,hxDrift 7s 1.2s ease-in-out infinite alternate}
+@keyframes hxDrift{to{transform:translate(-8px,-6px)}}
+.hx-p img{transition:transform .5s cubic-bezier(.2,.9,.3,1.2)}.hx-p:hover img,.hx-p.tap img{transform:rotate(-1.6deg) translate(-4px,-4px)}
 @keyframes hxWipeB{from{clip-path:inset(100% 0 0 0)}to{clip-path:inset(0)}}
 @media (max-width:860px){
   .hx-in{grid-template-columns:1fr;gap:44px;padding:44px 22px 96px}
@@ -1712,7 +1720,7 @@ body:has(.hx,.cx) .prog{background:var(--gold)}
 /* 手機：長的卡片區改成左右滑，首頁不用滑那麼久 */
 @media (max-width:620px){.fcs,.dms,.bds,.hp{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto;scroll-snap-type:x mandatory;gap:14px!important;margin-left:-24px;margin-right:-24px;padding:8px 24px 16px!important;scrollbar-width:none;-webkit-overflow-scrolling:touch}.fcs::-webkit-scrollbar,.dms::-webkit-scrollbar,.bds::-webkit-scrollbar,.hp::-webkit-scrollbar{display:none}.fcs>*,.dms>*,.bds>*,.hp>*{flex:0 0 84%!important;max-width:84%;scroll-snap-align:center;margin:0!important}.swipe-h{display:flex!important}#skills .sks{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;padding-bottom:4px;margin-right:-24px;padding-right:24px}#skills .sks>*{flex:none}#skills .skg{margin-bottom:14px}}
 @media (max-width:620px){#skills .skg{display:grid!important;grid-template-columns:78px 1fr;align-items:center;gap:8px;margin-bottom:0;padding:10px 0!important}#skills .skg h3{margin:0;font-size:12.5px;line-height:1.35}
-.tl .tl-i:not(.now) .tl-n{display:none}.tl .tl-pj{flex-wrap:wrap;gap:5px}.tl .tl-pjk{flex-basis:100%;margin:0 0 1px}.tl .tl-pjc{font-size:11.5px;padding:2px 9px}
+.tl .tl-n{font-size:12px}#featured{margin-top:0!important;padding-top:36px!important}#featured>.bh{margin-bottom:18px}#featured .fc{padding:16px 18px!important;gap:12px!important}#featured .fc-img{max-height:104px;overflow:hidden}#featured .fc-img img{max-height:104px;width:100%;object-fit:contain}#featured .fc-t h3{font-size:19px!important;line-height:1.35}#featured .fc-sk{display:none}#featured .fc-big{margin-bottom:6px}#featured .fc .kicker{margin-bottom:4px}.tl .tl-pj{flex-wrap:wrap;gap:5px}.tl .tl-pjk{flex-basis:100%;margin:0 0 1px}.tl .tl-pjc{font-size:11.5px;padding:2px 9px}
 #about .ab-lede{font-size:16px;line-height:1.75}.row-m .row-t{max-width:calc(100% - 26px)}.row-m .row-pg{margin-left:-10px;align-self:flex-start;padding-top:4px}}
 .swipe-h{display:none;justify-content:flex-end;align-items:center;gap:6px;margin:-4px 0 4px;font-size:12px;color:var(--muted)}
 .rv{opacity:0;transform:translateY(34px);transition:opacity .8s,transform .8s cubic-bezier(.2,.8,.2,1)}
@@ -2348,6 +2356,7 @@ SKILL_GROUPS = [('資料與分析', 'Data & analytics', ['SQL', 'Python', 'sciki
                 ('法規與公部門', 'Compliance & public sector', ['法規遵循', '公部門標案', '投標文件撰寫 (RFP)', '政府機關溝通', '技術文件審查', '跨境法規研究', '個資合規']),
                 ('文件與溝通', 'Writing & communication', ['技術文件撰寫', '商業簡報', '簡報設計', '財務敘事', '決策支援報告']),
                 ('工具與軟體', 'Tools', ['Excel', 'Android 開發', 'Kotlin', 'Jetpack Compose', 'Firebase', '產品上架', 'Capacitor', 'Google Play Console', 'JavaScript', 'OpenStreetMap', '生成式 AI 工具應用']),
+                ('設計與影像', 'Design & media', ['影片剪輯', 'Lightroom', '人像攝影']),
                 ('後端與雲端', 'Backend & cloud', ['Supabase', 'Cloudflare Workers', 'Cloudflare D1', '資料權限設計 (RLS)', 'CI/CD', '自動化測試'])]
 
 
@@ -2415,8 +2424,8 @@ def dp_tabs(cur):
 
 # 單位與作品牆：做過事的單位（文字牌，不放別人的 logo 檔）＋作品封面（不裁切，照原比例排）
 GAL_ORGS = [  # (中文, 英文, 關係中文, 關係英文)
-    ("集星資通", "Justxtar", "工作", "Work"), ("AirQuant", "AirQuant", "工作", "Work"),
-    ("燦通國際資產管理", "CrypToDAM", "實習", "Internship"), ("小數據所", "Small Data Office", "自己的品牌", "My studio"),
+    ("集星資通", "Justxtar", "工作", "Work"), ("AirQuant", "AirQuant", "工作 · 量化交易新創", "Work · Quant-trading start-up"),
+    ("燦通國際資產管理", "CrypToDAM", "實習 · Web3 與數位資產投資", "Internship · Web3 and digital-asset investing"), ("小數據所", "Small Data Office", "自己的品牌", "My studio"),
     ("台灣電力公司", "Taipower", "客戶 · 停車場系統送審", "Client · parking-system submittal"),
     ("桃園市政府", "Taoyuan City Government", "客戶 · 公共工程送審", "Client · public-works submittals"),
     ("台灣水泥", "Taiwan Cement", "客戶", "Client"),
@@ -2979,8 +2988,8 @@ def blog_pages(now, featured_all=(), d_all=None):
              "work/venue-clusters.html": "Python · scikit-learn DBSCAN · BallTree",
              "work/bi-dashboards.html": "Power BI · DAX · Tableau",
              "work/birthday-deals.html": "SQL · PostgreSQL · Python",
-             "work/billing-forecast.html": "Excel 模型 · JavaScript 互動試算",
-             "work/staffing-model.html": "Excel 模型 · JavaScript 互動試算",
+             "work/billing-forecast.html": "Excel model · JavaScript calculator",
+             "work/staffing-model.html": "Excel model · JavaScript calculator",
              "work/bandary.html": "Kotlin · Jetpack Compose · Firebase",
              "work/relatestats.html": "Kotlin · Jetpack Compose"}
     ORDER = ["work/sql-report.html", "work/ml-autofill.html", "work/venue-clusters.html", "work/bi-dashboards.html",

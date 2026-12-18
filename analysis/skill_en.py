@@ -1,5 +1,6 @@
 """技能標籤的英文。中文是 profile.json 裡的原字；英文版網頁顯示這裡的對照。"""
 SKILL_EN = {
+ '影片剪輯': 'Video editing', 'Lightroom': 'Lightroom',
  'API 串接 (REST)': 'REST API integration', 'Android 開發': 'Android development', 'Excel 建模': 'Excel modelling',
  'LLM 應用': 'LLM applications', '人像攝影': 'Portrait photography', '人力資源規劃': 'Workforce planning',
  '使用者研究': 'User research', '供應商管理': 'Vendor management', '個資合規': 'Data privacy compliance',

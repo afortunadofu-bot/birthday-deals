@@ -107,6 +107,8 @@ def html():
       '<dt class="j"><span class="zh">忌</span><span class="en">Don\\'t</span></dt><dd><span class="zh">'+esc(s[6])+'</span><span class="en">'+esc(s[7])+'</span></dd></dl></div>'+
       '<p class="gc-again"><span class="zh">'+(n>1?"這是你今天的第 "+n+" 顆。":"不喜歡這支？再轉一次。")+'</span><span class="en">'+(n>1?"That's capsule number "+n+" today.":"Not your fortune? Turn again.")+'</span></p>';
     var sl=res.querySelector(".gc-slip"); if(still) sl.classList.add("on"); else requestAnimationFrame(function(){{requestAnimationFrame(function(){{sl.classList.add("on");}});}});
+    // 手機：籤在扭蛋機下面，看不到就自動捲過去（她 2026-12-18）
+    var r=res.getBoundingClientRect(); if(innerWidth<=760&&(r.top>innerHeight*.6||r.bottom>innerHeight)) scrollTo({{top:r.top+scrollY-90,behavior:still?"auto":"smooth"}});
   }}
   k.addEventListener("click",function(){{
     if(busy) return; busy=true;
