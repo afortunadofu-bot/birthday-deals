@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "birthday_offers"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "43efe9b9-2563-548a-a702-d10c078ae7c9"
+  }
+}

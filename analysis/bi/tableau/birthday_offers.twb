@@ -1,0 +1,133 @@
+<?xml version='1.0' encoding='utf-8' ?>
+<workbook original-version='18.1' source-build='2025.1.0' source-platform='win' version='18.1' xmlns:user='http://www.tableausoftware.com/xml/user'>
+  <preferences />
+  <datasources>
+    <datasource caption="offers" inline='true' name="federated.offers0" version='18.1'>
+      <connection class='federated'>
+        <named-connections>
+          <named-connection caption="offers" name="textscan.offers">
+            <connection class='textscan' directory="C:/Users/user/Desktop/工作/9私/birthday deals/claude/analysis/bi/data" filename="offers.csv" password='' server='' />
+          </named-connection>
+        </named-connections>
+        <relation connection="textscan.offers" name="offers.csv" table="[offers#csv]" type='table'>
+          <columns character-set='UTF-8' header='yes' locale='zh_TW' separator=','><column datatype="string" name="offer_id" ordinal="0" /><column datatype="string" name="品牌" ordinal="1" /><column datatype="string" name="類別" ordinal="2" /><column datatype="string" name="入會方式" ordinal="3" /><column datatype="string" name="入會費用" ordinal="4" /><column datatype="integer" name="需提前天數" ordinal="5" /><column datatype="string" name="當天可辦" ordinal="6" /><column datatype="string" name="優惠型態" ordinal="7" /><column datatype="real" name="面額" ordinal="8" /><column datatype="string" name="全台連鎖" ordinal="9" /><column datatype="string" name="來源等級" ordinal="10" /><column datatype="string" name="期限類型" ordinal="11" /><column datatype="integer" name="回報次數" ordinal="12" /><column datatype="real" name="成功率" ordinal="13" /><column datatype="integer" name="收藏次數" ordinal="14" /><column datatype="integer" name="留言數" ordinal="15" /></columns>
+        </relation>
+      </connection>
+      <column caption="offer_id" datatype="string" name="[offer_id]" role="dimension" type="nominal" /><column caption="品牌" datatype="string" name="[品牌]" role="dimension" type="nominal" /><column caption="類別" datatype="string" name="[類別]" role="dimension" type="nominal" /><column caption="入會方式" datatype="string" name="[入會方式]" role="dimension" type="nominal" /><column caption="入會費用" datatype="string" name="[入會費用]" role="dimension" type="nominal" /><column caption="需提前天數" datatype="integer" name="[需提前天數]" role="measure" type="quantitative" /><column caption="當天可辦" datatype="string" name="[當天可辦]" role="dimension" type="nominal" /><column caption="優惠型態" datatype="string" name="[優惠型態]" role="dimension" type="nominal" /><column caption="面額" datatype="real" name="[面額]" role="measure" type="quantitative" /><column caption="全台連鎖" datatype="string" name="[全台連鎖]" role="dimension" type="nominal" /><column caption="來源等級" datatype="string" name="[來源等級]" role="dimension" type="nominal" /><column caption="期限類型" datatype="string" name="[期限類型]" role="dimension" type="nominal" /><column caption="回報次數" datatype="integer" name="[回報次數]" role="measure" type="quantitative" /><column caption="成功率" datatype="real" name="[成功率]" role="measure" type="quantitative" /><column caption="收藏次數" datatype="integer" name="[收藏次數]" role="measure" type="quantitative" /><column caption="留言數" datatype="integer" name="[留言數]" role="measure" type="quantitative" /><column caption='免費占比' datatype='real' default-format='p0.0%' name='[Calc_free]' role='measure' type='quantitative'><calculation class='tableau' formula='SUM(IF CONTAINS([優惠型態], &quot;免費&quot;) THEN 1 ELSE 0 END) / COUNT([offer_id])' /></column><column caption='平均成功率' datatype='real' default-format='p0.0%' name='[Calc_sr]' role='measure' type='quantitative'><calculation class='tableau' formula='AVG([成功率]) / 100' /></column>
+    </datasource>
+    <datasource caption="offer_county" inline='true' name="federated.county0" version='18.1'>
+      <connection class='federated'>
+        <named-connections>
+          <named-connection caption="offer_county" name="textscan.offer_county">
+            <connection class='textscan' directory="C:/Users/user/Desktop/工作/9私/birthday deals/claude/analysis/bi/data" filename="offer_county.csv" password='' server='' />
+          </named-connection>
+        </named-connections>
+        <relation connection="textscan.offer_county" name="offer_county.csv" table="[offer_county#csv]" type='table'>
+          <columns character-set='UTF-8' header='yes' locale='zh_TW' separator=','><column datatype="string" name="offer_id" ordinal="0" /><column datatype="string" name="縣市" ordinal="1" /><column datatype="string" name="涵蓋方式" ordinal="2" /></columns>
+        </relation>
+      </connection>
+      <column caption="offer_id" datatype="string" name="[offer_id]" role="dimension" type="nominal" /><column caption="縣市" datatype="string" name="[縣市]" role="dimension" type="nominal" /><column caption="涵蓋方式" datatype="string" name="[涵蓋方式]" role="dimension" type="nominal" />
+    </datasource>
+  </datasources>
+  <worksheets>
+    <worksheet name="各類別優惠數">
+      <layout-options><title><formatted-text><run fontsize='12' bold='true'>各類別優惠數</run></formatted-text></title></layout-options>
+      <table>
+        <view>
+          <datasources><datasource caption="offers" name="federated.offers0" /></datasources>
+          <datasource-dependencies datasource="federated.offers0"><column datatype='string' name="[類別]" role='dimension' type='nominal' /><column datatype='string' name='[offer_id]' role='dimension' type='nominal' /><column-instance column="[類別]" derivation='None' name="[none:類別:nk]" pivot='key' type='nominal' /><column-instance column='[offer_id]' derivation="Count" name="[cnt:offer_id:qk]" pivot='key' type='quantitative' /></datasource-dependencies>
+          <sort class='computed' column="[federated.offers0].[none:類別:nk]" direction='DESC' using="[federated.offers0].[cnt:offer_id:qk]" />
+          <aggregation value='true' />
+        </view>
+        <style />
+        <panes>
+          <pane selection-relaxation-option='selection-relaxation-allow'>
+            <view><breakdown value='auto' /></view>
+            <mark class="Bar" />
+            
+            <style><style-rule element='mark'><format attr='mark-color' value="#a87b22" /></style-rule></style>
+          </pane>
+        </panes>
+        <rows>[federated.offers0].[none:類別:nk]</rows>
+        <cols>[federated.offers0].[cnt:offer_id:qk]</cols>
+      </table>
+    </worksheet>
+    <worksheet name="各縣市可用的優惠數">
+      <layout-options><title><formatted-text><run fontsize='12' bold='true'>各縣市可用的優惠數</run></formatted-text></title></layout-options>
+      <table>
+        <view>
+          <datasources><datasource caption="offer_county" name="federated.county0" /></datasources>
+          <datasource-dependencies datasource="federated.county0"><column datatype='string' name="[縣市]" role='dimension' type='nominal' /><column datatype='string' name='[offer_id]' role='dimension' type='nominal' /><column-instance column="[縣市]" derivation='None' name="[none:縣市:nk]" pivot='key' type='nominal' /><column-instance column='[offer_id]' derivation="CountD" name="[ctd:offer_id:qk]" pivot='key' type='quantitative' /></datasource-dependencies>
+          <sort class='computed' column="[federated.county0].[none:縣市:nk]" direction='DESC' using="[federated.county0].[ctd:offer_id:qk]" />
+          <aggregation value='true' />
+        </view>
+        <style />
+        <panes>
+          <pane selection-relaxation-option='selection-relaxation-allow'>
+            <view><breakdown value='auto' /></view>
+            <mark class="Bar" />
+            
+            <style><style-rule element='mark'><format attr='mark-color' value="#a87b22" /></style-rule></style>
+          </pane>
+        </panes>
+        <rows>[federated.county0].[none:縣市:nk]</rows>
+        <cols>[federated.county0].[ctd:offer_id:qk]</cols>
+      </table>
+    </worksheet>
+    <worksheet name="優惠型態">
+      <layout-options><title><formatted-text><run fontsize='12' bold='true'>優惠型態</run></formatted-text></title></layout-options>
+      <table>
+        <view>
+          <datasources><datasource caption="offers" name="federated.offers0" /></datasources>
+          <datasource-dependencies datasource="federated.offers0"><column datatype='string' name="[優惠型態]" role='dimension' type='nominal' /><column datatype='string' name='[offer_id]' role='dimension' type='nominal' /><column-instance column="[優惠型態]" derivation='None' name="[none:優惠型態:nk]" pivot='key' type='nominal' /><column-instance column='[offer_id]' derivation="Count" name="[cnt:offer_id:qk]" pivot='key' type='quantitative' /></datasource-dependencies>
+          
+          <aggregation value='true' />
+        </view>
+        <style />
+        <panes>
+          <pane selection-relaxation-option='selection-relaxation-allow'>
+            <view><breakdown value='auto' /></view>
+            <mark class="Pie" />
+            <encodings><color column="[federated.offers0].[none:優惠型態:nk]" /><wedge-size column="[federated.offers0].[cnt:offer_id:qk]" /><text column="[federated.offers0].[none:優惠型態:nk]" /></encodings>
+            <style><style-rule element='mark'><format attr='mark-color' value="#a87b22" /></style-rule></style>
+          </pane>
+        </panes>
+        <rows></rows>
+        <cols></cols>
+      </table>
+    </worksheet>
+    <worksheet name="重點數字">
+      <layout-options><title><formatted-text><run fontsize='12' bold='true'>重點數字</run></formatted-text></title></layout-options>
+      <table>
+        <view>
+          <datasources><datasource caption="offers" name="federated.offers0" /></datasources>
+          <datasource-dependencies datasource="federated.offers0"><column datatype='string' name='[offer_id]' role='dimension' type='nominal' /><column caption='免費占比' datatype='real' default-format='p0.0%' name='[Calc_free]' role='measure' type='quantitative'><calculation class='tableau' formula='SUM(IF CONTAINS([優惠型態], &quot;免費&quot;) THEN 1 ELSE 0 END) / COUNT([offer_id])' /></column><column caption='平均成功率' datatype='real' default-format='p0.0%' name='[Calc_sr]' role='measure' type='quantitative'><calculation class='tableau' formula='AVG([成功率]) / 100' /></column><column-instance column='[Calc_free]' derivation='User' name='[usr:Calc_free:qk]' pivot='key' type='quantitative' /><column-instance column='[Calc_sr]' derivation='User' name='[usr:Calc_sr:qk]' pivot='key' type='quantitative' /><column-instance column='[offer_id]' derivation="Count" name="[cnt:offer_id:qk]" pivot='key' type='quantitative' /></datasource-dependencies>
+          
+          <aggregation value='true' />
+        </view>
+        <style />
+        <panes>
+          <pane selection-relaxation-option='selection-relaxation-allow'>
+            <view><breakdown value='auto' /></view>
+            <mark class="Text" />
+            <encodings><text column="[federated.offers0].[cnt:offer_id:qk]" /><text column="[federated.offers0].[usr:Calc_free:qk]" /><text column="[federated.offers0].[usr:Calc_sr:qk]" /></encodings>
+            <style><style-rule element='mark'><format attr='mark-color' value="#a87b22" /></style-rule></style>
+          </pane>
+        </panes>
+        <rows></rows>
+        <cols></cols>
+      </table>
+    </worksheet>
+  </worksheets>
+  <dashboards>
+    <dashboard name='壽星日優惠總覽'>
+      <style />
+      <size maxheight='760' maxwidth='1280' minheight='760' minwidth='1280' />
+      <zones>
+        <zone h='100000' id='2' type-v2='layout-basic' w='100000' x='0' y='0'><zone h='8000' id='3' type-v2='text' w='98000' x='1000' y='1000'><formatted-text><run fontsize='20' bold='true'>壽星日優惠總覽</run><run>&#10;</run><run fontsize='10'>581 筆生日優惠，資料來自壽星日（使用者回報與收藏）</run></formatted-text></zone><zone h='14000' id='4' name="重點數字" w='98000' x='1000' y='10000' /><zone h='74000' id='5' name="各類別優惠數" w='32000' x='1000' y='25000' /><zone h='74000' id='6' name="各縣市可用的優惠數" w='32000' x='34000' y='25000' /><zone h='74000' id='7' name="優惠型態" w='32000' x='67000' y='25000' /></zone>
+      </zones>
+    </dashboard>
+  </dashboards>
+  <windows><window class='worksheet' hidden='true' maximized='true' name="各類別優惠數"><cards><edge name='left'><strip size='160'><card type='pages' /><card type='filters' /><card type='marks' /></strip></edge><edge name='top'><strip size='2147483647'><card type='columns' /></strip><strip size='2147483647'><card type='rows' /></strip><strip size='31'><card type='title' /></strip></edge></cards></window><window class='worksheet' hidden='true' maximized='true' name="各縣市可用的優惠數"><cards><edge name='left'><strip size='160'><card type='pages' /><card type='filters' /><card type='marks' /></strip></edge><edge name='top'><strip size='2147483647'><card type='columns' /></strip><strip size='2147483647'><card type='rows' /></strip><strip size='31'><card type='title' /></strip></edge></cards></window><window class='worksheet' hidden='true' maximized='true' name="優惠型態"><cards><edge name='left'><strip size='160'><card type='pages' /><card type='filters' /><card type='marks' /></strip></edge><edge name='top'><strip size='2147483647'><card type='columns' /></strip><strip size='2147483647'><card type='rows' /></strip><strip size='31'><card type='title' /></strip></edge></cards></window><window class='worksheet' hidden='true' maximized='true' name="重點數字"><cards><edge name='left'><strip size='160'><card type='pages' /><card type='filters' /><card type='marks' /></strip></edge><edge name='top'><strip size='2147483647'><card type='columns' /></strip><strip size='2147483647'><card type='rows' /></strip><strip size='31'><card type='title' /></strip></edge></cards></window><window class='dashboard' maximized='true' name='壽星日優惠總覽'><viewpoints><viewpoint name="各類別優惠數" /><viewpoint name="各縣市可用的優惠數" /><viewpoint name="優惠型態" /><viewpoint name="重點數字" /></viewpoints><active id='-1' /></window>
+  </windows>
+</workbook>

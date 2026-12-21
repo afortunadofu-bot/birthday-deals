@@ -1,0 +1,12 @@
+{
+"優惠數 = COUNTD": "Offers = COUNTD",
+"免費占比 = COUNTD": "Free share = COUNTD",
+"免費占比 =": "Free share =",
+"[優惠數]": "[Offers]",
+"[成功率]": "[Success rate]",
+"[優惠型態]": "[Offer type]",
+"offers[優惠型態]": "offers[Offer type]",
+"\"免費（有低消）\"": "\"Free (with minimum)\"",
+"\"免費（無低消）\"": "\"Free (no minimum)\"",
+"\"免費\"": "\"Free\""
+}
