@@ -61,7 +61,8 @@ def home(f):
     # 第一次點進來的人要先知道：這是誰的、在分析什麼、怎麼讀
     intro = th.card("這裡是什麼", f"""
   <p class="lede">我下班做了三個產品：生日優惠網站「壽星日」、聽團記錄 App「Bandary」、
-    不連網的社交分析 App「RelateStats」。這裡用它們的真實資料做分析，另外兩份用的是工作上的工程案。</p>
+    不連網的社交分析 App「RelateStats」。這裡用它們的真實資料做分析，另外兩份用的是工作上的工程案。
+    Excel、Power BI、Tableau 三個營運儀表板是同一間假設的公司，資料是模擬的。</p>
   <p>每一份都從一個實際的問題開始，照同一個順序寫：<b>想知道什麼 → 資料從哪來 →
     怎麼算 → 算出什麼 → 因此改了什麼</b>。SQL 和程式都附上，沒做起來的部分也寫了。</p>
   <p class="note">只想看結論，每張卡片下面那三行就是。想看我做過的事和結果，
@@ -84,11 +85,18 @@ def home(f):
              "資料本身有多可信：只有 12% 有品牌官方來源"],
             "SQL"),
         th.case_card(
+            "ops-dashboard.html", "Excel 營運儀表板",
+            "想知道：營收明明達標，為什麼賺的錢變少？",
+            ["營收達成 103%，營業利益只有目標的 78%",
+             "一路拆到原因：低毛利的賣多、研發缺人改用外包、兩個客戶拖款",
+             "換月份、換資料都會重算，Excel 檔可以下載（假設公司、模擬資料）"],
+            "儀表板"),
+        th.case_card(
             "bi-dashboards.html", "Power BI 與 Tableau 儀表板",
-            "想知道：同一份優惠資料，換成公司常用的報表工具做得出來嗎？",
-            ["Power BI：多對多關聯、雙向篩選，量值用 DAX 寫",
-             "Tableau：一張攤平的表，用不重複計數避免重複算",
-             "兩邊的數字對得起來：581 筆、免費 57.0%、當天可辦 65.8%"],
+            "想知道：毛利率從哪個月、哪個產品開始掉？誰欠錢、欠多久？",
+            ["Power BI：毛利率從 3 月的 42.2% 掉到 11 月的 35.3%，問題在硬體和專案導入",
+             "Tableau：逾期的 2,237 萬裡，84% 是兩個客戶欠的",
+             "跟 Excel 那份是同一間公司，數字對得起來（假設公司、模擬資料）"],
             "儀表板"),
         th.case_card(
             "bandary.html", "Bandary 聽團曆",
@@ -116,7 +124,7 @@ def home(f):
         "想知道：一個工務所到底要配幾個人？把職務拆成工時再回推。",
         ["編制在業界多半靠經驗喊，喊少了做不完、喊多了成本吃掉利潤",
          "一人月以 150 小時計（名目 176 扣掉交通、等待、會議與請假）",
-         "現場人力的尖峰在結構期、行政文件的尖峰在裝修期，兩條曲線不同步"],
+         "現場人力的尖峰在結構期、行政文件的尖峰在裝修期。兩條曲線不同步"],
         "本業・自己做的試算模型")
 
     projects = "".join([
@@ -146,7 +154,7 @@ def home(f):
     return th.page(
         filename="index.html",
         title="分析筆記",
-        lead="三個自己做的產品、兩個本業工程案，用真實資料做的分析。每一份都附 SQL 和程式。",
+        lead="三個自己做的產品、兩個本業工程案，用真實資料做的分析，再加一間假設公司的營運儀表板。",
         desc="傅聖嵐的分析筆記：壽星日、Bandary、RelateStats、商圈分群、文字分類、"
              "請款預估的 SQL、模型與圖表。",
         meta=f"內容更新 {STAMP}",
@@ -171,7 +179,7 @@ def birthday_deals(con, f):
 
     intro = f"""
   <p class="lede">壽星日收台灣各品牌的生日優惠，可以篩選、收藏、記錄自己省下多少。
-    2026 年 8 月開站，到現在 154 個版本。企劃、開發、資料整理、分析都是我一個人。</p>
+    2026 年 8 月開站，到現在 200 多個版本。企劃、開發、資料整理、分析都是我一個人。</p>
   <p>這一頁講的是分析的部分：這個產品該看哪些數字、我實際算出了什麼、
     算完之後改了什麼。完整的 SQL 跟圖表在
     <a href="sql-report.html">九題報告</a>那一頁。</p>
@@ -336,7 +344,7 @@ def birthday_deals(con, f):
         lead="台灣各品牌的生日優惠，可以篩選、收藏、記錄自己省下多少。",
         desc="壽星日的產品分析案例：指標框架、供給面分析、資料治理、成本分析與決策紀錄。",
         meta=f'<a class="live-btn" href="{SITE_URL}">開啟線上產品 ↗</a>　'
-             f"2026-08 開站，154 個版本　·　角色：企劃／開發／分析　·　更新 {STAMP}",
+             f"2026-08 開站，200 多個版本　·　角色：企劃／開發／分析　·　更新 {STAMP}",
         body=body,
     )
 
@@ -362,7 +370,7 @@ def bandary():
   <p>Play 的評論量少又慢，而且只有已經很不爽或很喜歡的人會留。所以 App 裡做了
     「我的 → 支持與回饋 → 意見回饋」，送出直接寫進 Firestore 的
     <code>feedback</code>：分類（bug／功能／其他）、內容、<b>1–5 星滿意度</b>、
-    選填聯絡方式。滿意度那一欄是後來補的，沒有它，回饋只能讀，不能算。</p>
+    選填聯絡方式。滿意度那一欄是後來補的。沒有它，回饋只能讀不能算。</p>
   <p>收集方式跟統計口徑寫在 <code>docs/USER_FEEDBACK.md</code>：
     平均滿意度怎麼算、NPS 近似值怎麼換算、每期要更新哪幾節，
     還有一張「使用者說了什麼 → 哪一版改了什麼 → 之後反應」的迭代表，
@@ -880,92 +888,146 @@ background:#f9f9f7;color:#0b0b0b;font:15px/1.8 system-ui,-apple-system,
 # ─────────────────── Power BI 與 Tableau ───────────────────
 
 def bi_dashboards():
-    import csv
-    bi = HERE / "bi" / "data"
-    if not (bi / "offers.csv").exists():
-        return None
-    with open(bi / "offers.csv", encoding="utf-8-sig") as fh:
-        n = sum(1 for _ in csv.DictReader(fh))
-    with open(bi / "offer_county.csv", encoding="utf-8-sig") as fh:
-        n_oc = sum(1 for _ in csv.DictReader(fh))
-    with open(bi / "offers_flat.csv", encoding="utf-8-sig") as fh:
-        n_flat = sum(1 for _ in csv.DictReader(fh))
-
-    intro = f"""
-  <p class="lede">前面幾頁的圖都是我用 Python 自己畫的。但大部分公司看報表用的是
-    Power BI 或 Tableau，所以我拿壽星日同一份資料，兩邊各做一個儀表板。</p>
-  <p>兩個版本都有：總共幾筆優惠、免費的占幾成、生日當天就能辦會員的有幾成、
-    使用者回報成功率，再加上各類別、各縣市、優惠型態的分布。
-    Power BI 版多了入會方式和區域篩選。</p>
+    """Power BI、Tableau：跟 Excel 同一間假設公司。資料由 bi/export_ops.py 匯出。"""
+    intro = """
+  <p class="lede">同一間假設的公司，三個工具各回答一個問題。Excel 那頁看利益為什麼少了，
+    這裡用 Power BI 看毛利率從哪個月、哪個產品開始掉，用 Tableau 看誰欠錢、欠多久。</p>
+  <p class="note">公司是假設的，資料全部是模擬的，問題也是我刻意放進去的。單位都是萬元。</p>
 """
-
-    data = f"""
-  <p>從分析資料庫匯出三張表（<code>bi/export_bi.py</code>），兩個工具都讀同一批 CSV：</p>
-  <table class="metrics"><thead><tr><th>表</th><th>一列是什麼</th><th>筆數</th></tr></thead><tbody>
-    <tr><th scope="row">offers</th><td>一筆優惠，含類別、入會方式、優惠型態、回報次數、成功率</td><td>{n:,}</td></tr>
-    <tr><th scope="row">offer_county</th><td>一筆優惠在一個縣市可用。全台連鎖的會展開成 22 列</td><td>{n_oc:,}</td></tr>
-    <tr><th scope="row">counties</th><td>縣市、所屬區域、排列順序</td><td>22</td></tr>
-  </tbody></table>
-  <p>Tableau 另外多一張 offers_flat（{n_flat:,} 列），是 offers 和 offer_county 先合併好的版本，原因寫在下面。</p>
-  <p>資料庫裡存的是英文代碼（<code>free_min</code>、<code>ocard</code>），匯出時就換成中文
-    （免費（有低消）、OCard），看報表的人不用再查代碼。</p>
-"""
-
     pbi = """
-  <figure class="shot"><img src="img/bi/powerbi.jpg" alt="Power BI 儀表板：壽星日優惠總覽" loading="lazy">
-    <figcaption>Power BI Desktop 畫面。右上角可以依區域篩選，所有圖一起連動。</figcaption></figure>
-  <p><b>資料模型</b>：一筆優惠可以在很多縣市用，一個縣市也有很多優惠，是多對多。
-    中間放 offer_county 當橋接表，接到 offers 的那條關聯設成雙向篩選，
-    選「北部」時，類別、優惠型態那幾張圖才會跟著變。</p>
-  <p><b>量值</b>用 DAX 寫，例如免費占比：</p>
-  <pre><code>免費占比 =
-DIVIDE (
-    CALCULATE ( [優惠數], offers[優惠型態] IN { "免費（有低消）", "免費（無低消）" } ),
-    [優惠數]
-)</code></pre>
-  <p>「當天可辦占比」的分母只算有填提前天數的優惠，沒填的不算進去，
-    不然沒資料的會被當成「不能當天辦」。</p>
-  <p>整個專案存成 PBIP，模型和每張圖都是純文字檔，用 Python 產生（<code>bi/build_pbip.py</code>），
-    可以進版本控制，改了什麼看 diff 就知道。</p>
+  <figure class="shot"><img src="img/bi/powerbi.jpg" alt="Power BI 儀表板：營收達標，毛利率卻從 4 月開始一路往下掉，附每月毛利率、各產品線跟目標的差距、毛利差額的原因和研發費用" loading="lazy">
+    <figcaption>Power BI Desktop 畫面，1–11 月。右上角可以選季度，所有圖一起連動。</figcaption></figure>
+  <p><b>看到什麼</b></p>
+  <ul>
+    <li>營收每個月都差不多達標，毛利率卻從 3 月的 42.2% 掉到 11 月的 35.3%。只看營收，要到年底才會發現。</li>
+    <li>四條產品線裡，變差的是硬體和專案導入。11 月分別比目標低 4.6 和 5.9 個百分點，維護幾乎沒動。</li>
+    <li>軟體訂閱是賣得不夠，少賺 296 萬。硬體多賣賺到的 197 萬，被變低的毛利率吃掉 198 萬，等於白忙。</li>
+    <li>研發缺 5 人，用外包補，8 月起每個月多花將近 20 萬。</li>
+  </ul>
+  <p><b>可以接著決定</b>：硬體和專案導入的報價要不要重談，軟體訂閱要不要加業務人力，研發的缺要不要趕快補。</p>
 """
-
     tab = """
-  <figure class="shot"><img src="img/bi/tableau.jpg" alt="Tableau 儀表板：壽星日優惠總覽" loading="lazy">
-    <figcaption>Tableau Public 畫面，讀的是 offers_flat。</figcaption></figure>
-  <p>Tableau 讀的是攤平後的 offers_flat：一筆優惠在幾個縣市可用，就重複幾列。
-    這樣做縣市那張圖最簡單，代價是其他數字都不能直接加總，全台連鎖會被算 22 次。
-    所以優惠數一律用不重複計數：</p>
-  <pre><code>優惠數 = COUNTD([Offer Id])
-免費占比 = COUNTD(IF CONTAINS([優惠型態], "免費") THEN [Offer Id] END) / COUNTD([Offer Id])</code></pre>
-  <p>平均成功率比較麻煩，成功率每列都有一份，要先除以這筆優惠重複了幾列再加總：</p>
-  <pre><code>SUM([成功率] / {FIXED [Offer Id] : COUNT([Offer Id])})
-  / COUNTD(IF NOT ISNULL([成功率]) THEN [Offer Id] END) / 100</code></pre>
-  <p>算出來四個數字跟 Power BI 版一樣，兩邊互相對帳。活頁簿是在 Tableau Public 介面上拉的，
-    沒有上傳到 Tableau Public 雲端。</p>
+  <figure class="shot"><img src="img/bi/tableau.jpg" alt="Tableau 儀表板：兩個客戶從五、六月起就沒付款，逾期的錢 84% 卡在他們，附每張發票的付款狀態、每月底逾期金額和帳齡" loading="lazy">
+    <figcaption>Tableau Public 畫面，11 月底的應收帳款。</figcaption></figure>
+  <p><b>看到什麼</b></p>
+  <ul>
+    <li>還沒收到的錢有 6,854 萬，其中 2,237 萬已經逾期，84% 是客戶 C 和 G 欠的。</li>
+    <li>左邊一格是一張發票。C 從 5 月、G 從 6 月開立的發票起，到期的一張都沒付。其他客戶偶爾晚付，但目前只剩 A 有一張還沒收到。</li>
+    <li>逾期金額 6 月底只有 113 萬，五個月後變成 2,237 萬。</li>
+    <li>客戶 C 欠的 1,201 萬，四成已經拖超過 90 天。</li>
+  </ul>
+  <p>A 那張 366 萬才剛逾期，不到 30 天。金額大，但跟 C、G 是兩回事，先打電話問就好。</p>
+  <p><b>可以接著決定</b>：C 和 G 要不要先停止出貨、改成收現，由誰去談。</p>
 """
+    use = """
+  <p>這兩頁用到的欄位，一般公司的會計和業務系統裡都有。換成別家公司時，要對應的是這些：</p>
+  <table class="metrics"><thead><tr><th>儀表板</th><th>需要的資料</th><th>換個產業可以看</th></tr></thead><tbody>
+    <tr><th scope="row">毛利率</th><td>每月各產品的營收、毛利、目標，各部門的預算和實際花費</td><td>門市、工程案、客戶專案，哪一個從什麼時候開始變薄</td></tr>
+    <tr><th scope="row">應收帳款</th><td>發票的客戶、開票日、金額、收款日</td><td>工程請款、經銷商貨款、訂閱續約款，誰固定晚付</td></tr>
+  </tbody></table>
+"""
+    how = """
+  <p>模擬資料跟 <a href="ops-dashboard.html">Excel 營運儀表板</a>是同一份，由 <code>bi/export_ops.py</code> 匯出，
+    所以三邊的營收、利益、逾期金額都一樣。</p>
+  <p><b>Power BI</b>：營收、費用、人力三張表，都用「月」連到同一張月份表，選一次季度就能一起篩。
+    毛利為什麼少了，用兩個 DAX 量值拆開，一個是賣多賣少，一個是每賣一元賺多少：</p>
+  <pre><code>賣多賣少 =
+SUMX (
+    VALUES ( '營收'[產品線] ),
+    CALCULATE ( ( SUM ( '營收'[實際營收] ) - SUM ( '營收'[目標營收] ) ) * [目標毛利率] )
+)
 
-    body = (th.card("", intro)
-            + th.card("資料怎麼準備", data + dg.flow([
-                ("分析資料庫", "SQLite"), ("bi/export_bi.py", "代碼換成中文"),
-                ("offers ／ offer_county ／ counties", "三張 CSV", "hi"),
-            ], end=[("Power BI", "offer_county 當橋接表，雙向篩選"), ("Tableau", "先合併成 offers_flat，用 COUNTD 去重")],
-               caption="同一批 CSV 餵兩個工具，最後四個數字互相對帳。")
-            + dg.flow([("offers", "一筆優惠一列"), ("offer_county", "優惠 × 縣市，橋接表", "hi"), ("counties", "22 個縣市")],
-                      arrows=["雙向篩選", "單向"],
-                      caption="Power BI 的多對多模型：選「北部」時，類別和優惠型態的圖才會跟著變。"))
-            + th.card("Power BI 版", pbi)
-            + th.card("Tableau 版", tab)
-            + tools_card("bi-dashboards.html")
-            + links_card("bi-dashboards.html"))
+毛利率高低 =
+SUMX (
+    VALUES ( '營收'[產品線] ),
+    CALCULATE ( SUM ( '營收'[實際毛利] ) - SUM ( '營收'[實際營收] ) * [目標毛利率] )
+)</code></pre>
+  <p>一定要先一個產品一個產品算再加總。直接用全公司的毛利率算，會把「低毛利的賣比較多」誤認成「毛利率變差」。</p>
+  <p><b>Tableau</b>：資料是每張發票在每個月底各一列，記錄當時收到沒、逾期幾天。
+    同一張發票會出現很多次，所以除了「每月底逾期」那張圖，其他都只看 11 月底，才不會重複加總。</p>
+  <p>兩份檔案都是用 Python 產生的（<code>bi/build_pbip.py</code>、<code>bi/build_twb.py</code>），
+    再用 Power BI Desktop 和 Tableau Public 打開，核對數字和畫面。</p>
+"""
     return th.page(
         filename="bi-dashboards.html",
         title="Power BI 與 Tableau 儀表板",
-        lead=f"壽星日 {n:,} 筆生日優惠，同一份資料在兩個工具各做一版。",
-        desc="用壽星日的生日優惠資料，在 Power BI 和 Tableau 各做一個儀表板：資料準備、"
-             "多對多關聯、DAX 量值與 Tableau 計算欄位。",
-        meta=f"資料：壽星日 {n:,} 筆優惠　·　更新 {STAMP}",
-        body=body,
+        lead="毛利率從哪個月開始掉、是哪個產品；誰欠錢、欠多久。同一間假設公司，兩個儀表板。",
+        desc="用 Power BI 看毛利率從哪個月、哪個產品開始掉，用 Tableau 看誰欠錢、欠多久。"
+             "附 DAX 量值、資料模型和做法。假設公司，模擬資料。",
+        meta=f"資料：假設公司，全部模擬　·　更新 {STAMP}",
+        body=(th.card("", intro) + th.card("Power BI：毛利率從哪裡開始掉", pbi)
+              + th.card("Tableau：誰欠錢、欠多久", tab) + th.card("換成別家公司", use)
+              + th.card("怎麼做的", how)
+              + tools_card("bi-dashboards.html") + links_card("bi-dashboards.html")),
     )
+
+
+def ops_dashboard():
+    """Excel 營運儀表板：假設公司、模擬資料。檔案由 bi/excel/build_ops.py 產生。"""
+    intro = """
+  <p class="lede">營收達標，錢卻變少，這種事哪個產業都會遇到。我假設一間公司，
+    用 Excel 做一頁營運儀表板，讓主管從結果一路看到原因，再看到這個月要決定什麼。</p>
+  <p class="note">公司是假設的，資料全部是模擬的，問題也是我刻意放進去的。單位都是萬元。</p>
+  <p><a href="files/ops-dashboard.xlsx" download>下載 Excel 檔</a>，右上角可以換月份。</p>
+"""
+    dash = """
+  <figure class="shot"><img src="img/bi/excel-ops.jpg" alt="Excel 營運儀表板：營收達成 103%，營業利益只有目標的 78%，下面是每月營收、利益拆解、產品線、部門費用、應收帳款和要決定的三件事" loading="lazy">
+    <figcaption>1–11 月累計。橘色只用在要注意的地方，標題也是公式，換月份會跟著改寫。</figcaption></figure>
+"""
+    why = """
+  <p>只看營收會以為今年很好，11 個月裡 10 個月達標。可是營業利益比目標少 521 萬，往下拆：</p>
+  <table class="metrics"><thead><tr><th>原因</th><th>影響利益</th><th>怎麼看出來的</th></tr></thead><tbody>
+    <tr><th scope="row">產品組合</th><td>−301 萬</td><td>毛利率 22% 的硬體賣到目標的 110%，毛利率 72% 的軟體訂閱只有 92%</td></tr>
+    <tr><th scope="row">毛利率</th><td>−342 萬</td><td>硬體低了 2.1 個百分點，專案導入低了 2.7 個百分點</td></tr>
+    <tr><th scope="row">人事＋外包</th><td>−95 萬</td><td>研發缺 5 人，人事費省下來，外包花得更多</td></tr>
+    <tr><th scope="row">廣告行銷、其他</th><td>−58 萬</td><td>幾乎都是廣告超支</td></tr>
+    <tr><th scope="row">營收多做</th><td>＋275 萬</td><td>多賣的補不回上面這些</td></tr>
+  </tbody></table>
+  <p>人事和外包要合在一起看。分開看，外包超支 344 萬是最大的洞；
+    但缺人的同時人事費也少付了 249 萬，真正多花的是 95 萬。</p>
+"""
+    act = """
+  <p>每張圖最後都要能接到一個決定，所以儀表板最下面固定放三件事，附金額和該找誰：</p>
+  <ul>
+    <li><b>硬體報價</b>：毛利率比目標低 2.1 個百分點，少賺 198 萬，要不要停掉折扣。</li>
+    <li><b>研發補人</b>：缺一個人，外包每月多花 11.5 萬，自己請是 7.7 萬。</li>
+    <li><b>催款</b>：逾期的錢有 84% 是同樣兩個客戶欠的，共 1,871 萬。</li>
+  </ul>
+  <figure class="shot"><img src="img/bi/excel-whatif.jpg" alt="改善試算：毛利率拉回、補人、費用壓回預算，每個月利益可以多 32 萬" loading="lazy">
+    <figcaption>第二頁是試算。黃底的假設可以改，下面馬上算出每個月能多賺多少。</figcaption></figure>
+  <p>照預設的假設，每個月可以多 32 萬，補上缺口的 66%。收回欠款改善的是現金，不是利益，所以分開列。</p>
+"""
+    use = """
+  <p>四張資料表是營收、費用、應收帳款、人力，大部分公司都有。換成別的產業，改的是名稱：</p>
+  <table class="metrics"><thead><tr><th>產業</th><th>產品線換成</th><th>部門換成</th><th>最常想問的事</th></tr></thead><tbody>
+    <tr><th scope="row">零售、餐飲</th><td>品類或門市</td><td>門市、總部</td><td>哪幾家店業績好卻不賺錢</td></tr>
+    <tr><th scope="row">工程、營造</th><td>工程案</td><td>工務所</td><td>哪個案子追加成本沒請到款</td></tr>
+    <tr><th scope="row">軟體、訂閱</th><td>方案</td><td>產品、業務、客服</td><td>新客補不補得上流失</td></tr>
+    <tr><th scope="row">製造</th><td>產品系列</td><td>產線</td><td>接單變多，毛利為什麼變薄</td></tr>
+    <tr><th scope="row">行銷、顧問</th><td>客戶專案</td><td>各組別</td><td>哪些案子投入的人力超過報價</td></tr>
+  </tbody></table>
+"""
+    how = """
+  <p>儀表板上的數字全部是公式，沒有巨集。加總用 <code>SUMIFS</code>，找最嚴重的產品、部門、客戶用
+    <code>INDEX</code>＋<code>MATCH</code>。利益拆解最後會回頭核對，每一段加起來要剛好等於實際利益，差額要是 0。</p>
+  <pre><code>營收多做 = (實際營收 − 目標營收) × 目標毛利率
+產品組合 = 各產品實際營收 × 各自的目標毛利率 − 總營收 × 整體目標毛利率
+毛利率   = 各產品實際營收 × (實際毛利率 − 目標毛利率)</code></pre>
+  <p>帳齡以選的月份月底為準：開票日在月底以前、收款日空白或在月底以後，才算還沒收到。
+    所以切回 8 月，看到的是 8 月底當時的欠款。</p>
+"""
+    return th.page(
+        filename="ops-dashboard.html",
+        title="Excel 營運儀表板",
+        lead="營收達成 103%，營業利益卻只有目標的 78%。錢少在哪裡、這個月要決定什麼。",
+        desc="用 Excel 做的公司營運儀表板：營收、毛利、費用、應收帳款、人力放在一頁，"
+             "拆出利益沒達標的原因，附改善試算與可下載的檔案。假設公司，模擬資料。",
+        meta=f"資料：假設公司，全部模擬　·　更新 {STAMP}",
+        body=(th.card("", intro) + th.card("儀表板", dash) + th.card("錢少在哪裡", why)
+              + th.card("這個月要決定什麼", act) + th.card("換成別家公司", use) + th.card("怎麼做的", how)
+              + tools_card("ops-dashboard.html") + links_card("ops-dashboard.html")),
+    )
+
 
 # ───────────────── 用到的技能與工具 ─────────────────
 # 用人主管掃一頁的時間大概五秒，所以每一頁都要有這一塊：
@@ -1014,10 +1076,16 @@ TOOLS = {
         ("上架法遵", "資料安全申報、無障礙權限說明、隱私權政策三份文件要說法一致"),
         ("App 開發", "Kotlin、Jetpack Compose，所有資料只存在手機裡"),
     ],
+    "ops-dashboard.html": [
+        ("Excel", "多條件加總公式、圖表、條件格式、下拉選單、情境試算"),
+        ("財務分析", "營收、毛利、費用、應收帳款連在一起看，拆出利益差在哪"),
+        ("Python", "產生模擬資料和 Excel 檔，再用 Excel 重算核對"),
+    ],
     "bi-dashboards.html": [
-        ("Power BI", "建資料模型與關聯、用 DAX 寫量值、做可以篩選連動的儀表板"),
-        ("Tableau", "接 CSV、寫計算欄位、組儀表板"),
-        ("資料整理", "從資料庫匯出成兩個工具都好讀的表，代碼先換成中文"),
+        ("Power BI", "資料模型與關聯、DAX 量值、條件格式、季度篩選連動"),
+        ("Tableau", "發票付款狀態圖、帳齡分析、組儀表板"),
+        ("財務分析", "毛利差額拆成賣多賣少和毛利率高低，應收帳款看帳齡"),
+        ("Python", "產生模擬資料和兩份專案檔"),
     ],
     "index.html": [
         ("SQL", "從資料庫問問題、算統計"),
@@ -1088,10 +1156,15 @@ LINKS = {
         ("分群與效能對照的程式", GH + "/birthday-deals/tree/main/geo"),
         ("說明與授權（OpenStreetMap ODbL）", GH + "/birthday-deals/blob/main/geo/README.md"),
     ],
+    "ops-dashboard.html": [
+        ("下載 Excel 檔", "files/ops-dashboard.xlsx"),
+        ("Power BI 與 Tableau 儀表板", "bi-dashboards.html"),
+        ("機電工程請款預估與現金流", "billing-forecast.html"),
+    ],
     "bi-dashboards.html": [
+        ("Excel 營運儀表板", "ops-dashboard.html"),
         ("匯出資料與產生專案檔的程式", GH + "/birthday-deals/tree/main/analysis/bi"),
-        ("同一份資料的 SQL 分析", "sql-report.html"),
-        ("壽星日（線上站）", "https://birthdaydeals.celine-fu-work.workers.dev/"),
+        ("機電工程請款預估與現金流", "billing-forecast.html"),
     ],
     "bandary.html": [
         ("Google Play", "https://play.google.com/store/apps/details?id=com.bandary.app"),
@@ -1165,7 +1238,8 @@ def main():
     }
     for name, page in (("ml-autofill.html", ml_autofill()),
                        ("venue-clusters.html", venue_clusters()),
-                       ("bi-dashboards.html", bi_dashboards())):
+                       ("bi-dashboards.html", bi_dashboards()),
+                       ("ops-dashboard.html", ops_dashboard())):
         if page:
             pages[name] = page
     for name, doc in pages.items():

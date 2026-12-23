@@ -1,0 +1,5 @@
+# 含完整優惠資料或工具自己產生的，不進版控（公開展示 repo 會同步這個資料夾）
+tableau/*.hyper
+tableau/*.twbx
+powerbi/*/.pbi/
+tableau/~*

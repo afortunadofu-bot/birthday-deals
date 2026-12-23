@@ -1,12 +1,9 @@
 {
-"優惠數 = COUNTD": "Offers = COUNTD",
-"免費占比 = COUNTD": "Free share = COUNTD",
-"免費占比 =": "Free share =",
-"[優惠數]": "[Offers]",
-"[成功率]": "[Success rate]",
-"[優惠型態]": "[Offer type]",
-"offers[優惠型態]": "offers[Offer type]",
-"\"免費（有低消）\"": "\"Free (with minimum)\"",
-"\"免費（無低消）\"": "\"Free (no minimum)\"",
-"\"免費\"": "\"Free\""
+"賣多賣少 =": "Volume effect =",
+"毛利率高低 =": "Margin effect =",
+"'營收'[產品線]": "'Revenue'[Product line]",
+"'營收'[實際營收]": "'Revenue'[Actual revenue]",
+"'營收'[目標營收]": "'Revenue'[Target revenue]",
+"'營收'[實際毛利]": "'Revenue'[Actual gross profit]",
+"[目標毛利率]": "[Target margin]"
 }

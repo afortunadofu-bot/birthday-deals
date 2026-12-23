@@ -1,0 +1,363 @@
+{
+  "compatibilityLevel": 1606,
+  "model": {
+    "annotations": [
+      {
+        "name": "PBI_QueryOrder",
+        "value": "[\"營收\", \"費用\", \"人力\", \"月份\"]"
+      },
+      {
+        "name": "PBI_ProTooling",
+        "value": "[\"DevMode\"]"
+      }
+    ],
+    "culture": "zh-TW",
+    "dataAccessOptions": {
+      "legacyRedirects": true,
+      "returnErrorValuesAsNull": true
+    },
+    "defaultPowerBIDataSourceVersion": "powerBI_V3",
+    "relationships": [
+      {
+        "name": "m_0",
+        "fromColumn": "月",
+        "fromTable": "營收",
+        "toColumn": "月",
+        "toTable": "月份"
+      },
+      {
+        "name": "m_1",
+        "fromColumn": "月",
+        "fromTable": "費用",
+        "toColumn": "月",
+        "toTable": "月份"
+      },
+      {
+        "name": "m_2",
+        "fromColumn": "月",
+        "fromTable": "人力",
+        "toColumn": "月",
+        "toTable": "月份"
+      }
+    ],
+    "sourceQueryCulture": "zh-TW",
+    "tables": [
+      {
+        "name": "營收",
+        "columns": [
+          {
+            "name": "月",
+            "dataType": "int64",
+            "isHidden": true,
+            "lineageTag": "18ca2c01-54f5-492b-a94f-5a8bbb8ee159",
+            "sourceColumn": "月",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "產品線",
+            "dataType": "string",
+            "lineageTag": "348540a0-c634-4512-860e-17182344ca7f",
+            "sourceColumn": "產品線",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "目標營收",
+            "dataType": "double",
+            "lineageTag": "b15ab7c9-4950-470b-bfdb-347bf8e787f8",
+            "sourceColumn": "目標營收",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "目標毛利",
+            "dataType": "double",
+            "lineageTag": "56ae9a79-f48d-47d1-b89e-f4aa768ea90e",
+            "sourceColumn": "目標毛利",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "實際營收",
+            "dataType": "double",
+            "lineageTag": "04438735-48a5-438d-a56c-f45d2712bff7",
+            "sourceColumn": "實際營收",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "實際毛利",
+            "dataType": "double",
+            "lineageTag": "ae43242a-bff8-4aa2-a532-accb1194df0e",
+            "sourceColumn": "實際毛利",
+            "summarizeBy": "none"
+          }
+        ],
+        "lineageTag": "9c7ace60-471e-4601-912d-7a9515d4f8a4",
+        "measures": [
+          {
+            "name": "營收達成",
+            "expression": "DIVIDE ( SUM ( '營收'[實際營收] ), SUM ( '營收'[目標營收] ) )",
+            "formatString": "0%",
+            "lineageTag": "18b3d6c9-68dc-483b-a30f-afe909d8d1c5"
+          },
+          {
+            "name": "實際利益",
+            "expression": "SUM ( '營收'[實際毛利] ) - SUM ( '費用'[實際] )",
+            "formatString": "#,0",
+            "lineageTag": "55a61642-3903-43a3-83a5-49efc60c25be"
+          },
+          {
+            "name": "目標利益",
+            "expression": "SUM ( '營收'[目標毛利] ) - SUM ( '費用'[預算] )",
+            "formatString": "#,0",
+            "lineageTag": "7a643632-d2bb-4c28-b57f-da6b72d6cab7"
+          },
+          {
+            "name": "利益達成",
+            "expression": "DIVIDE ( [實際利益], [目標利益] )",
+            "formatString": "0%",
+            "lineageTag": "b16a03f2-bfed-4553-8a44-18514e7eb92d"
+          },
+          {
+            "name": "實際毛利率",
+            "expression": "DIVIDE ( SUM ( '營收'[實際毛利] ), SUM ( '營收'[實際營收] ) )",
+            "formatString": "0.0%",
+            "lineageTag": "94f29744-c2fa-46c6-92d5-218d7dd60255"
+          },
+          {
+            "name": "目標毛利率",
+            "expression": "DIVIDE ( SUM ( '營收'[目標毛利] ), SUM ( '營收'[目標營收] ) )",
+            "formatString": "0.0%",
+            "lineageTag": "7d6eb5c4-4f7d-4165-8337-b6de231c5ec6"
+          },
+          {
+            "name": "毛利率差",
+            "expression": "( [實際毛利率] - [目標毛利率] ) * 100",
+            "formatString": "0.0;-0.0;0.0",
+            "lineageTag": "1d355c57-4e56-48b4-b096-804401d3e350"
+          },
+          {
+            "name": "賣多賣少",
+            "expression": "SUMX ( VALUES ( '營收'[產品線] ), CALCULATE ( ( SUM ( '營收'[實際營收] ) - SUM ( '營收'[目標營收] ) ) * [目標毛利率] ) )",
+            "formatString": "+#,0;-#,0;0",
+            "lineageTag": "3e6f809a-8c8f-42e9-ae4f-979911535b67"
+          },
+          {
+            "name": "毛利率高低",
+            "expression": "SUMX ( VALUES ( '營收'[產品線] ), CALCULATE ( SUM ( '營收'[實際毛利] ) - SUM ( '營收'[實際營收] ) * [目標毛利率] ) )",
+            "formatString": "+#,0;-#,0;0",
+            "lineageTag": "6f3bd239-8a5a-48d7-beb1-997eaad5ef1a"
+          },
+          {
+            "name": "研發人事",
+            "expression": "CALCULATE ( SUM ( '費用'[實際] ), '費用'[部門] = \"研發\", '費用'[科目] IN { \"人事\" } )",
+            "formatString": "#,0",
+            "lineageTag": "82de95ff-81cb-4c4b-81e5-5ef495cf029c"
+          },
+          {
+            "name": "研發外包",
+            "expression": "CALCULATE ( SUM ( '費用'[實際] ), '費用'[部門] = \"研發\", '費用'[科目] IN { \"外包\" } )",
+            "formatString": "#,0",
+            "lineageTag": "80ae8882-15f1-4273-9720-4b200078a4c7"
+          },
+          {
+            "name": "研發多花",
+            "expression": "CALCULATE ( SUM ( '費用'[實際] ), '費用'[部門] = \"研發\", '費用'[科目] IN { \"人事\", \"外包\" } ) - CALCULATE ( SUM ( '費用'[預算] ), '費用'[部門] = \"研發\", '費用'[科目] IN { \"人事\", \"外包\" } )",
+            "formatString": "+#,0;-#,0;0",
+            "lineageTag": "a9b1256f-9c09-4b62-92dc-f4385df35f46"
+          },
+          {
+            "name": "研發每月預算",
+            "expression": "DIVIDE ( CALCULATE ( SUM ( '費用'[預算] ), '費用'[部門] = \"研發\", '費用'[科目] IN { \"人事\", \"外包\" } ), DISTINCTCOUNT ( '費用'[月] ) )",
+            "formatString": "#,0",
+            "lineageTag": "735c69c8-9d59-410f-a933-477b3fb92937"
+          },
+          {
+            "name": "差距底色",
+            "expression": "VAR g = [毛利率差] RETURN SWITCH ( TRUE (), g <= -4, \"#E4572E\", g <= -2.5, \"#F08F72\", g <= -1, \"#F6C1AF\", \"#F3F5F8\" )",
+            "lineageTag": "606a88d0-f1e3-4a06-ab28-e986522b4577"
+          },
+          {
+            "name": "差距字色",
+            "expression": "IF ( [毛利率差] <= -4, \"#FFFFFF\", \"#1B2A41\" )",
+            "lineageTag": "4f650137-aff3-44f8-96dd-83d8e21f145d"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "營收",
+            "mode": "import",
+            "source": {
+              "expression": [
+                "let",
+                "    Source = Csv.Document(File.Contents(\"C:\\Users\\user\\Desktop\\工作\\9私\\birthday deals\\claude\\analysis\\bi\\ops_data\\revenue.csv\"), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),",
+                "    Names = Table.TransformColumnNames(Headers, each Text.Trim(Text.Replace(_, Character.FromNumber(65279), \"\"))),",
+                "    Final = Table.TransformColumnTypes(Names, {{\"月\", Int64.Type}, {\"產品線\", type text}, {\"目標營收\", type number}, {\"目標毛利\", type number}, {\"實際營收\", type number}, {\"實際毛利\", type number}}, \"en-US\")",
+                "in",
+                "    Final"
+              ],
+              "type": "m"
+            }
+          }
+        ]
+      },
+      {
+        "name": "費用",
+        "columns": [
+          {
+            "name": "月",
+            "dataType": "int64",
+            "isHidden": true,
+            "lineageTag": "edc23db8-5071-4bb3-bdc6-f667d17e32fd",
+            "sourceColumn": "月",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "部門",
+            "dataType": "string",
+            "lineageTag": "a5e5b866-5d2c-4c67-a47e-740c5c9fb8eb",
+            "sourceColumn": "部門",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "科目",
+            "dataType": "string",
+            "lineageTag": "d7646386-69b0-4e68-9911-b9c1efcf6a3d",
+            "sourceColumn": "科目",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "預算",
+            "dataType": "double",
+            "lineageTag": "351ec101-4e52-4f45-9a17-1fb396d24775",
+            "sourceColumn": "預算",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "實際",
+            "dataType": "double",
+            "lineageTag": "4137edca-6c8b-454e-90e8-ae69ae8a9775",
+            "sourceColumn": "實際",
+            "summarizeBy": "none"
+          }
+        ],
+        "lineageTag": "f9388a29-551b-4ed8-bf76-65f877f9b47a",
+        "partitions": [
+          {
+            "name": "費用",
+            "mode": "import",
+            "source": {
+              "expression": [
+                "let",
+                "    Source = Csv.Document(File.Contents(\"C:\\Users\\user\\Desktop\\工作\\9私\\birthday deals\\claude\\analysis\\bi\\ops_data\\expense.csv\"), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),",
+                "    Names = Table.TransformColumnNames(Headers, each Text.Trim(Text.Replace(_, Character.FromNumber(65279), \"\"))),",
+                "    Final = Table.TransformColumnTypes(Names, {{\"月\", Int64.Type}, {\"部門\", type text}, {\"科目\", type text}, {\"預算\", type number}, {\"實際\", type number}}, \"en-US\")",
+                "in",
+                "    Final"
+              ],
+              "type": "m"
+            }
+          }
+        ]
+      },
+      {
+        "name": "人力",
+        "columns": [
+          {
+            "name": "月",
+            "dataType": "int64",
+            "isHidden": true,
+            "lineageTag": "41775129-bccc-4f7d-8405-44c19d52bf25",
+            "sourceColumn": "月",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "部門",
+            "dataType": "string",
+            "lineageTag": "e5e439ea-f06f-4bed-be87-bfcee4d61329",
+            "sourceColumn": "部門",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "編制",
+            "dataType": "int64",
+            "lineageTag": "9dc52c7f-b114-4b8f-b974-8d4fc73005ae",
+            "sourceColumn": "編制",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "在職",
+            "dataType": "int64",
+            "lineageTag": "ee308f24-7fb0-4495-b9a8-c3325161d292",
+            "sourceColumn": "在職",
+            "summarizeBy": "none"
+          }
+        ],
+        "lineageTag": "36d0663b-9cfe-47dc-ae20-6042c32fea62",
+        "partitions": [
+          {
+            "name": "人力",
+            "mode": "import",
+            "source": {
+              "expression": [
+                "let",
+                "    Source = Csv.Document(File.Contents(\"C:\\Users\\user\\Desktop\\工作\\9私\\birthday deals\\claude\\analysis\\bi\\ops_data\\headcount.csv\"), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),",
+                "    Names = Table.TransformColumnNames(Headers, each Text.Trim(Text.Replace(_, Character.FromNumber(65279), \"\"))),",
+                "    Final = Table.TransformColumnTypes(Names, {{\"月\", Int64.Type}, {\"部門\", type text}, {\"編制\", Int64.Type}, {\"在職\", Int64.Type}}, \"en-US\")",
+                "in",
+                "    Final"
+              ],
+              "type": "m"
+            }
+          }
+        ]
+      },
+      {
+        "name": "月份",
+        "columns": [
+          {
+            "name": "月",
+            "dataType": "int64",
+            "lineageTag": "b2b547a0-0bc2-4864-b498-21a603740856",
+            "sourceColumn": "月",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "月份",
+            "dataType": "string",
+            "lineageTag": "140326c7-c8b7-402c-914c-9ce183b89a80",
+            "sortByColumn": "月",
+            "sourceColumn": "月份",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "季",
+            "dataType": "string",
+            "lineageTag": "c5de63b1-ca86-4733-aaab-7fcb5f68fc43",
+            "sourceColumn": "季",
+            "summarizeBy": "none"
+          }
+        ],
+        "lineageTag": "a577547d-abce-4750-bd62-f9dd7e29e612",
+        "partitions": [
+          {
+            "name": "月份",
+            "mode": "import",
+            "source": {
+              "expression": [
+                "let",
+                "    Source = Csv.Document(File.Contents(\"C:\\Users\\user\\Desktop\\工作\\9私\\birthday deals\\claude\\analysis\\bi\\ops_data\\months.csv\"), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),",
+                "    Names = Table.TransformColumnNames(Headers, each Text.Trim(Text.Replace(_, Character.FromNumber(65279), \"\"))),",
+                "    Final = Table.TransformColumnTypes(Names, {{\"月\", Int64.Type}, {\"月份\", type text}, {\"季\", type text}}, \"en-US\")",
+                "in",
+                "    Final"
+              ],
+              "type": "m"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

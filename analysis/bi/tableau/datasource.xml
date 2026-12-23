@@ -1,0 +1,326 @@
+<datasource caption='receivable' inline='true' name='federated.0f5ve490w1sali16fpf5l0ktbiz8' version='18.1'>
+      <connection class='federated'>
+        <named-connections>
+          <named-connection caption='receivable' name='textscan.13xujx81fxnp8k163scxj0o7xcph'>
+            <connection class='textscan' directory='Data' filename='receivable.csv' password='' server='' />
+          </named-connection>
+        </named-connections>
+        <relation connection='textscan.13xujx81fxnp8k163scxj0o7xcph' name='receivable.csv' table='[receivable#csv]' type='table'>
+          <columns character-set='UTF-8' header='yes' locale='zh_TW' separator=','>
+            <column datatype='integer' name='快照月' ordinal='0' />
+            <column datatype='string' name='發票' ordinal='1' />
+            <column datatype='string' name='客戶' ordinal='2' />
+            <column datatype='integer' name='開票月' ordinal='3' />
+            <column datatype='integer' name='金額' ordinal='4' />
+            <column datatype='string' name='狀態' ordinal='5' />
+            <column datatype='string' name='逾期' ordinal='6' />
+            <column datatype='string' name='帳齡' ordinal='7' />
+            <column datatype='string' name='欠款人' ordinal='8' />
+          </columns>
+        </relation>
+        <metadata-records>
+          <metadata-record class='capability'>
+            <remote-name />
+            <remote-type>0</remote-type>
+            <parent-name>[receivable.csv]</parent-name>
+            <remote-alias />
+            <aggregation>Count</aggregation>
+            <contains-null>true</contains-null>
+            <attributes>
+              <attribute datatype='string' name='character-set'>&quot;UTF-8&quot;</attribute>
+              <attribute datatype='string' name='collation'>&quot;zh_Hans_CN&quot;</attribute>
+              <attribute datatype='string' name='field-delimiter'>&quot;,&quot;</attribute>
+              <attribute datatype='string' name='header-row'>&quot;true&quot;</attribute>
+              <attribute datatype='string' name='locale'>&quot;zh_TW&quot;</attribute>
+              <attribute datatype='string' name='single-char'>&quot;&quot;</attribute>
+            </attributes>
+          </metadata-record>
+          <metadata-record class='column'>
+            <remote-name>快照月</remote-name>
+            <remote-type>20</remote-type>
+            <local-name>[快照月]</local-name>
+            <parent-name>[receivable.csv]</parent-name>
+            <remote-alias>快照月</remote-alias>
+            <ordinal>0</ordinal>
+            <local-type>integer</local-type>
+            <aggregation>Sum</aggregation>
+            <contains-null>true</contains-null>
+            <object-id>[receivable.csv_094552C46A07428786EC2B25C02EB729]</object-id>
+          </metadata-record>
+<metadata-record class='column'>
+            <remote-name>發票</remote-name>
+            <remote-type>129</remote-type>
+            <local-name>[發票]</local-name>
+            <parent-name>[receivable.csv]</parent-name>
+            <remote-alias>發票</remote-alias>
+            <ordinal>1</ordinal>
+            <local-type>string</local-type>
+            <aggregation>Count</aggregation>
+            <scale>1</scale>
+            <width>1073741823</width>
+            <contains-null>true</contains-null>
+            <collation flag='0' name='LZH_RCN' />
+            <object-id>[receivable.csv_094552C46A07428786EC2B25C02EB729]</object-id>
+          </metadata-record>
+<metadata-record class='column'>
+            <remote-name>客戶</remote-name>
+            <remote-type>129</remote-type>
+            <local-name>[客戶]</local-name>
+            <parent-name>[receivable.csv]</parent-name>
+            <remote-alias>客戶</remote-alias>
+            <ordinal>2</ordinal>
+            <local-type>string</local-type>
+            <aggregation>Count</aggregation>
+            <scale>1</scale>
+            <width>1073741823</width>
+            <contains-null>true</contains-null>
+            <collation flag='0' name='LZH_RCN' />
+            <object-id>[receivable.csv_094552C46A07428786EC2B25C02EB729]</object-id>
+          </metadata-record>
+<metadata-record class='column'>
+            <remote-name>開票月</remote-name>
+            <remote-type>20</remote-type>
+            <local-name>[開票月]</local-name>
+            <parent-name>[receivable.csv]</parent-name>
+            <remote-alias>開票月</remote-alias>
+            <ordinal>3</ordinal>
+            <local-type>integer</local-type>
+            <aggregation>Sum</aggregation>
+            <contains-null>true</contains-null>
+            <object-id>[receivable.csv_094552C46A07428786EC2B25C02EB729]</object-id>
+          </metadata-record>
+<metadata-record class='column'>
+            <remote-name>金額</remote-name>
+            <remote-type>20</remote-type>
+            <local-name>[金額]</local-name>
+            <parent-name>[receivable.csv]</parent-name>
+            <remote-alias>金額</remote-alias>
+            <ordinal>4</ordinal>
+            <local-type>integer</local-type>
+            <aggregation>Sum</aggregation>
+            <contains-null>true</contains-null>
+            <object-id>[receivable.csv_094552C46A07428786EC2B25C02EB729]</object-id>
+          </metadata-record>
+<metadata-record class='column'>
+            <remote-name>狀態</remote-name>
+            <remote-type>129</remote-type>
+            <local-name>[狀態]</local-name>
+            <parent-name>[receivable.csv]</parent-name>
+            <remote-alias>狀態</remote-alias>
+            <ordinal>5</ordinal>
+            <local-type>string</local-type>
+            <aggregation>Count</aggregation>
+            <scale>1</scale>
+            <width>1073741823</width>
+            <contains-null>true</contains-null>
+            <collation flag='0' name='LZH_RCN' />
+            <object-id>[receivable.csv_094552C46A07428786EC2B25C02EB729]</object-id>
+          </metadata-record>
+<metadata-record class='column'>
+            <remote-name>逾期</remote-name>
+            <remote-type>129</remote-type>
+            <local-name>[逾期]</local-name>
+            <parent-name>[receivable.csv]</parent-name>
+            <remote-alias>逾期</remote-alias>
+            <ordinal>6</ordinal>
+            <local-type>string</local-type>
+            <aggregation>Count</aggregation>
+            <scale>1</scale>
+            <width>1073741823</width>
+            <contains-null>true</contains-null>
+            <collation flag='0' name='LZH_RCN' />
+            <object-id>[receivable.csv_094552C46A07428786EC2B25C02EB729]</object-id>
+          </metadata-record>
+<metadata-record class='column'>
+            <remote-name>帳齡</remote-name>
+            <remote-type>129</remote-type>
+            <local-name>[帳齡]</local-name>
+            <parent-name>[receivable.csv]</parent-name>
+            <remote-alias>帳齡</remote-alias>
+            <ordinal>7</ordinal>
+            <local-type>string</local-type>
+            <aggregation>Count</aggregation>
+            <scale>1</scale>
+            <width>1073741823</width>
+            <contains-null>true</contains-null>
+            <collation flag='0' name='LZH_RCN' />
+            <object-id>[receivable.csv_094552C46A07428786EC2B25C02EB729]</object-id>
+          </metadata-record>
+<metadata-record class='column'>
+            <remote-name>欠款人</remote-name>
+            <remote-type>129</remote-type>
+            <local-name>[欠款人]</local-name>
+            <parent-name>[receivable.csv]</parent-name>
+            <remote-alias>欠款人</remote-alias>
+            <ordinal>8</ordinal>
+            <local-type>string</local-type>
+            <aggregation>Count</aggregation>
+            <scale>1</scale>
+            <width>1073741823</width>
+            <contains-null>true</contains-null>
+            <collation flag='0' name='LZH_RCN' />
+            <object-id>[receivable.csv_094552C46A07428786EC2B25C02EB729]</object-id>
+          </metadata-record>
+        </metadata-records>
+      </connection>
+      <aliases enabled='yes' />
+      <column caption='receivable.csv' datatype='table' name='[__tableau_internal_object_id__].[receivable.csv_094552C46A07428786EC2B25C02EB729]' role='measure' type='quantitative' />
+      <extract count='-1' enabled='true' object-id='' units='records' user-specific='false'>
+        <connection access_mode='readonly' author-locale='zh_TW' class='hyper' dbname='Data/Extracts/receivable.hyper' default-settings='hyper' schema='Extract' sslmode='' tablename='Extract' update-time='12/08/2026 09:08:01 AM' username='tableau_internal_user'>
+          <relation name='Extract' table='[Extract].[Extract]' type='table' />
+          <metadata-records>
+            <metadata-record class='column'>
+              <remote-name>快照月</remote-name>
+              <remote-type>20</remote-type>
+              <local-name>[快照月]</local-name>
+              <parent-name>[Extract]</parent-name>
+              <remote-alias>快照月</remote-alias>
+              <ordinal>0</ordinal>
+              <family>receivable.csv</family>
+              <local-type>integer</local-type>
+              <aggregation>Sum</aggregation>
+              <contains-null>true</contains-null>
+              <object-id>[receivable.csv_094552C46A07428786EC2B25C02EB729]</object-id>
+            </metadata-record>
+<metadata-record class='column'>
+              <remote-name>發票</remote-name>
+              <remote-type>129</remote-type>
+              <local-name>[發票]</local-name>
+              <parent-name>[Extract]</parent-name>
+              <remote-alias>發票</remote-alias>
+              <ordinal>1</ordinal>
+              <family>receivable.csv</family>
+              <local-type>string</local-type>
+              <aggregation>Count</aggregation>
+              <contains-null>true</contains-null>
+              <collation flag='0' name='LZH_RCN' />
+              <object-id>[receivable.csv_094552C46A07428786EC2B25C02EB729]</object-id>
+            </metadata-record>
+<metadata-record class='column'>
+              <remote-name>客戶</remote-name>
+              <remote-type>129</remote-type>
+              <local-name>[客戶]</local-name>
+              <parent-name>[Extract]</parent-name>
+              <remote-alias>客戶</remote-alias>
+              <ordinal>2</ordinal>
+              <family>receivable.csv</family>
+              <local-type>string</local-type>
+              <aggregation>Count</aggregation>
+              <contains-null>true</contains-null>
+              <collation flag='0' name='LZH_RCN' />
+              <object-id>[receivable.csv_094552C46A07428786EC2B25C02EB729]</object-id>
+            </metadata-record>
+<metadata-record class='column'>
+              <remote-name>開票月</remote-name>
+              <remote-type>20</remote-type>
+              <local-name>[開票月]</local-name>
+              <parent-name>[Extract]</parent-name>
+              <remote-alias>開票月</remote-alias>
+              <ordinal>3</ordinal>
+              <family>receivable.csv</family>
+              <local-type>integer</local-type>
+              <aggregation>Sum</aggregation>
+              <contains-null>true</contains-null>
+              <object-id>[receivable.csv_094552C46A07428786EC2B25C02EB729]</object-id>
+            </metadata-record>
+<metadata-record class='column'>
+              <remote-name>金額</remote-name>
+              <remote-type>20</remote-type>
+              <local-name>[金額]</local-name>
+              <parent-name>[Extract]</parent-name>
+              <remote-alias>金額</remote-alias>
+              <ordinal>4</ordinal>
+              <family>receivable.csv</family>
+              <local-type>integer</local-type>
+              <aggregation>Sum</aggregation>
+              <contains-null>true</contains-null>
+              <object-id>[receivable.csv_094552C46A07428786EC2B25C02EB729]</object-id>
+            </metadata-record>
+<metadata-record class='column'>
+              <remote-name>狀態</remote-name>
+              <remote-type>129</remote-type>
+              <local-name>[狀態]</local-name>
+              <parent-name>[Extract]</parent-name>
+              <remote-alias>狀態</remote-alias>
+              <ordinal>5</ordinal>
+              <family>receivable.csv</family>
+              <local-type>string</local-type>
+              <aggregation>Count</aggregation>
+              <contains-null>true</contains-null>
+              <collation flag='0' name='LZH_RCN' />
+              <object-id>[receivable.csv_094552C46A07428786EC2B25C02EB729]</object-id>
+            </metadata-record>
+<metadata-record class='column'>
+              <remote-name>逾期</remote-name>
+              <remote-type>129</remote-type>
+              <local-name>[逾期]</local-name>
+              <parent-name>[Extract]</parent-name>
+              <remote-alias>逾期</remote-alias>
+              <ordinal>6</ordinal>
+              <family>receivable.csv</family>
+              <local-type>string</local-type>
+              <aggregation>Count</aggregation>
+              <contains-null>true</contains-null>
+              <collation flag='0' name='LZH_RCN' />
+              <object-id>[receivable.csv_094552C46A07428786EC2B25C02EB729]</object-id>
+            </metadata-record>
+<metadata-record class='column'>
+              <remote-name>帳齡</remote-name>
+              <remote-type>129</remote-type>
+              <local-name>[帳齡]</local-name>
+              <parent-name>[Extract]</parent-name>
+              <remote-alias>帳齡</remote-alias>
+              <ordinal>7</ordinal>
+              <family>receivable.csv</family>
+              <local-type>string</local-type>
+              <aggregation>Count</aggregation>
+              <contains-null>true</contains-null>
+              <collation flag='0' name='LZH_RCN' />
+              <object-id>[receivable.csv_094552C46A07428786EC2B25C02EB729]</object-id>
+            </metadata-record>
+<metadata-record class='column'>
+              <remote-name>欠款人</remote-name>
+              <remote-type>129</remote-type>
+              <local-name>[欠款人]</local-name>
+              <parent-name>[Extract]</parent-name>
+              <remote-alias>欠款人</remote-alias>
+              <ordinal>8</ordinal>
+              <family>receivable.csv</family>
+              <local-type>string</local-type>
+              <aggregation>Count</aggregation>
+              <contains-null>true</contains-null>
+              <collation flag='0' name='LZH_RCN' />
+              <object-id>[receivable.csv_094552C46A07428786EC2B25C02EB729]</object-id>
+            </metadata-record>
+          </metadata-records>
+        </connection>
+      </extract>
+      <layout dim-ordering='alphabetic' measure-ordering='alphabetic' show-structure='true' />
+      <semantic-values>
+        <semantic-value key='[Country].[Name]' value='&quot;Taiwan&quot;' />
+      </semantic-values>
+      <object-graph>
+        <objects>
+          <object caption='receivable.csv' id='receivable.csv_094552C46A07428786EC2B25C02EB729'>
+            <properties context=''>
+              <relation connection='textscan.13xujx81fxnp8k163scxj0o7xcph' name='receivable.csv' table='[receivable#csv]' type='table'>
+                <columns character-set='UTF-8' header='yes' locale='zh_TW' separator=','>
+                  <column datatype='integer' name='快照月' ordinal='0' />
+                  <column datatype='string' name='發票' ordinal='1' />
+                  <column datatype='string' name='客戶' ordinal='2' />
+                  <column datatype='integer' name='開票月' ordinal='3' />
+                  <column datatype='integer' name='金額' ordinal='4' />
+                  <column datatype='string' name='狀態' ordinal='5' />
+                  <column datatype='string' name='逾期' ordinal='6' />
+                  <column datatype='string' name='帳齡' ordinal='7' />
+                  <column datatype='string' name='欠款人' ordinal='8' />
+                </columns>
+              </relation>
+            </properties>
+            <properties context='extract'>
+              <relation name='Extract' table='[Extract].[Extract]' type='table' />
+            </properties>
+          </object>
+        </objects>
+      </object-graph>
+    </datasource>

@@ -80,7 +80,6 @@ BACK = {
     "birthday-deals.html": "../case/s-birthday.html",
     "sql-report.html": "../case/s-birthday.html",
     "venue-clusters.html": "../case/s-venues.html",
-    "bi-dashboards.html": "../case/s-birthday.html",
     "ml-autofill.html": "../index.html#r-s-ml",
     "bandary.html": "../index.html#r-s-apps",
     "relatestats.html": "../index.html#r-s-apps",

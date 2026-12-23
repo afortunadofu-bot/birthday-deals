@@ -1,0 +1,5 @@
+{
+"營收多做 = (實際營收 − 目標營收) × 目標毛利率": "Extra revenue = (actual revenue − target revenue) × target margin",
+"產品組合 = 各產品實際營收 × 各自的目標毛利率 − 總營收 × 整體目標毛利率": "Product mix   = each product's actual revenue × its target margin − total revenue × overall target margin",
+"毛利率   = 各產品實際營收 × (實際毛利率 − 目標毛利率)": "Gross margin  = each product's actual revenue × (actual margin − target margin)"
+}

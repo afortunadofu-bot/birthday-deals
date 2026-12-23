@@ -1,0 +1,32 @@
+{
+  "name": "CompanyOps",
+  "dataColors": [
+    "#E4572E",
+    "#1F6FB5",
+    "#A9B4C2",
+    "#F6C1AF",
+    "#DCE2E9",
+    "#1B2A41"
+  ],
+  "background": "#FFFFFF",
+  "foreground": "#1B2A41",
+  "tableAccent": "#E4572E",
+  "textClasses": {
+    "label": {
+      "fontFace": "Microsoft JhengHei UI",
+      "color": "#1B2A41"
+    },
+    "callout": {
+      "fontFace": "Microsoft JhengHei UI",
+      "color": "#1B2A41"
+    },
+    "title": {
+      "fontFace": "Microsoft JhengHei UI",
+      "color": "#1B2A41"
+    },
+    "header": {
+      "fontFace": "Microsoft JhengHei UI",
+      "color": "#1B2A41"
+    }
+  }
+}
